@@ -5,7 +5,7 @@
 **A security gateway that lets AI agents use enterprise systems through the Model Context Protocol — with access control, human approval, audit logging and AI-based threat detection on every tool call.**
 
 ![Status](https://img.shields.io/badge/status-in%20development-F2B33D)
-![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/protocol-MCP-1B2A6B)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 

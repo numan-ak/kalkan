@@ -5,7 +5,7 @@
 **Yapay zekâ ajanlarının kurumsal sistemlere Model Context Protocol üzerinden güvenli erişimini sağlayan; her araç çağrısında erişim kontrolü, insan onayı, denetim kaydı ve yapay zekâ tabanlı tehdit tespiti uygulayan bir ağ geçidi.**
 
 ![Durum](https://img.shields.io/badge/durum-geli%C5%9Ftiriliyor-F2B33D)
-![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/protokol-MCP-1B2A6B)
 ![Lisans](https://img.shields.io/badge/lisans-MIT-1B2A6B)
 
