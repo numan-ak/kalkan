@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data & models (too large / licensed separately — see data/README.md)
+data/raw/
+data/processed/
+data/generated/
+models/
+*.pt
+*.bin
+*.safetensors
+*.onnx
+*.joblib
+*.pkl
+mlruns/
+wandb/
+
+# Office lock files
+~$*
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node / dashboard
+node_modules/
+dist/
+.env.local

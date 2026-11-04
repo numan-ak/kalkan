@@ -1,0 +1,7 @@
+# Core (versions pinned once the environment is set up in R2/R3)
+pandas
+numpy
+scikit-learn
+matplotlib
+datasets
+pytest
