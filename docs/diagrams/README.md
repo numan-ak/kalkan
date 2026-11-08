@@ -8,6 +8,7 @@ To regenerate a diagram after editing its script (from the repository root, with
 pip install cairosvg
 python docs/diagrams/src/use_case_agent.py
 python docs/diagrams/src/use_case_admin.py
+python docs/diagrams/src/architecture.py
 ```
 
 The SVG is always written. The PNG needs the Cairo library; if it is missing (common on Windows), only the SVG is produced, which opens in any browser.
