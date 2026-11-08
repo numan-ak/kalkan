@@ -168,12 +168,129 @@ class Diagram:
         )
         self._text(lx, ly, label, size=13, weight=500, color=BLUE, target=self.labels, line_height=1.3)
 
+    # ---------- architecture / block diagrams ----------
+    STYLES = {
+        "internal": (FILL, NAVY, TEXT, MUTED),
+        "accent": (NAVY, NAVY, "#F4F5F9", "#C9D2EA"),
+        "external": ("#FFFFFF", NAVY, TEXT, MUTED),
+        "warn": ("#FBEDE2", "#C2621B", "#8A3F0C", "#9A5A2E"),
+    }
+
+    def zone(self, x, y, w, h, title, dashed=False):
+        """A labelled area grouping related blocks (a layer or subsystem)."""
+        dash = ' stroke-dasharray="8 6"' if dashed else ""
+        self.back.append(
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{PANEL}" '
+            f'stroke="{NAVY}" stroke-width="1.4"{dash}/>'
+        )
+        self._text(x + 20, y + 24, title, size=15, weight=700, anchor="start", target=self.back)
+
+    def box(self, x, y, w, h, title, sub=None, style="internal", stereo=None) -> Node:
+        fill, stroke, tcol, scol = self.STYLES[style]
+        dash = ' stroke-dasharray="6 4"' if style == "external" else ""
+        self.front.append(
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{fill}" '
+            f'stroke="{stroke}" stroke-width="1.4"{dash}/>'
+        )
+        cx, cy = x + w / 2, y + h / 2
+        lines = []
+        if stereo:
+            lines.append((f"«{stereo}»", 12, 500, scol, True))
+        lines.append((title, 15, 700, tcol, False))
+        if sub:
+            lines.append((sub, 12.5, 400, scol, False))
+        total = sum(s * 1.3 * (t.count("\n") + 1) for t, s, *_ in lines)
+        yy = cy - total / 2
+        for t, s, wgt, col, it in lines:
+            hh = s * 1.3 * (t.count("\n") + 1)
+            self._text(cx, yy + hh / 2, t, size=s, weight=wgt, color=col, italic=it)
+            yy += hh
+        return Node("rect", cx, cy, w, h)
+
+    def cylinder(self, x, y, w, h, title, sub=None) -> Node:
+        ry = 12
+        self.front.append(
+            f'<path d="M{x},{y + ry} V{y + h - ry} A{w / 2},{ry} 0 0 0 {x + w},{y + h - ry} V{y + ry}" '
+            f'fill="{FILL}" stroke="{NAVY}" stroke-width="1.4"/>'
+            f'<ellipse cx="{x + w / 2}" cy="{y + ry}" rx="{w / 2}" ry="{ry}" fill="#DCE3F4" '
+            f'stroke="{NAVY}" stroke-width="1.4"/>'
+        )
+        cx, cy = x + w / 2, y + h / 2 + ry / 2
+        if sub:
+            self._text(cx, cy - 9, title, size=15, weight=700)
+            self._text(cx, cy + 12, sub, size=12.5, weight=400, color=MUTED)
+        else:
+            self._text(cx, cy, title, size=15, weight=700)
+        return Node("rect", x + w / 2, y + h / 2, w, h)
+
+    def flow(self, a, b, label=None, via=None, dashed=False, both=False, at=0.5,
+             offset=(0, 0), color=None):
+        """Solid data/control flow arrow. a and b may be Nodes or (x, y) points."""
+        def pt(n, toward):
+            return n if isinstance(n, tuple) else n.anchor(*toward)
+        first = via[0] if via else (b if isinstance(b, tuple) else (b.cx, b.cy))
+        last = via[-1] if via else (a if isinstance(a, tuple) else (a.cx, a.cy))
+        pts = [pt(a, first), *(via or []), pt(b, last)]
+        col = color or BLUE
+        d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+        dash = ' stroke-dasharray="7 5"' if dashed else ""
+        mid = "solid" if col == BLUE else "solidw"
+        start = f' marker-start="url(#{mid})"' if both else ""
+        self.lines.append(
+            f'<path d="{d}" fill="none" stroke="{col}" stroke-width="1.6"{dash} '
+            f'marker-end="url(#{mid})"{start}/>'
+        )
+        if label:
+            segs = list(zip(pts, pts[1:]))
+            lengths = [math.dist(p, q) for p, q in segs]
+            target = sum(lengths) * at
+            for (p, q), L in zip(segs, lengths):
+                if target <= L:
+                    k = target / L if L else 0
+                    lx, ly = p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k
+                    break
+                target -= L
+            lx, ly = lx + offset[0], ly + offset[1]
+            w = _text_width(label, 12.5) + 12
+            h = (label.count("\n") + 1) * 12.5 * 1.3 + 6
+            self.labels.append(
+                f'<rect x="{lx - w / 2:.1f}" y="{ly - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" '
+                f'rx="4" fill="#FFFFFF" fill-opacity="0.92"/>'
+            )
+            self._text(lx, ly, label, size=12.5, weight=500, color=MUTED, italic=True,
+                       target=self.labels, line_height=1.3)
+
+    def legend(self, x, y, items, horizontal=False):
+        """items: list of (style, text) with style in internal/accent/external/warn/db."""
+        x0 = x
+        for i, (style, text) in enumerate(items):
+            if horizontal:
+                yy = y
+                x = x0
+                x0 += 26 + 10 + _text_width(text, 13) + 36
+            else:
+                yy = y + i * 28
+            if style == "db":
+                self.front.append(f'<rect x="{x}" y="{yy}" width="26" height="18" rx="4" fill="#DCE3F4" stroke="{NAVY}"/>')
+            else:
+                fill, stroke, *_ = self.STYLES[style]
+                dash = ' stroke-dasharray="4 3"' if style == "external" else ""
+                self.front.append(
+                    f'<rect x="{x}" y="{yy}" width="26" height="18" rx="4" fill="{fill}" stroke="{stroke}"{dash}/>'
+                )
+            self._text(x + 36, yy + 9, text, size=13, weight=400, color=MUTED, anchor="start")
+
     # ---------- output ----------
     def svg(self) -> str:
         defs = (
             '<defs><marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" '
             'markerHeight="12" orient="auto-start-reverse"><path d="M1,1 L11,6 L1,11" fill="none" '
-            f'stroke="{BLUE}" stroke-width="1.5"/></marker></defs>'
+            f'stroke="{BLUE}" stroke-width="1.5"/></marker>'
+            '<marker id="solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" '
+            f'markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="{BLUE}"/></marker>'
+            '<marker id="solidw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" '
+            'markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#C2621B"/></marker>'
+            '</defs>'
         )
         body = "\n".join(self.back + self.lines + self.front + self.labels)
         return (
