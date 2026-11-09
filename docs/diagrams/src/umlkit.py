@@ -138,6 +138,10 @@ class Diagram:
         marker = ' marker-end="url(#open)"' if arrow else ""
         self.lines.append(f'<path d="{d}" fill="none" stroke="{BLUE}" stroke-width="1.5"{dash}{marker}/>')
 
+    def line(self, pts):
+        """Plain connector segment (e.g. a bus joining several flows)."""
+        self._path(pts, dashed=False, arrow=False)
+
     def assoc(self, a: Node, b: Node, via=None):
         """Actor–use case association (plain line)."""
         self._path(self._endpoints(a, b, via), dashed=False, arrow=False)
@@ -279,6 +283,124 @@ class Diagram:
                     f'<rect x="{x}" y="{yy}" width="26" height="18" rx="4" fill="{fill}" stroke="{stroke}"{dash}/>'
                 )
             self._text(x + 36, yy + 9, text, size=13, weight=400, color=MUTED, anchor="start")
+
+    # ---------- data flow diagrams (Gane–Sarson notation) ----------
+    def process(self, cx, cy, number, name, w=220, h=104) -> Node:
+        """DFD process: rounded box, number band on top."""
+        x, y = cx - w / 2, cy - h / 2
+        band = 28
+        self.front.append(
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="{FILL}" stroke="{NAVY}" stroke-width="1.5"/>'
+            f'<line x1="{x}" y1="{y + band}" x2="{x + w}" y2="{y + band}" stroke="{NAVY}" stroke-width="1.2"/>'
+        )
+        self._text(cx, y + band / 2, number, size=13, weight=700, color=BLUE)
+        self._text(cx, y + band + (h - band) / 2, name, size=15, weight=600)
+        return Node("rect", cx, cy, w, h)
+
+    def store(self, cx, cy, ident, name, w=250, h=44, duplicate=False) -> Node:
+        """DFD data store: open-ended box with an ID cell (a repeat gets an extra bar)."""
+        x, y = cx - w / 2, cy - h / 2
+        idw = 46
+        if duplicate:
+            self.front.append(f'<line x1="{x + 8}" y1="{y}" x2="{x + 8}" y2="{y + h}" stroke="{NAVY}" stroke-width="1.2"/>')
+        self.front.append(
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#DCE3F4" stroke="none"/>'
+            f'<path d="M{x + w},{y} H{x} V{y + h} H{x + w}" fill="none" stroke="{NAVY}" stroke-width="1.5"/>'
+            f'<line x1="{x + idw}" y1="{y}" x2="{x + idw}" y2="{y + h}" stroke="{NAVY}" stroke-width="1.2"/>'
+        )
+        self._text(x + idw / 2, cy, ident, size=13, weight=700, color=BLUE)
+        self._text(x + idw + (w - idw) / 2, cy, name, size=14.5, weight=600)
+        return Node("rect", cx, cy, w, h)
+
+    def entity(self, cx, cy, name, w=180, h=78, duplicate=False) -> Node:
+        """DFD external entity: square box with an offset shadow edge."""
+        x, y = cx - w / 2, cy - h / 2
+        self.front.append(
+            f'<rect x="{x + 5}" y="{y + 5}" width="{w}" height="{h}" fill="{NAVY}"/>'
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#FFFFFF" stroke="{NAVY}" stroke-width="1.5"/>'
+        )
+        if duplicate:  # a repeated entity is marked with a diagonal stroke in its corner
+            self.front.append(f'<line x1="{x}" y1="{y + 16}" x2="{x + 16}" y2="{y}" stroke="{NAVY}" stroke-width="1.5"/>')
+        self._text(cx, cy, name, size=15, weight=700)
+        return Node("rect", cx, cy, w, h)
+
+    # ---------- entity–relationship diagrams (crow's foot notation) ----------
+    def table(self, x, y, name, columns, w=270) -> Node:
+        """columns: list of (name, type, key) with key in '', 'PK', 'FK', 'PK,FK'."""
+        head, row = 38, 26
+        h = head + row * len(columns) + 8
+        self.front.append(
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#FFFFFF" stroke="{NAVY}" stroke-width="1.5"/>'
+            f'<path d="M{x},{y + head} V{y + 8} Q{x},{y} {x + 8},{y} H{x + w - 8} Q{x + w},{y} {x + w},{y + 8} '
+            f'V{y + head} Z" fill="{NAVY}"/>'
+        )
+        self._text(x + w / 2, y + head / 2, name, size=15, weight=700, color="#F4F5F9")
+        for i, (col, typ, key) in enumerate(columns):
+            cy = y + head + 4 + row * i + row / 2
+            if i % 2:
+                self.front.append(f'<rect x="{x + 1}" y="{cy - row / 2}" width="{w - 2}" height="{row}" fill="#F3F5FA"/>')
+            if key:
+                color = "#C2621B" if "PK" in key else BLUE
+                self._text(x + 26, cy, key, size=11, weight=700, color=color)
+            self._text(x + 52, cy, col, size=13.5, weight=600 if "PK" in key else 400,
+                       color=TEXT, anchor="start")
+            self._text(x + w - 14, cy, typ, size=12, weight=400, color=MUTED, anchor="end")
+        return Node("rect", x + w / 2, y + h / 2, w, h)
+
+    def _card_marker(self, p, q, kind):
+        """Crow's-foot marker at point p (on the table edge); q is the previous point on the line."""
+        dx, dy = p[0] - q[0], p[1] - q[1]
+        L = math.hypot(dx, dy) or 1
+        ux, uy = dx / L, dy / L          # unit vector pointing into the table
+        nx, ny = -uy, ux                  # perpendicular
+        s = []
+        def at(dist):
+            return p[0] - ux * dist, p[1] - uy * dist
+        def bar(dist):
+            cx, cy = at(dist)
+            s.append(f'<line x1="{cx + nx * 9:.1f}" y1="{cy + ny * 9:.1f}" x2="{cx - nx * 9:.1f}" '
+                     f'y2="{cy - ny * 9:.1f}" stroke="{NAVY}" stroke-width="1.6"/>')
+        def circle(dist):
+            cx, cy = at(dist)
+            s.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="5.5" fill="#FFFFFF" stroke="{NAVY}" stroke-width="1.6"/>')
+        def crow():
+            bx, by = at(16)
+            for k in (-1, 0, 1):
+                ex, ey = p[0] + nx * 10 * k, p[1] + ny * 10 * k
+                s.append(f'<line x1="{bx:.1f}" y1="{by:.1f}" x2="{ex:.1f}" y2="{ey:.1f}" stroke="{NAVY}" stroke-width="1.6"/>')
+        if kind == "one":
+            bar(10); bar(18)
+        elif kind == "zero_one":
+            bar(10); circle(23)
+        elif kind == "many":
+            crow()
+        elif kind == "one_many":
+            crow(); bar(22)
+        elif kind == "zero_many":
+            crow(); circle(26)
+        self.front.extend(s)
+
+    def relation(self, points, start, end, label=None, at=0.5, offset=(0, 0)):
+        """Orthogonal relationship line through explicit points, with cardinality markers.
+        start/end: one | zero_one | many | one_many | zero_many."""
+        d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in points)
+        self.lines.append(f'<path d="{d}" fill="none" stroke="{NAVY}" stroke-width="1.5"/>')
+        self._card_marker(points[0], points[1], start)
+        self._card_marker(points[-1], points[-2], end)
+        if label:
+            segs = list(zip(points, points[1:]))
+            lengths = [math.dist(p, q) for p, q in segs]
+            target = sum(lengths) * at
+            for (p, q), L in zip(segs, lengths):
+                if target <= L:
+                    k = target / L if L else 0
+                    lx, ly = p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k
+                    break
+                target -= L
+            lx, ly = lx + offset[0], ly + offset[1]
+            w = _text_width(label, 12.5) + 12
+            self.labels.append(f'<rect x="{lx - w / 2:.1f}" y="{ly - 11:.1f}" width="{w:.1f}" height="22" rx="4" fill="#FFFFFF"/>')
+            self._text(lx, ly, label, size=12.5, weight=500, color=MUTED, italic=True, target=self.labels)
 
     # ---------- output ----------
     def svg(self) -> str:

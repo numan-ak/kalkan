@@ -9,6 +9,8 @@ pip install cairosvg
 python docs/diagrams/src/use_case_agent.py
 python docs/diagrams/src/use_case_admin.py
 python docs/diagrams/src/architecture.py
+python docs/diagrams/src/dfd.py
+python docs/diagrams/src/er.py
 ```
 
 The SVG is always written. The PNG needs the Cairo library; if it is missing (common on Windows), only the SVG is produced, which opens in any browser.
