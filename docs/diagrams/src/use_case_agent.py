@@ -6,6 +6,7 @@ Run:  python docs/diagrams/src/use_case_agent.py
 from umlkit import Diagram
 
 d = Diagram(1240, 940)
+d.top = 80
 d.boundary(220, 110, 960, 660, "MCP Agent Gateway — Ajan işlemleri")
 
 C1, C2 = 520, 960
