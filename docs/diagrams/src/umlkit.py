@@ -25,6 +25,57 @@ def _text_width(text: str, size: float) -> float:
     return max(len(line) for line in text.split("\n")) * size * 0.56
 
 
+def _rounded(pts, r=10.0) -> str:
+    """SVG path through pts with softly rounded corners at every bend."""
+    pts = [(float(x), float(y)) for x, y in pts]
+    if len(pts) < 3:
+        return "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+    d = [f"M{pts[0][0]:.1f},{pts[0][1]:.1f}"]
+    for prev, cur, nxt in zip(pts, pts[1:], pts[2:]):
+        l1, l2 = math.dist(prev, cur), math.dist(cur, nxt)
+        k = min(r, l1 / 2, l2 / 2)
+        if k < 0.5:
+            d.append(f"L{cur[0]:.1f},{cur[1]:.1f}")
+            continue
+        ax = cur[0] + (prev[0] - cur[0]) * k / l1
+        ay = cur[1] + (prev[1] - cur[1]) * k / l1
+        bx = cur[0] + (nxt[0] - cur[0]) * k / l2
+        by = cur[1] + (nxt[1] - cur[1]) * k / l2
+        d.append(f"L{ax:.1f},{ay:.1f} Q{cur[0]:.1f},{cur[1]:.1f} {bx:.1f},{by:.1f}")
+    d.append(f"L{pts[-1][0]:.1f},{pts[-1][1]:.1f}")
+    return " ".join(d)
+
+
+# 24×24 line icons (stroke only), drawn inside small badges on boxes
+ICONS = {
+    "bot": "M6,9 h12 a2,2 0 0 1 2,2 v7 a2,2 0 0 1 -2,2 h-12 a2,2 0 0 1 -2,-2 v-7 a2,2 0 0 1 2,-2 Z "
+           "M12,9 V5 M12,4 m-1.3,0 a1.3,1.3 0 1 0 2.6,0 a1.3,1.3 0 1 0 -2.6,0 M9,14 v1 M15,14 v1 M2,13 v3 M22,13 v3",
+    "server": "M4,4 h16 v6 h-16 Z M4,14 h16 v6 h-16 Z M7.5,7 h.5 M7.5,17 h.5 M11,7 h6 M11,17 h6",
+    "key": "M8,15 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0 M11,12 L20,3 M16,7 l3,3 M14,9 l2,2",
+    "shield": "M12,3 L20,6 V11 C20,16 16.5,19.5 12,21 C7.5,19.5 4,16 4,11 V6 Z M8.5,12 l2.5,2.5 l4.5,-5",
+    "scan": "M4,8 V5 a1,1 0 0 1 1,-1 h3 M16,4 h3 a1,1 0 0 1 1,1 v3 M20,16 v3 a1,1 0 0 1 -1,1 h-3 "
+            "M8,20 H5 a1,1 0 0 1 -1,-1 v-3 M8,10 h8 M8,14 h5",
+    "approve": "M9,8 m-3.5,0 a3.5,3.5 0 1 0 7,0 a3.5,3.5 0 1 0 -7,0 M3,20 c0,-4 2.7,-6 6,-6 c1.6,0 3,.4 4,1.3 "
+               "M15,17.5 l2,2 l4,-4.5",
+    "route": "M4,12 h6 M10,12 C13,12 13,6 16,6 h4 M10,12 C13,12 13,18 16,18 h4 M17,3 l3,3 l-3,3 M17,15 l3,3 l-3,3",
+    "log": "M6,3 h9 l4,4 v14 h-13 Z M15,3 v4 h4 M9,11 h7 M9,14.5 h7 M9,18 h4",
+    "pulse": "M3,12 h4 l2.5,-6 l4,12 l2.5,-6 h5",
+    "api": "M8.5,7 L3.5,12 L8.5,17 M15.5,7 L20.5,12 L15.5,17 M13.5,5 L10.5,19",
+    "db": "M12,6 m-7,0 a7,2.6 0 1 0 14,0 a7,2.6 0 1 0 -14,0 M5,6 v12 c0,1.4 3.1,2.6 7,2.6 s7,-1.2 7,-2.6 V6 "
+          "M5,12 c0,1.4 3.1,2.6 7,2.6 s7,-1.2 7,-2.6",
+    "user": "M12,8 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0 M4,21 c0,-4.4 3.6,-7 8,-7 s8,2.6 8,7",
+    "cloud": "M7,19 a4.5,4.5 0 0 1 -.5,-9 a6,6 0 0 1 11.5,1.5 a3.8,3.8 0 0 1 -.5,7.5 Z",
+    "box": "M12,3 L20,7.5 V16.5 L12,21 L4,16.5 V7.5 Z M4,7.5 L12,12 L20,7.5 M12,12 V21",
+    "window": "M3,5 h18 v14 h-18 Z M3,9 h18 M6,7 h.5 M8.5,7 h.5",
+    "brain": "M9,4 a3,3 0 0 0 -3,3 a3,3 0 0 0 -2,5 a3,3 0 0 0 2,5 a3,3 0 0 0 6,1 V5 a2,2 0 0 0 -3,-1 Z "
+             "M15,4 a3,3 0 0 1 3,3 a3,3 0 0 1 2,5 a3,3 0 0 1 -2,5 a3,3 0 0 1 -6,1",
+    "flask": "M9,3 h6 M10,3 v6 L4.5,18.5 A1.6,1.6 0 0 0 6,21 h12 a1.6,1.6 0 0 0 1.5,-2.5 L14,9 V3 M7,15 h10",
+    "dataset": "M4,5 h16 v14 h-16 Z M4,10 h16 M4,14.5 h16 M10,5 v14",
+    "attack": "M12,3 L22,20 H2 Z M12,9.5 v5 M12,17 v.5",
+    "chart": "M4,20 V4 M4,20 H20 M8,16 v-4 M12,16 v-8 M16,16 v-6",
+}
+
+
 @dataclass
 class Node:
     kind: str
@@ -50,6 +101,7 @@ class Node:
 class Diagram:
     def __init__(self, width: int, height: int):
         self.width, self.height = width, height
+        self.top = 0  # set > 0 to trim empty space above the drawing
         self.back: list[str] = []
         self.lines: list[str] = []
         self.front: list[str] = []
@@ -69,16 +121,51 @@ class Diagram:
                 f'text-anchor="{anchor}" dominant-baseline="central">{escape(row)}</text>'
             )
 
+    # ---------- style helpers ----------
+    def _shadow(self, x, y, w, h, rx=10, target=None, ellipse=False):
+        """Soft two-step drop shadow under a shape."""
+        t = self.front if target is None else target
+        for dy, op in ((5, 0.05), (2.5, 0.07)):
+            if ellipse:
+                t.append(f'<ellipse cx="{x + w / 2:.1f}" cy="{y + h / 2 + dy:.1f}" rx="{w / 2:.1f}" '
+                         f'ry="{h / 2:.1f}" fill="{NAVY}" fill-opacity="{op}"/>')
+            else:
+                t.append(f'<rect x="{x:.1f}" y="{y + dy:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" '
+                         f'fill="{NAVY}" fill-opacity="{op}"/>')
+
+    def icon(self, cx, cy, name, size=18, color=NAVY, target=None):
+        """Draw a line icon from ICONS centred on (cx, cy)."""
+        k = size / 24
+        (self.front if target is None else target).append(
+            f'<g transform="translate({cx - size / 2:.1f},{cy - size / 2:.1f}) scale({k:.3f})">'
+            f'<path d="{ICONS[name]}" fill="none" stroke="{color}" stroke-width="{1.7 / k * k:.2f}" '
+            f'stroke-linecap="round" stroke-linejoin="round"/></g>')
+
+    def icon_badge(self, cx, cy, name, r=15, dark=False):
+        fill, stroke, col = (NAVY, NAVY, "#FFFFFF") if dark else ("#FFFFFF", NAVY, NAVY)
+        self.front.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="1.4"/>')
+        self.icon(cx, cy, name, size=r * 1.15, color=col)
+
+    def step_badge(self, cx, cy, n, r=13, color="#C2621B"):
+        """Numbered circle marking the order of steps in a pipeline."""
+        self.front.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{color}" stroke="#FFFFFF" stroke-width="2"/>')
+        self._text(cx, cy + 0.5, str(n), size=12.5, weight=700, color="#FFFFFF")
+
     # ---------- shapes ----------
     def boundary(self, x, y, w, h, title):
+        band = 46
         self.back.append(
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{PANEL}" '
             f'stroke="{NAVY}" stroke-width="1.6"/>'
+            f'<path d="M{x},{y + band} V{y + 14} Q{x},{y} {x + 14},{y} H{x + w - 14} Q{x + w},{y} {x + w},{y + 14} '
+            f'V{y + band} Z" fill="#E3E9F6" stroke="{NAVY}" stroke-width="1.6"/>'
+            f'<rect x="{x + 18}" y="{y + 15}" width="4" height="17" rx="2" fill="{BLUE}"/>'
         )
-        self._text(x + 24, y + 28, title, size=17, weight=700, anchor="start", target=self.back)
+        self._text(x + 32, y + band / 2, title, size=17, weight=700, anchor="start", target=self.back)
 
     def usecase(self, cx, cy, label, w=None, h=64) -> Node:
         w = w or max(200, _text_width(label, 15) + 56)
+        self._shadow(cx - w / 2, cy - h / 2, w, h, ellipse=True)
         self.front.append(
             f'<ellipse cx="{cx}" cy="{cy}" rx="{w / 2:.1f}" ry="{h / 2}" fill="{FILL}" '
             f'stroke="{NAVY}" stroke-width="1.4"/>'
@@ -104,6 +191,7 @@ class Diagram:
         """External system shown as a box with the «sistem» stereotype."""
         w = w or max(180, _text_width(label, 15) + 48)
         x, y = cx - w / 2, cy - h / 2
+        self._shadow(x, y, w, h, rx=8)
         self.front.append(
             f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h}" rx="8" fill="#FFFFFF" '
             f'stroke="{NAVY}" stroke-width="1.4"/>'
@@ -133,7 +221,7 @@ class Diagram:
         return [p1, *(via or []), p2]
 
     def _path(self, pts, dashed, arrow):
-        d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+        d = _rounded(pts)
         dash = ' stroke-dasharray="7 5"' if dashed else ""
         marker = ' marker-end="url(#open)"' if arrow else ""
         self.lines.append(f'<path d="{d}" fill="none" stroke="{BLUE}" stroke-width="1.5"{dash}{marker}/>')
@@ -182,16 +270,33 @@ class Diagram:
 
     def zone(self, x, y, w, h, title, dashed=False):
         """A labelled area grouping related blocks (a layer or subsystem)."""
-        dash = ' stroke-dasharray="8 6"' if dashed else ""
+        if dashed:
+            self.back.append(
+                f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="#F3F6FC" '
+                f'stroke="{BLUE}" stroke-width="1.2" stroke-dasharray="7 5"/>'
+                f'<rect x="{x + 16}" y="{y + 16}" width="4" height="16" rx="2" fill="#C2621B"/>'
+            )
+            self._text(x + 28, y + 24, title, size=14, weight=600, color=NAVY, anchor="start",
+                       target=self.back)
+            return
+        band = 40
         self.back.append(
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{PANEL}" '
-            f'stroke="{NAVY}" stroke-width="1.4"{dash}/>'
+            f'stroke="{NAVY}" stroke-width="1.4"/>'
+            f'<path d="M{x},{y + band} V{y + 14} Q{x},{y} {x + 14},{y} H{x + w - 14} Q{x + w},{y} {x + w},{y + 14} '
+            f'V{y + band} Z" fill="{NAVY}"/>'
         )
-        self._text(x + 20, y + 24, title, size=15, weight=700, anchor="start", target=self.back)
+        self._text(x + 20, y + band / 2, title, size=15, weight=700, color="#FFFFFF", anchor="start",
+                   target=self.back)
 
-    def box(self, x, y, w, h, title, sub=None, style="internal", stereo=None) -> Node:
+    def box(self, x, y, w, h, title, sub=None, style="internal", stereo=None, icon=None,
+            step=None) -> Node:
         fill, stroke, tcol, scol = self.STYLES[style]
         dash = ' stroke-dasharray="6 4"' if style == "external" else ""
+        if style == "accent":
+            fill = "url(#accentGrad)"
+        if style != "external":
+            self._shadow(x, y, w, h)
         self.front.append(
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{fill}" '
             f'stroke="{stroke}" stroke-width="1.4"{dash}/>'
@@ -204,15 +309,22 @@ class Diagram:
         if sub:
             lines.append((sub, 12.5, 400, scol, False))
         total = sum(s * 1.3 * (t.count("\n") + 1) for t, s, *_ in lines)
-        yy = cy - total / 2
+        ic = 26 if icon else 0
+        yy = cy - (total + ic) / 2
+        if icon:
+            self.icon(cx, yy + 10, icon, size=22, color="#FFFFFF" if style == "accent" else BLUE)
+            yy += ic
         for t, s, wgt, col, it in lines:
             hh = s * 1.3 * (t.count("\n") + 1)
             self._text(cx, yy + hh / 2, t, size=s, weight=wgt, color=col, italic=it)
             yy += hh
+        if step is not None:
+            self.step_badge(x + 4, y + 4, step)
         return Node("rect", cx, cy, w, h)
 
     def cylinder(self, x, y, w, h, title, sub=None) -> Node:
         ry = 12
+        self._shadow(x, y + ry, w, h - ry, rx=w / 2 if w < 2 * ry else 14)
         self.front.append(
             f'<path d="M{x},{y + ry} V{y + h - ry} A{w / 2},{ry} 0 0 0 {x + w},{y + h - ry} V{y + ry}" '
             f'fill="{FILL}" stroke="{NAVY}" stroke-width="1.4"/>'
@@ -228,7 +340,7 @@ class Diagram:
         return Node("rect", x + w / 2, y + h / 2, w, h)
 
     def flow(self, a, b, label=None, via=None, dashed=False, both=False, at=0.5,
-             offset=(0, 0), color=None):
+             offset=(0, 0), color=None, dark_label=False):
         """Solid data/control flow arrow. a and b may be Nodes or (x, y) points."""
         def pt(n, toward):
             return n if isinstance(n, tuple) else n.anchor(*toward)
@@ -236,7 +348,7 @@ class Diagram:
         last = via[-1] if via else (a if isinstance(a, tuple) else (a.cx, a.cy))
         pts = [pt(a, first), *(via or []), pt(b, last)]
         col = color or BLUE
-        d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+        d = _rounded(pts)
         dash = ' stroke-dasharray="7 5"' if dashed else ""
         mid = "solid" if col == BLUE else "solidw"
         start = f' marker-start="url(#{mid})"' if both else ""
@@ -257,11 +369,12 @@ class Diagram:
             lx, ly = lx + offset[0], ly + offset[1]
             w = _text_width(label, 12.5) + 12
             h = (label.count("\n") + 1) * 12.5 * 1.3 + 6
+            bg, fg = (NAVY, "#DCE3F4") if dark_label else ("#FFFFFF", MUTED)
             self.labels.append(
                 f'<rect x="{lx - w / 2:.1f}" y="{ly - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" '
-                f'rx="4" fill="#FFFFFF" fill-opacity="0.92"/>'
+                f'rx="4" fill="{bg}" fill-opacity="0.92"/>'
             )
-            self._text(lx, ly, label, size=12.5, weight=500, color=MUTED, italic=True,
+            self._text(lx, ly, label, size=12.5, weight=500, color=fg, italic=True,
                        target=self.labels, line_height=1.3)
 
     def legend(self, x, y, items, horizontal=False):
@@ -289,11 +402,13 @@ class Diagram:
         """DFD process: rounded box, number band on top."""
         x, y = cx - w / 2, cy - h / 2
         band = 28
+        self._shadow(x, y, w, h, rx=12)
         self.front.append(
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="{FILL}" stroke="{NAVY}" stroke-width="1.5"/>'
-            f'<line x1="{x}" y1="{y + band}" x2="{x + w}" y2="{y + band}" stroke="{NAVY}" stroke-width="1.2"/>'
+            f'<path d="M{x},{y + band} V{y + 12} Q{x},{y} {x + 12},{y} H{x + w - 12} Q{x + w},{y} {x + w},{y + 12} '
+            f'V{y + band} Z" fill="{NAVY}" stroke="{NAVY}" stroke-width="1.5"/>'
         )
-        self._text(cx, y + band / 2, number, size=13, weight=700, color=BLUE)
+        self._text(cx, y + band / 2, number, size=13, weight=700, color="#FFFFFF")
         self._text(cx, y + band + (h - band) / 2, name, size=15, weight=600)
         return Node("rect", cx, cy, w, h)
 
@@ -329,6 +444,7 @@ class Diagram:
         """columns: list of (name, type, key) with key in '', 'PK', 'FK', 'PK,FK'."""
         head, row = 38, 26
         h = head + row * len(columns) + 8
+        self._shadow(x, y, w, h, rx=8)
         self.front.append(
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#FFFFFF" stroke="{NAVY}" stroke-width="1.5"/>'
             f'<path d="M{x},{y + head} V{y + 8} Q{x},{y} {x + 8},{y} H{x + w - 8} Q{x + w},{y} {x + w},{y + 8} '
@@ -383,7 +499,7 @@ class Diagram:
     def relation(self, points, start, end, label=None, at=0.5, offset=(0, 0)):
         """Orthogonal relationship line through explicit points, with cardinality markers.
         start/end: one | zero_one | many | one_many | zero_many."""
-        d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in points)
+        d = _rounded(points)
         self.lines.append(f'<path d="{d}" fill="none" stroke="{NAVY}" stroke-width="1.5"/>')
         self._card_marker(points[0], points[1], start)
         self._card_marker(points[-1], points[-2], end)
@@ -411,6 +527,8 @@ class Diagram:
             f'<line x1="{x}" y1="{top + h}" x2="{x}" y2="{bottom}" stroke="#9AA6C4" '
             f'stroke-width="1.3" stroke-dasharray="6 6"/>'
         )
+        if kind != "external":
+            self._shadow(x - w / 2, top, w, h, rx=8)
         self.front.append(
             f'<rect x="{x - w / 2}" y="{top}" width="{w}" height="{h}" rx="8" fill="{fill}" '
             f'stroke="{stroke}" stroke-width="1.4"{dash}/>'
@@ -470,13 +588,15 @@ class Diagram:
             f'markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="{BLUE}"/></marker>'
             '<marker id="solidw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" '
             'markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#C2621B"/></marker>'
+            '<linearGradient id="accentGrad" x1="0" y1="0" x2="0" y2="1">'
+            f'<stop offset="0" stop-color="#2A3C8A"/><stop offset="1" stop-color="{NAVY}"/></linearGradient>'
             '</defs>'
         )
         body = "\n".join(self.back + self.lines + self.front + self.labels)
         return (
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.width}" height="{self.height}" '
-            f'viewBox="0 0 {self.width} {self.height}">{defs}'
-            f'<rect width="100%" height="100%" fill="#FFFFFF"/>\n{body}\n</svg>'
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.width}" height="{self.height - self.top}" '
+            f'viewBox="0 {self.top} {self.width} {self.height - self.top}">{defs}'
+            f'<rect y="{self.top}" width="100%" height="100%" fill="#FFFFFF"/>\n{body}\n</svg>'
         )
 
     def save(self, name: str, scale: float = 2.0):
