@@ -11,6 +11,10 @@ python docs/diagrams/src/use_case_admin.py
 python docs/diagrams/src/architecture.py
 python docs/diagrams/src/dfd.py
 python docs/diagrams/src/er.py
+python docs/diagrams/src/sequence.py
+python docs/diagrams/src/wireframes.py
 ```
+
+`wireframes.py` draws four low-fidelity screens of the admin panel (overview, audit log, approval queue, policy management).
 
 The SVG is always written. The PNG needs the Cairo library; if it is missing (common on Windows), only the SVG is produced, which opens in any browser.

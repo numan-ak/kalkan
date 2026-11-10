@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" xmlns:c2pa="http://c2pa.org/manifest"><defs><marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#4A63B5" stroke-width="1.5" stroke-dasharray="none"/></marker><marker id="solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#4A63B5"/></marker><marker id="solidw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#C2621B"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1280" height="800" rx="0" fill="#F5F7FB" stroke="#F5F7FB" stroke-width="1.2"/>
+<rect x="0" y="0" width="220" height="800" rx="0" fill="#1B2A6B" stroke="#1B2A6B" stroke-width="1.2"/>
+<rect x="12" y="87" width="196" height="34" rx="6" fill="#2E3F86" stroke="#2E3F86" stroke-width="1.2"/>
+<rect x="12" y="87" width="4" height="34" rx="2" fill="#8FA5F0" stroke="#8FA5F0" stroke-width="1.2"/>
+<rect x="30" y="98" width="12" height="12" rx="3" fill="none" stroke="#AEB8D8" stroke-width="1.2"/>
+<rect x="30" y="142" width="12" height="12" rx="3" fill="none" stroke="#AEB8D8" stroke-width="1.2"/>
+<rect x="30" y="186" width="12" height="12" rx="3" fill="none" stroke="#AEB8D8" stroke-width="1.2"/>
+<rect x="30" y="230" width="12" height="12" rx="3" fill="none" stroke="#AEB8D8" stroke-width="1.2"/>
+<rect x="30" y="274" width="12" height="12" rx="3" fill="none" stroke="#AEB8D8" stroke-width="1.2"/>
+<rect x="30" y="318" width="12" height="12" rx="3" fill="none" stroke="#AEB8D8" stroke-width="1.2"/>
+<rect x="30" y="362" width="12" height="12" rx="3" fill="none" stroke="#AEB8D8" stroke-width="1.2"/>
+<rect x="30" y="406" width="12" height="12" rx="3" fill="none" stroke="#AEB8D8" stroke-width="1.2"/>
+<rect x="220" y="0" width="1060" height="64" rx="0" fill="#FFFFFF" stroke="#C9D1E3" stroke-width="1.2"/>
+<rect x="920" y="15" width="220" height="34" rx="6" fill="#FFFFFF" stroke="#C9D1E3" stroke-width="1.2"/>
+<rect x="1156" y="15" width="34" height="34" rx="17" fill="#FFFFFF" stroke="#C9D1E3" stroke-width="1.2"/>
+<rect x="1202" y="15" width="34" height="34" rx="17" fill="#EEF2FB" stroke="#EEF2FB" stroke-width="1.2"/>
+<rect x="252" y="88" width="236" height="104" rx="6" fill="#FFFFFF" stroke="#C9D1E3" stroke-width="1.2"/>
+<rect x="504" y="88" width="236" height="104" rx="6" fill="#FFFFFF" stroke="#C9D1E3" stroke-width="1.2"/>
+<rect x="756" y="88" width="236" height="104" rx="6" fill="#FFFFFF" stroke="#C9D1E3" stroke-width="1.2"/>
+<rect x="1008" y="88" width="236" height="104" rx="6" fill="#FFFFFF" stroke="#C9D1E3" stroke-width="1.2"/>
+<rect x="252" y="212" width="640" height="300" rx="6" fill="#FFFFFF" stroke="#C9D1E3" stroke-width="1.2"/>
+<rect x="280" y="440" width="14" height="40" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="280" y="474" width="14" height="6" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="305" y="403" width="14" height="77" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="305" y="461" width="14" height="19" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="330" y="366" width="14" height="114" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="330" y="448" width="14" height="32" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="355" y="329" width="14" height="151" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="355" y="465" width="14" height="15" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="380" y="292" width="14" height="188" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="380" y="452" width="14" height="28" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="405" y="405" width="14" height="75" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="405" y="469" width="14" height="11" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="430" y="368" width="14" height="112" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="430" y="456" width="14" height="24" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="455" y="331" width="14" height="149" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="455" y="473" width="14" height="7" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="480" y="294" width="14" height="186" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="480" y="460" width="14" height="20" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="505" y="407" width="14" height="73" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="505" y="447" width="14" height="33" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="530" y="370" width="14" height="110" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="530" y="464" width="14" height="16" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="555" y="333" width="14" height="147" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="555" y="451" width="14" height="29" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="580" y="296" width="14" height="184" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="580" y="468" width="14" height="12" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="605" y="409" width="14" height="71" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="605" y="455" width="14" height="25" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="630" y="372" width="14" height="108" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="630" y="472" width="14" height="8" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="655" y="335" width="14" height="145" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="655" y="459" width="14" height="21" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="680" y="298" width="14" height="182" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="680" y="446" width="14" height="34" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="705" y="411" width="14" height="69" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="705" y="463" width="14" height="17" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="730" y="374" width="14" height="106" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="730" y="450" width="14" height="30" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="755" y="337" width="14" height="143" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="755" y="467" width="14" height="13" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="780" y="300" width="14" height="180" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="780" y="454" width="14" height="26" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="805" y="413" width="14" height="67" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="805" y="471" width="14" height="9" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="830" y="376" width="14" height="104" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="830" y="458" width="14" height="22" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<rect x="855" y="339" width="14" height="141" rx="2" fill="#C7D2F0" stroke="#C7D2F0" stroke-width="1.2"/>
+<rect x="855" y="445" width="14" height="35" rx="2" fill="#E9B4B4" stroke="#E9B4B4" stroke-width="1.2"/>
+<line x1="272" y1="480" x2="872" y2="480" stroke="#C9D1E3"/>
+<rect x="912" y="212" width="336" height="300" rx="6" fill="#FFFFFF" stroke="#C9D1E3" stroke-width="1.2"/>
+<rect x="932" y="260" width="296" height="46" rx="6" fill="#FAFBFD" stroke="#E6EAF2" stroke-width="1.2"/>
+<rect x="932" y="260" width="4" height="46" rx="2" fill="#B23A3A" stroke="#B23A3A" stroke-width="1.2"/>
+<rect x="948" y="288" width="160" height="6" rx="4" fill="#E6EAF2" stroke="#E6EAF2" stroke-width="1.2"/>
+<rect x="932" y="316" width="296" height="46" rx="6" fill="#FAFBFD" stroke="#E6EAF2" stroke-width="1.2"/>
+<rect x="932" y="316" width="4" height="46" rx="2" fill="#C2621B" stroke="#C2621B" stroke-width="1.2"/>
+<rect x="948" y="344" width="160" height="6" rx="4" fill="#E6EAF2" stroke="#E6EAF2" stroke-width="1.2"/>
+<rect x="932" y="372" width="296" height="46" rx="6" fill="#FAFBFD" stroke="#E6EAF2" stroke-width="1.2"/>
+<rect x="932" y="372" width="4" height="46" rx="2" fill="#B23A3A" stroke="#B23A3A" stroke-width="1.2"/>
+<rect x="948" y="400" width="160" height="6" rx="4" fill="#E6EAF2" stroke="#E6EAF2" stroke-width="1.2"/>
+<rect x="932" y="428" width="296" height="46" rx="6" fill="#FAFBFD" stroke="#E6EAF2" stroke-width="1.2"/>
+<rect x="932" y="428" width="4" height="46" rx="2" fill="#C2621B" stroke="#C2621B" stroke-width="1.2"/>
+<rect x="948" y="456" width="160" height="6" rx="4" fill="#E6EAF2" stroke="#E6EAF2" stroke-width="1.2"/>
+<rect x="252" y="556" width="996" height="172" rx="6" fill="#FFFFFF" stroke="#C9D1E3" stroke-width="1.2"/>
+<rect x="252" y="556" width="996" height="40" rx="6" fill="#EEF2FB" stroke="#C9D1E3" stroke-width="1.2"/>
+<rect x="518" y="614.0" width="180" height="8" rx="4" fill="#E6EAF2" stroke="#E6EAF2" stroke-width="1.2"/>
+<line x1="252" y1="640" x2="1248" y2="640" stroke="#E6EAF2"/>
+<rect x="518" y="658.0" width="180" height="8" rx="4" fill="#E6EAF2" stroke="#E6EAF2" stroke-width="1.2"/>
+<line x1="252" y1="684" x2="1248" y2="684" stroke="#E6EAF2"/>
+<rect x="518" y="702.0" width="180" height="8" rx="4" fill="#E6EAF2" stroke="#E6EAF2" stroke-width="1.2"/>
+<text x="24.0" y="34.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="700" font-style="normal" fill="#FFFFFF" text-anchor="start" dominant-baseline="central">MCP Gateway</text>
+<text x="24.0" y="56.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="400" font-style="normal" fill="#AEB8D8" text-anchor="start" dominant-baseline="central">Yönetim paneli</text>
+<text x="54.0" y="104.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="600" font-style="normal" fill="#FFFFFF" text-anchor="start" dominant-baseline="central">Genel bakış</text>
+<text x="54.0" y="148.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="400" font-style="normal" fill="#C9D1EC" text-anchor="start" dominant-baseline="central">Denetim kayıtları</text>
+<text x="54.0" y="192.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="400" font-style="normal" fill="#C9D1EC" text-anchor="start" dominant-baseline="central">Onay kuyruğu</text>
+<text x="54.0" y="236.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="400" font-style="normal" fill="#C9D1EC" text-anchor="start" dominant-baseline="central">Politikalar</text>
+<text x="54.0" y="280.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="400" font-style="normal" fill="#C9D1EC" text-anchor="start" dominant-baseline="central">Ajanlar</text>
+<text x="54.0" y="324.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="400" font-style="normal" fill="#C9D1EC" text-anchor="start" dominant-baseline="central">Araçlar</text>
+<text x="54.0" y="368.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="400" font-style="normal" fill="#C9D1EC" text-anchor="start" dominant-baseline="central">Uyarılar</text>
+<text x="54.0" y="412.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="400" font-style="normal" fill="#C9D1EC" text-anchor="start" dominant-baseline="central">Ayarlar</text>
+<text x="24.0" y="750.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="400" font-style="normal" fill="#C9D1EC" text-anchor="start" dominant-baseline="central">admin@kurum</text>
+<text x="24.0" y="770.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11" font-weight="400" font-style="normal" fill="#8E99BF" text-anchor="start" dominant-baseline="central">Rol: Güvenlik yöneticisi</text>
+<text x="252.0" y="25.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="19" font-weight="700" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">Genel bakış</text>
+<text x="252.0" y="46.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="400" font-style="normal" fill="#5A6478" text-anchor="start" dominant-baseline="central">Son 24 saat · tüm ajanlar</text>
+<text x="932.0" y="32.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="400" font-style="italic" fill="#5A6478" text-anchor="start" dominant-baseline="central">Ara…</text>
+<circle cx="1118" cy="30" r="6" fill="none" stroke="#5A6478" stroke-width="1.6"/><line x1="1122.5" y1="34.5" x2="1128" y2="40" stroke="#5A6478" stroke-width="1.8" stroke-linecap="round"/>
+<text x="1173.0" y="32.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11" font-weight="700" font-style="normal" fill="#C2621B" text-anchor="middle" dominant-baseline="central">3</text>
+<text x="1219.0" y="32.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11" font-weight="700" font-style="normal" fill="#1B2A6B" text-anchor="middle" dominant-baseline="central">NA</text>
+<text x="272.0" y="112.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="400" font-style="normal" fill="#5A6478" text-anchor="start" dominant-baseline="central">Araç çağrısı</text>
+<text x="272.0" y="146.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="28" font-weight="700" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">1 284</text>
+<rect x="272" y="163" width="97.2" height="22" rx="11" fill="#EEF2FB" stroke="#EEF2FB" stroke-width="1.2"/>
+<text x="320.6" y="174.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" font-style="normal" fill="#4A63B5" text-anchor="middle" dominant-baseline="central">son 24 saat</text>
+<text x="524.0" y="112.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="400" font-style="normal" fill="#5A6478" text-anchor="start" dominant-baseline="central">Engellenen istek</text>
+<text x="524.0" y="146.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="28" font-weight="700" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">37</text>
+<rect x="524" y="163" width="46.8" height="22" rx="11" fill="#F8E6E6" stroke="#F8E6E6" stroke-width="1.2"/>
+<text x="547.4" y="174.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" font-style="normal" fill="#B23A3A" text-anchor="middle" dominant-baseline="central">%2,9</text>
+<text x="776.0" y="112.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="400" font-style="normal" fill="#5A6478" text-anchor="start" dominant-baseline="central">Bekleyen onay</text>
+<text x="776.0" y="146.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="28" font-weight="700" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">3</text>
+<rect x="776" y="163" width="111.60000000000001" height="22" rx="11" fill="#FBEFE6" stroke="#FBEFE6" stroke-width="1.2"/>
+<text x="831.8" y="174.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" font-style="normal" fill="#C2621B" text-anchor="middle" dominant-baseline="central">en eski 12 dk</text>
+<text x="1028.0" y="112.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="400" font-style="normal" fill="#5A6478" text-anchor="start" dominant-baseline="central">Ort. ek gecikme</text>
+<text x="1028.0" y="146.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="28" font-weight="700" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">38 ms</text>
+<rect x="1028" y="163" width="118.8" height="22" rx="11" fill="#E5F3EC" stroke="#E5F3EC" stroke-width="1.2"/>
+<text x="1087.4" y="174.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" font-style="normal" fill="#2E7D5B" text-anchor="middle" dominant-baseline="central">hedef &lt; 100 ms</text>
+<text x="272.0" y="238.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">Araç çağrıları ve engellemeler (saatlik)</text>
+<rect x="756" y="227" width="61.2" height="22" rx="11" fill="#EEF2FB" stroke="#EEF2FB" stroke-width="1.2"/>
+<text x="786.6" y="238.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" font-style="normal" fill="#4A63B5" text-anchor="middle" dominant-baseline="central">izinli</text>
+<rect x="812" y="227" width="54.0" height="22" rx="11" fill="#F8E6E6" stroke="#F8E6E6" stroke-width="1.2"/>
+<text x="839.0" y="238.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" font-style="normal" fill="#B23A3A" text-anchor="middle" dominant-baseline="central">engel</text>
+<text x="932.0" y="238.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">Son uyarılar</text>
+<text x="948.0" y="276.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">Prompt injection şüphesi</text>
+<text x="948.0" y="332.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">Anormal çağrı sıklığı</text>
+<text x="948.0" y="388.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">Yetkisiz araç denemesi</text>
+<text x="948.0" y="444.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="600" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">Gece saatinde toplu okuma</text>
+<text x="252.0" y="542.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">En aktif ajanlar</text>
+<text x="268.0" y="576.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">Ajan</text>
+<text x="518.0" y="576.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">Kullanıcı</text>
+<text x="738.0" y="576.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">Çağrı</text>
+<text x="878.0" y="576.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">Engel</text>
+<text x="1018.0" y="576.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">Anomali skoru</text>
+<text x="268.0" y="618.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="400" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">satis-asistani</text>
+<text x="738.0" y="618.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="400" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">512</text>
+<text x="878.0" y="618.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="400" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">3</text>
+<rect x="1018" y="607.0" width="111.60000000000001" height="22" rx="11" fill="#E5F3EC" stroke="#E5F3EC" stroke-width="1.2"/>
+<text x="1073.8" y="618.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" font-style="normal" fill="#2E7D5B" text-anchor="middle" dominant-baseline="central">0,12 · normal</text>
+<text x="268.0" y="662.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="400" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">destek-ajani</text>
+<text x="738.0" y="662.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="400" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">408</text>
+<text x="878.0" y="662.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="400" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">21</text>
+<rect x="1018" y="651.0" width="111.60000000000001" height="22" rx="11" fill="#F8E6E6" stroke="#F8E6E6" stroke-width="1.2"/>
+<text x="1073.8" y="662.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" font-style="normal" fill="#B23A3A" text-anchor="middle" dominant-baseline="central">0,81 · yüksek</text>
+<text x="268.0" y="706.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="400" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">rapor-ajani</text>
+<text x="738.0" y="706.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="400" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">364</text>
+<text x="878.0" y="706.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="400" font-style="normal" fill="#1B2A6B" text-anchor="start" dominant-baseline="central">13</text>
+<rect x="1018" y="695.0" width="97.2" height="22" rx="11" fill="#FBEFE6" stroke="#FBEFE6" stroke-width="1.2"/>
+<text x="1066.6" y="706.0" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" font-style="normal" fill="#C2621B" text-anchor="middle" dominant-baseline="central">0,47 · izle</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToxMTM4OTVjYi1mYzE1LTQzNzUtOTZiMC1lZjQyYzQ2NTE3N2QAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaAsJN2Jes+16Ywfbvjm35KIAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDowNjljZDgwNy0yMWM4LTQ1MmQtYWFkOS0wMjkwMjYzODUwYWFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNojeuX8/hm7u0Whz53QVSInQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgghQ8kg5BcLV71p0pdKNgtXT/B/dbvjcxiI+FOIbUq4kWkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaE6+Y6TEGOykhAGK84tFiggAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYICOMepmzyynUVOlERg48QZbj8yoVzh455KuKOp1UeAwCZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GVopZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjExMzg5NWNiLWZjMTUtNDM3NS05NmIwLWVmNDJjNDY1MTc3ZC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjVmMWJhNWY2LThjMGYtNDU5NC04MjJhLWQyMjdiMDQwMGI2ZnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCFDySDkFwtXvWnSl0o2C1dP8H91u+NzGIj4U4htSriRaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggWye6RYbJ1rb2awDGS8q11rWaVz7tUWyHqC55XC3fwx+iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggcee6sY0Zts6y3leP4H5D4Kz5FfMAadEk4R7CiULJ0DB0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQO4zQA4lSbuP73GGwmJgrDsnF7EmEu3NcLnwI8ibi/t6bIYmNa1b+uDftNrTPyJwAa6pEZdLbq1TbW5zrB82sg0=</c2pa:manifest></metadata></svg>

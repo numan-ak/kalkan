@@ -402,12 +402,70 @@ class Diagram:
             self.labels.append(f'<rect x="{lx - w / 2:.1f}" y="{ly - 11:.1f}" width="{w:.1f}" height="22" rx="4" fill="#FFFFFF"/>')
             self._text(lx, ly, label, size=12.5, weight=500, color=MUTED, italic=True, target=self.labels)
 
+    # ---------- sequence diagrams ----------
+    def lifeline(self, x, name, top=40, bottom=1000, kind="internal", w=170, h=60):
+        """Participant header box with a dashed lifeline below it. Returns its x."""
+        fill, stroke, tcol, _ = self.STYLES[kind]
+        dash = ' stroke-dasharray="6 4"' if kind == "external" else ""
+        self.back.append(
+            f'<line x1="{x}" y1="{top + h}" x2="{x}" y2="{bottom}" stroke="#9AA6C4" '
+            f'stroke-width="1.3" stroke-dasharray="6 6"/>'
+        )
+        self.front.append(
+            f'<rect x="{x - w / 2}" y="{top}" width="{w}" height="{h}" rx="8" fill="{fill}" '
+            f'stroke="{stroke}" stroke-width="1.4"{dash}/>'
+        )
+        self._text(x, top + h / 2, name, size=14, weight=700, color=tcol)
+        return x
+
+    def activation(self, x, y1, y2):
+        self.front.append(
+            f'<rect x="{x - 6}" y="{y1}" width="12" height="{y2 - y1}" fill="#DCE3F4" stroke="{NAVY}" stroke-width="1.2"/>'
+        )
+
+    def message(self, x1, x2, y, label, num=None, reply=False, self_call=False):
+        """Synchronous call (solid, filled head) or reply (dashed, open head)."""
+        dash = ' stroke-dasharray="6 4"' if reply else ""
+        marker = "open" if reply else "solid"
+        if self_call:
+            d = f"M{x1 + 6},{y} H{x1 + 46} V{y + 26} H{x1 + 8}"
+            lx, anchor = x1 + 54, "start"
+            ly = y + 13
+        else:
+            off = 6 if x2 > x1 else -6
+            d = f"M{x1 + off},{y} H{x2 - off}"
+            lx, anchor, ly = (x1 + x2) / 2, "middle", y - 12
+        self.lines.append(f'<path d="{d}" fill="none" stroke="{BLUE}" stroke-width="1.5"{dash} marker-end="url(#{marker})"/>')
+        text = f"{num}. {label}" if num is not None else label
+        color = MUTED if reply else TEXT
+        tw = _text_width(text, 13) + 10
+        bx = lx - tw / 2 if anchor == "middle" else lx - 5
+        self.labels.append(f'<rect x="{bx:.1f}" y="{ly - 10:.1f}" width="{tw:.1f}" height="20" rx="3" fill="#FFFFFF"/>')
+        self._text(lx, ly, text, size=13, weight=400 if reply else 500, color=color, anchor=anchor,
+                   italic=reply, target=self.labels)
+
+    def fragment(self, x1, y1, x2, y2, op, guard, else_y=None, else_guard=None):
+        """Combined fragment (alt / opt / loop) with optional else section."""
+        self.back.append(
+            f'<rect x="{x1}" y="{y1}" width="{x2 - x1}" height="{y2 - y1}" fill="none" '
+            f'stroke="{NAVY}" stroke-width="1.2" rx="4"/>'
+            f'<path d="M{x1},{y1 + 24} H{x1 + 44} L{x1 + 54},{y1 + 14} V{y1}" fill="#E4E9F5" stroke="{NAVY}" stroke-width="1.2"/>'
+        )
+        self._text(x1 + 24, y1 + 12, op, size=12.5, weight=700, target=self.back)
+        self._text(x1 + 64, y1 + 13, f"[{guard}]", size=12.5, weight=500, color=BLUE, anchor="start",
+                   italic=True, target=self.back)
+        if else_y:
+            self.back.append(f'<line x1="{x1}" y1="{else_y}" x2="{x2}" y2="{else_y}" stroke="{NAVY}" '
+                             f'stroke-width="1.1" stroke-dasharray="6 4"/>')
+            self._text(x1 + 12, else_y + 14, f"[{else_guard}]", size=12.5, weight=500, color=BLUE,
+                       anchor="start", italic=True, target=self.back)
+
     # ---------- output ----------
     def svg(self) -> str:
         defs = (
             '<defs><marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" '
             'markerHeight="12" orient="auto-start-reverse"><path d="M1,1 L11,6 L1,11" fill="none" '
-            f'stroke="{BLUE}" stroke-width="1.5"/></marker>'
+            f'stroke="{BLUE}" stroke-width="1.5" stroke-dasharray="none"/></marker>'
             '<marker id="solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" '
             f'markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="{BLUE}"/></marker>'
             '<marker id="solidw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" '
