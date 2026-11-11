@@ -93,6 +93,9 @@ class Node:
             a, b = self.w / 2, self.h / 2
             t = 1 / math.sqrt((dx / a) ** 2 + (dy / b) ** 2)
             return self.cx + dx * t, self.cy + dy * t
+        if self.kind == "diamond":
+            t = 1 / (abs(dx) / (self.w / 2) + abs(dy) / (self.h / 2))
+            return self.cx + dx * t, self.cy + dy * t
         hw, hh = self.w / 2, self.h / 2
         t = min(hw / abs(dx) if dx else math.inf, hh / abs(dy) if dy else math.inf)
         return self.cx + dx * t, self.cy + dy * t
@@ -376,6 +379,49 @@ class Diagram:
             )
             self._text(lx, ly, label, size=12.5, weight=500, color=fg, italic=True,
                        target=self.labels, line_height=1.3)
+
+    # ---------- flowchart shapes (ISO 5807 style) ----------
+    def terminal(self, cx, cy, text, w=200, h=50) -> Node:
+        """Start / end: rounded pill, dark fill."""
+        x, y = cx - w / 2, cy - h / 2
+        self._shadow(x, y, w, h, rx=h / 2)
+        self.front.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{h / 2}" fill="{NAVY}"/>')
+        self._text(cx, cy, text, size=14.5, weight=700, color="#FFFFFF")
+        return Node("rect", cx, cy, w, h)
+
+    def step(self, cx, cy, text, w=260, h=58, style="internal") -> Node:
+        """Process step: rectangle."""
+        fill, stroke, tcol, _ = self.STYLES[style]
+        if style == "accent":
+            fill = "url(#accentGrad)"
+        x, y = cx - w / 2, cy - h / 2
+        self._shadow(x, y, w, h, rx=8)
+        self.front.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{fill}" '
+                          f'stroke="{stroke}" stroke-width="1.5"/>')
+        self._text(cx, cy, text, size=14, weight=600, color=tcol)
+        return Node("rect", cx, cy, w, h)
+
+    def decision(self, cx, cy, text, w=230, h=110) -> Node:
+        """Decision: diamond; label the outgoing arrows Evet / Hayır."""
+        pts = f"{cx},{cy - h / 2} {cx + w / 2},{cy} {cx},{cy + h / 2} {cx - w / 2},{cy}"
+        sh = f"{cx},{cy - h / 2 + 3} {cx + w / 2},{cy + 3} {cx},{cy + h / 2 + 3} {cx - w / 2},{cy + 3}"
+        self.front.append(f'<polygon points="{sh}" fill="{NAVY}" fill-opacity="0.08"/>')
+        self.front.append(f'<polygon points="{pts}" fill="#FFF6EE" stroke="#C2621B" stroke-width="1.6" '
+                          f'stroke-linejoin="round"/>')
+        self._text(cx, cy, text, size=13.5, weight=600)
+        return Node("diamond", cx, cy, w, h)
+
+    def io(self, cx, cy, text, w=260, h=58) -> Node:
+        """Input / output: parallelogram."""
+        k = 18
+        x, y = cx - w / 2, cy - h / 2
+        pts = f"{x + k},{y} {x + w},{y} {x + w - k},{y + h} {x},{y + h}"
+        sh = f"{x + k},{y + 3} {x + w},{y + 3} {x + w - k},{y + h + 3} {x},{y + h + 3}"
+        self.front.append(f'<polygon points="{sh}" fill="{NAVY}" fill-opacity="0.08"/>')
+        self.front.append(f'<polygon points="{pts}" fill="#EEF7F2" stroke="#2E7D5B" stroke-width="1.5" '
+                          f'stroke-linejoin="round"/>')
+        self._text(cx, cy, text, size=14, weight=600)
+        return Node("rect", cx, cy, w, h)
 
     def legend(self, x, y, items, horizontal=False):
         """items: list of (style, text) with style in internal/accent/external/warn/db."""
