@@ -117,7 +117,7 @@ mcp-agent-gateway/
 | Milestone | Date | Status |
 |---|---|---|
 | R1 — Proposal & planning | 25.10.2026 | ✅ Done |
-| R2 — Analysis & design | 22.11.2026 | ✅ Content done · report in progress |
+| R2 — Analysis & design | 22.11.2026 | ✅ Done · submitted 14.11.2026 |
 | R3 — Gateway core, access control, audit, connectors | 13.12.2026 | ⏳ Next |
 | R4 — Anomaly detection, dashboard, tests | 02.01.2027 | ⏳ Planned |
 | Final — Thesis & presentation | 15.01.2027 | ⏳ Planned |

@@ -118,7 +118,7 @@ mcp-agent-gateway/
 | Aşama | Tarih | Durum |
 |---|---|---|
 | R1 — Öneri ve planlama | 25.10.2026 | ✅ Tamamlandı |
-| R2 — Analiz ve tasarım | 22.11.2026 | ✅ İçerik tamam · rapor hazırlanıyor |
+| R2 — Analiz ve tasarım | 22.11.2026 | ✅ Tamamlandı · 14.11.2026'da teslim edildi |
 | R3 — Ağ geçidi çekirdeği, erişim denetimi, denetim kaydı, bağlayıcılar | 13.12.2026 | ⏳ Sıradaki |
 | R4 — Anomali tespiti, panel, testler | 02.01.2027 | ⏳ Planlandı |
 | Final — Tez ve sunum | 15.01.2027 | ⏳ Planlandı |
