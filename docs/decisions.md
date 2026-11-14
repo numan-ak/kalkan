@@ -16,4 +16,8 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
   upstream. The gateway's value — identity, RBAC, approvals, content screening, audit, anomaly
   detection — applies to either upstream.
 - **Impact:** Adds one connector type in R3; no schedule change.
+- **Update 14.11.2026:** Salesforce's announcement (29.04.2026) lists the hosted servers for
+  Enterprise Edition and above; Developer Edition is not mentioned. The REST connector therefore
+  stays the primary path for this project. The same announcement recommends an MCP gateway for
+  central governance across vendors, which is the role of this project.
 
