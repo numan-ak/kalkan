@@ -2,7 +2,7 @@
 
 Status as of 14.11.2026: design complete for all 30 functional requirements; implementation starts after R2.
 
-Each requirement is traced to the use case it serves, the design artefact that realises it, and how it is verified. Requirement texts: [requirements.md](requirements.md).
+Each requirement is traced to the use case it serves, the design artefact that realises it, and how it is verified. Requirement texts: [requirements.md](requirements.md); interfaces: [api_design.md](api_design.md).
 
 ## Functional requirements
 

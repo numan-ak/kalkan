@@ -123,7 +123,7 @@ def approvals():
     s.chip(500, 352, "risk: yüksek", "bad")
     info = [("Talep eden ajan", "rapor-ajani"), ("Adına çalıştığı kullanıcı", "~"),
             ("Politika kuralı", "erp.export → kritik (onay gerekir)"),
-            ("Tespit servisi", "temiz · 0,08"), ("Anomali skoru", "0,63 · olağandışı saat")]
+            ("Ajanın son okuduğu içerik", "temiz · 0,08"), ("Anomali skoru", "0,63 · olağandışı saat")]
     for i, (k, v) in enumerate(info):
         s.t(272, 392 + i * 32, k, size=12.5, color=MUTED)
         if v == "~":
