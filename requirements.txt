@@ -1,7 +1,8 @@
-# Core (versions pinned once the environment is set up in R2/R3)
-pandas
-numpy
-scikit-learn
-matplotlib
-datasets
-pytest
+# Gateway runtime
+fastapi==0.165.0
+uvicorn==0.54.0
+pydantic==2.13.5
+
+# Tests
+pytest==9.1.1
+httpx2==2.13.1

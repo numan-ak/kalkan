@@ -1,0 +1,13 @@
+[project]
+name = "mcp-agent-gateway"
+version = "0.3.0.dev0"
+description = "Zero-trust MCP gateway between AI agents and enterprise systems"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.13"
+authors = [{ name = "Numan Ak" }]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
