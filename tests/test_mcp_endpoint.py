@@ -62,7 +62,8 @@ def test_call_get_order_returns_the_order_and_writes_audit(rpc, audit):
     assert row["params"] == {"order_id": "S-1042"}
     assert row["decision"] == "allow"
     assert row["outcome"] == "ok"
-    assert row["agent"] == "anonymous"
+    assert row["agent"] == "agent:sales-assistant"
+    assert row["on_behalf_of"] == "user:ayse.demir"
     assert row["latency_ms"] >= 0
 
 
@@ -164,9 +165,10 @@ class BrokenConnector(Connector):
         raise ConnectorError("connection refused to 10.0.0.5:8443 (password=hunter2)")
 
 
-def test_upstream_failure_hides_internal_detail():
+def test_upstream_failure_hides_internal_detail(verifier, token):
     audit = AuditLog(":memory:")
-    client = TestClient(create_app(router=ToolRouter([BrokenConnector()]), audit=audit))
+    app = create_app(router=ToolRouter([BrokenConnector()]), audit=audit, verifier=verifier)
+    client = TestClient(app, headers={"Authorization": f"Bearer {token}"})
     r = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/call",
                                   "params": {"name": "broken.ping", "arguments": {}}})
     err = r.json()["error"]
