@@ -21,3 +21,15 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
   stays the primary path for this project. The same announcement recommends an MCP gateway for
   central governance across vendors, which is the role of this project.
 
+
+## D-005 · 2026-11-19 · Own JSON-RPC endpoint instead of the MCP SDK server
+- **Plan:** Build the gateway's MCP endpoint with the MCP Python SDK (R1 tech stack).
+- **Problem:** The SDK server hides request handling inside its own session machinery. The
+  gateway must run authentication, policy, approval, screening and audit between "request
+  received" and "connector called", and return its own error codes (api_design.md §1.4).
+- **Decision:** Implement the server side of MCP Streamable HTTP for the methods the gateway
+  needs (`initialize`, `ping`, `tools/list`, `tools/call`) on FastAPI, so every security step is
+  explicit in `gateway/server.py`. Compatibility is checked with the official MCP Python SDK
+  client (protocol 2025-11-25): handshake, tool listing and tool calls work unchanged.
+- **Impact:** About 150 lines more code; full control over the security pipeline. The SDK client
+  is used to check compatibility after protocol-level changes.
