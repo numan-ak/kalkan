@@ -8,8 +8,8 @@ The JSON-RPC handling is written here rather than taken from the MCP SDK so that
 security step (authentication, policy, approval, screening, audit) sits in one visible place
 between "request received" and "connector called" (decision D-005).
 
-Not yet in this file: authentication (auth.py), RBAC (policy.py), approval (approval.py) and
-content screening (screening.py). Until then every caller is recorded as ``anonymous``.
+Pipeline steps in place: 1 receive, 2 authenticate (auth.py), 5 route (router.py), audit.
+Still to come: 3 RBAC (policy.py), 4 approval (approval.py), 6 content screening (screening.py).
 """
 
 import json
@@ -31,12 +31,14 @@ from connectors.erp_mock import MockERPConnector
 from . import __version__
 from . import jsonrpc as rpc
 from .audit import AuditLog, AuditRecord
+from .auth import AuthError, Identity, TokenVerifier, bearer_token, load_public_key_from_env
 from .router import ToolRouter
 
 #: Protocol versions this server speaks, newest first.
 SUPPORTED_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"]
 
-ANONYMOUS = "anonymous"
+#: recorded as the agent when a request fails authentication
+UNAUTHENTICATED = "unauthenticated"
 
 
 def _allowed_origins() -> set[str]:
@@ -44,8 +46,13 @@ def _allowed_origins() -> set[str]:
     return {o.strip().rstrip("/") for o in raw.split(",") if o.strip()}
 
 
-def create_app(router: ToolRouter | None = None, audit: AuditLog | None = None) -> FastAPI:
+def create_app(
+    router: ToolRouter | None = None,
+    audit: AuditLog | None = None,
+    verifier: TokenVerifier | None = None,
+) -> FastAPI:
     router = router or ToolRouter([MockERPConnector()])
+    verifier = verifier or TokenVerifier(load_public_key_from_env())
     audit = audit or AuditLog(os.environ.get("GATEWAY_AUDIT_DB", "gateway_audit.db"))
     allowed_origins = _allowed_origins()
 
@@ -81,15 +88,15 @@ def create_app(router: ToolRouter | None = None, audit: AuditLog | None = None) 
     def handle_tools_list(_params: dict) -> dict:
         return {"tools": [spec.to_mcp() for spec in router.specs()]}
 
-    def handle_tools_call(params: dict, request_id: Any) -> dict:
+    def handle_tools_call(params: dict, request_id: Any, identity: Identity) -> dict:
         started = time.perf_counter()
         name = params.get("name")
         arguments = params.get("arguments", {})
 
         def log(outcome: str, decision: str = "allow", code: int | None = None) -> None:
             audit.append(AuditRecord(
-                agent=ANONYMOUS,
-                on_behalf_of=None,
+                agent=identity.agent,
+                on_behalf_of=identity.user,
                 tool=name if isinstance(name, str) else None,
                 params=arguments if isinstance(arguments, dict) else {"_raw": str(arguments)[:200]},
                 decision=decision,
@@ -149,6 +156,29 @@ def create_app(router: ToolRouter | None = None, audit: AuditLog | None = None) 
             # batches were removed from MCP in 2025-06-18
             return json_response(rpc.error(None, rpc.INVALID_REQUEST, "Invalid Request"), 400)
 
+        # Step 2: authenticate every message, notifications included (zero trust, NFR-03).
+        try:
+            identity = verifier.verify(bearer_token(request.headers.get("authorization")))
+        except AuthError as exc:
+            params = message.get("params") if isinstance(message.get("params"), dict) else {}
+            tool = params.get("name") if message.get("method") == "tools/call" else None
+            audit.append(AuditRecord(
+                agent=UNAUTHENTICATED,
+                on_behalf_of=None,
+                tool=tool if isinstance(tool, str) else None,
+                params={"method": str(message.get("method"))[:64]},
+                decision="deny",
+                outcome=exc.reason,
+                error_code=rpc.UNAUTHENTICATED,
+                latency_ms=0.0,
+                request_id=None if message.get("id") is None else str(message.get("id")),
+            ))
+            return JSONResponse(
+                rpc.error(message.get("id"), rpc.UNAUTHENTICATED, "Unauthenticated", exc.reason),
+                status_code=401,
+                headers={"WWW-Authenticate": 'Bearer realm="mcp-agent-gateway", error="invalid_token"'},
+            )
+
         # Notifications and responses from the client need no answer (202 Accepted).
         if "method" not in message or "id" not in message:
             return Response(status_code=202)
@@ -167,7 +197,7 @@ def create_app(router: ToolRouter | None = None, audit: AuditLog | None = None) 
             elif method == "tools/list":
                 payload = handle_tools_list(params)
             elif method == "tools/call":
-                payload = handle_tools_call(params, request_id)
+                payload = handle_tools_call(params, request_id, identity)
             else:
                 raise rpc.JsonRpcError(rpc.METHOD_NOT_FOUND, "Method not found")
         except rpc.JsonRpcError as exc:

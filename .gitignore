@@ -38,3 +38,7 @@ dist/
 
 # Local audit database
 *.db
+
+# Signing keys (generated locally with scripts/gen_keys.py, never committed)
+keys/
+*.pem
