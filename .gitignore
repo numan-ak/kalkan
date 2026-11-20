@@ -35,3 +35,6 @@ Thumbs.db
 node_modules/
 dist/
 .env.local
+
+# Local audit database
+*.db

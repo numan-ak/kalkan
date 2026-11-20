@@ -1,0 +1,189 @@
+"""The MCP endpoint: the single entry point for agents (pipeline steps 1 and 5).
+
+Implements the server side of MCP's Streamable HTTP transport for the methods the gateway
+needs: ``initialize``, ``ping``, ``tools/list`` and ``tools/call``. Every request is answered
+with a single JSON response; server-to-agent streams (SSE) are added with the approval flow.
+
+The JSON-RPC handling is written here rather than taken from the MCP SDK so that every
+security step (authentication, policy, approval, screening, audit) sits in one visible place
+between "request received" and "connector called" (decision D-005).
+
+Not yet in this file: authentication (auth.py), RBAC (policy.py), approval (approval.py) and
+content screening (screening.py). Until then every caller is recorded as ``anonymous``.
+"""
+
+import json
+import os
+import time
+from typing import Any
+
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
+
+from connectors.base import (
+    ArgumentError,
+    ConnectorError,
+    ToolExecutionError,
+    validate_arguments,
+)
+from connectors.erp_mock import MockERPConnector
+
+from . import __version__
+from . import jsonrpc as rpc
+from .audit import AuditLog, AuditRecord
+from .router import ToolRouter
+
+#: Protocol versions this server speaks, newest first.
+SUPPORTED_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"]
+
+ANONYMOUS = "anonymous"
+
+
+def _allowed_origins() -> set[str]:
+    raw = os.environ.get("GATEWAY_ALLOWED_ORIGINS", "http://localhost,http://127.0.0.1")
+    return {o.strip().rstrip("/") for o in raw.split(",") if o.strip()}
+
+
+def create_app(router: ToolRouter | None = None, audit: AuditLog | None = None) -> FastAPI:
+    router = router or ToolRouter([MockERPConnector()])
+    audit = audit or AuditLog(os.environ.get("GATEWAY_AUDIT_DB", "gateway_audit.db"))
+    allowed_origins = _allowed_origins()
+
+    app = FastAPI(title="MCP Agent Gateway", version=__version__, docs_url=None, redoc_url=None)
+    app.state.router = router
+    app.state.audit = audit
+
+    # ------------------------------------------------------------------ helpers
+    def json_response(body: dict, status: int = 200) -> JSONResponse:
+        return JSONResponse(body, status_code=status)
+
+    def origin_ok(request: Request) -> bool:
+        """Reject browser requests from foreign sites (DNS rebinding protection, MCP spec)."""
+        origin = request.headers.get("origin")
+        if origin is None:  # non-browser clients send no Origin header
+            return True
+        origin = origin.rstrip("/")
+        base = origin.rsplit(":", 1)[0] if origin.count(":") == 2 else origin
+        return origin in allowed_origins or base in allowed_origins
+
+    # ------------------------------------------------------------------ methods
+    def handle_initialize(params: dict) -> dict:
+        requested = params.get("protocolVersion")
+        version = requested if requested in SUPPORTED_PROTOCOL_VERSIONS else SUPPORTED_PROTOCOL_VERSIONS[0]
+        return {
+            "protocolVersion": version,
+            "capabilities": {"tools": {"listChanged": False}},
+            "serverInfo": {"name": "mcp-agent-gateway", "version": __version__},
+            "instructions": "Enterprise tools behind a security gateway. Every call is "
+                            "authorised and recorded.",
+        }
+
+    def handle_tools_list(_params: dict) -> dict:
+        return {"tools": [spec.to_mcp() for spec in router.specs()]}
+
+    def handle_tools_call(params: dict, request_id: Any) -> dict:
+        started = time.perf_counter()
+        name = params.get("name")
+        arguments = params.get("arguments", {})
+
+        def log(outcome: str, decision: str = "allow", code: int | None = None) -> None:
+            audit.append(AuditRecord(
+                agent=ANONYMOUS,
+                on_behalf_of=None,
+                tool=name if isinstance(name, str) else None,
+                params=arguments if isinstance(arguments, dict) else {"_raw": str(arguments)[:200]},
+                decision=decision,
+                outcome=outcome,
+                error_code=code,
+                latency_ms=round((time.perf_counter() - started) * 1000, 2),
+                request_id=None if request_id is None else str(request_id),
+            ))
+
+        if not isinstance(name, str):
+            log("invalid_params", "deny", rpc.INVALID_PARAMS)
+            raise rpc.JsonRpcError(rpc.INVALID_PARAMS, "Invalid params", "missing_tool_name")
+        try:
+            connector, spec = router.resolve(name)
+        except KeyError:
+            log("unknown_tool", "deny", rpc.INVALID_PARAMS)
+            raise rpc.JsonRpcError(rpc.INVALID_PARAMS, "Unknown tool", "unknown_tool") from None
+        try:
+            validate_arguments(spec, arguments)
+        except ArgumentError as exc:
+            log("invalid_params", "deny", rpc.INVALID_PARAMS)
+            raise rpc.JsonRpcError(rpc.INVALID_PARAMS, str(exc), "invalid_arguments") from None
+
+        try:
+            output = connector.call(name, arguments)
+        except ToolExecutionError as exc:
+            log("tool_error")
+            return {"content": [{"type": "text", "text": str(exc)}], "isError": True}
+        except ConnectorError:
+            log("upstream_error", code=rpc.UPSTREAM_ERROR)
+            raise rpc.JsonRpcError(rpc.UPSTREAM_ERROR, "Upstream system error", "upstream_error") from None
+
+        log("ok")
+        return {
+            "content": [{"type": "text", "text": json.dumps(output, ensure_ascii=False)}],
+            "structuredContent": output,
+            "isError": False,
+        }
+
+    # ------------------------------------------------------------------ routes
+    @app.post("/mcp")
+    async def mcp_endpoint(request: Request) -> Response:
+        if not origin_ok(request):
+            return json_response(rpc.error(None, rpc.INVALID_REQUEST, "Origin not allowed"), 403)
+
+        header_version = request.headers.get("mcp-protocol-version")
+        if header_version and header_version not in SUPPORTED_PROTOCOL_VERSIONS:
+            return json_response(
+                rpc.error(None, rpc.INVALID_REQUEST, "Unsupported protocol version"), 400)
+
+        try:
+            message = json.loads(await request.body())
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            return json_response(rpc.error(None, rpc.PARSE_ERROR, "Parse error"), 400)
+
+        if not isinstance(message, dict) or message.get("jsonrpc") != "2.0":
+            # batches were removed from MCP in 2025-06-18
+            return json_response(rpc.error(None, rpc.INVALID_REQUEST, "Invalid Request"), 400)
+
+        # Notifications and responses from the client need no answer (202 Accepted).
+        if "method" not in message or "id" not in message:
+            return Response(status_code=202)
+
+        request_id = message["id"]
+        method = message["method"]
+        params = message.get("params") or {}
+        if not isinstance(params, dict):
+            return json_response(rpc.error(request_id, rpc.INVALID_PARAMS, "Invalid params"))
+
+        try:
+            if method == "initialize":
+                payload = handle_initialize(params)
+            elif method == "ping":
+                payload = {}
+            elif method == "tools/list":
+                payload = handle_tools_list(params)
+            elif method == "tools/call":
+                payload = handle_tools_call(params, request_id)
+            else:
+                raise rpc.JsonRpcError(rpc.METHOD_NOT_FOUND, "Method not found")
+        except rpc.JsonRpcError as exc:
+            return json_response(rpc.error(request_id, exc.code, exc.message, exc.reason))
+        except Exception:  # never leak a stack trace to the agent (FR-04)
+            return json_response(rpc.error(request_id, rpc.INTERNAL_ERROR, "Internal error"))
+
+        return json_response(rpc.result(request_id, payload))
+
+    @app.get("/mcp")
+    async def mcp_stream_not_offered() -> Response:
+        # A server may decline the optional GET stream with 405 (MCP Streamable HTTP).
+        return Response(status_code=405, headers={"Allow": "POST"})
+
+    @app.get("/health")
+    async def health() -> dict:
+        return {"status": "ok", "version": __version__, "connectors": router.connector_names}
+
+    return app
