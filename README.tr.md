@@ -4,7 +4,8 @@
 
 **Yapay zekâ ajanlarının kurumsal sistemleri Model Context Protocol üzerinden kullanmasını sağlayan güvenlik ağ geçidi — her araç çağrısında erişim denetimi, insan onayı, denetim kaydı ve yapay zekâ tabanlı tehdit tespiti.**
 
-![Durum](https://img.shields.io/badge/durum-analiz%20%26%20tasar%C4%B1m%20tamam-4A63B5)
+![Durum](https://img.shields.io/badge/durum-geli%C5%9Ftirme%20s%C3%BCr%C3%BCyor-4A63B5)
+![CI](https://github.com/numanak-b221210105/mcp-agent-gateway/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/protokol-MCP-1B2A6B)
 ![Lisans](https://img.shields.io/badge/lisans-MIT-1B2A6B)
@@ -71,6 +72,23 @@ besleyen ve yalnızca ekleme yapılabilen denetim kaydına yazılır.
 | **Bağlayıcılar** | Salesforce Developer Edition (REST API) ve tekrarlanabilir testler için örnek ERP |
 | **Yönetim paneli** | Roller ve politikalar, denetim kaydı, onay kuyruğu, uyarılar |
 
+## Hızlı başlangıç
+
+Şu ana kadar hazır olanlar: MCP uç noktası, Ed25519 ajan belirteçleri, etkin yetkili RBAC
+(ajan rolü ∩ kullanıcı rolleri), ajan başına hız sınırı, yalnızca eklemeli denetim kaydı,
+örnek ERP bağlayıcısı.
+
+```bash
+python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+pytest                          # birim + entegrasyon testleri
+python scripts/gen_keys.py      # bir kez: keys/ içine imza anahtarları (commit edilmez)
+python -m gateway               # ağ geçidi http://127.0.0.1:8080/mcp adresinde
+python scripts/demo_client.py   # ikinci terminal: izinli çağrılar ve engellenen saldırılar
+```
+
+Politikalar: [`config/policies.toml`](config/policies.toml) · kararlar: [D-005, D-006](docs/decisions.md)
+
 ## Güvenlik analizi
 
 [Tehdit modeli](docs/analysis/threat_model.md) 5 güven sınırını, 4 saldırgan tipini ve 18 STRIDE
@@ -119,7 +137,7 @@ mcp-agent-gateway/
 |---|---|---|
 | R1 — Öneri ve planlama | 25.10.2026 | ✅ Tamamlandı |
 | R2 — Analiz ve tasarım | 22.11.2026 | ✅ Tamamlandı · 14.11.2026'da teslim edildi |
-| R3 — Ağ geçidi çekirdeği, erişim denetimi, denetim kaydı, bağlayıcılar | 13.12.2026 | ⏳ Sıradaki |
+| R3 — Ağ geçidi çekirdeği, erişim denetimi, denetim kaydı, bağlayıcılar | 13.12.2026 | 🚧 Sürüyor |
 | R4 — Anomali tespiti, panel, testler | 02.01.2027 | ⏳ Planlandı |
 | Final — Tez ve sunum | 15.01.2027 | ⏳ Planlandı |
 
@@ -129,7 +147,7 @@ Görev listesi: [ROADMAP.md](ROADMAP.md)
 
 ## Teknolojiler
 
-Python 3.13 · MCP Python SDK · FastAPI · PostgreSQL · JWT · scikit-learn · PyTorch · React ·
+Python 3.13 · MCP (Streamable HTTP, uyumluluk için SDK istemcisi) · FastAPI · PostgreSQL · JWT · scikit-learn · PyTorch · React ·
 TypeScript · Docker Compose · pytest · k6 / Locust · GitHub Actions
 
 ## Akademik bağlam

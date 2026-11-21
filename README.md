@@ -4,7 +4,8 @@
 
 **A security gateway that lets AI agents use enterprise systems through the Model Context Protocol — with access control, human approval, audit logging and AI-based threat detection on every tool call.**
 
-![Status](https://img.shields.io/badge/status-analysis%20%26%20design%20done-4A63B5)
+![Status](https://img.shields.io/badge/status-implementation%20in%20progress-4A63B5)
+![CI](https://github.com/numanak-b221210105/mcp-agent-gateway/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/protocol-MCP-1B2A6B)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
@@ -70,6 +71,22 @@ is written to an append-only audit log that feeds the anomaly detector.
 | **Connectors** | Salesforce Developer Edition (REST API) and a mock ERP for reproducible tests |
 | **Admin dashboard** | Roles and policies, audit log, approval queue, alerts |
 
+## Quick start
+
+Implemented so far: MCP endpoint, Ed25519 agent tokens, RBAC with effective permissions
+(agent role ∩ user roles), per-agent rate limit, append-only audit log, mock ERP connector.
+
+```bash
+python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+pytest                          # unit + integration tests
+python scripts/gen_keys.py      # once: signing keys in keys/ (never committed)
+python -m gateway               # gateway on http://127.0.0.1:8080/mcp
+python scripts/demo_client.py   # second terminal: allowed calls and blocked attacks
+```
+
+Policies: [`config/policies.toml`](config/policies.toml) · decisions: [D-005, D-006](docs/decisions.md)
+
 ## Security analysis
 
 The [threat model](docs/analysis/threat_model.md) covers 5 trust boundaries, 4 attacker types and
@@ -118,7 +135,7 @@ mcp-agent-gateway/
 |---|---|---|
 | R1 — Proposal & planning | 25.10.2026 | ✅ Done |
 | R2 — Analysis & design | 22.11.2026 | ✅ Done · submitted 14.11.2026 |
-| R3 — Gateway core, access control, audit, connectors | 13.12.2026 | ⏳ Next |
+| R3 — Gateway core, access control, audit, connectors | 13.12.2026 | 🚧 In progress |
 | R4 — Anomaly detection, dashboard, tests | 02.01.2027 | ⏳ Planned |
 | Final — Thesis & presentation | 15.01.2027 | ⏳ Planned |
 
@@ -128,7 +145,7 @@ Task list: [ROADMAP.md](ROADMAP.md)
 
 ## Tech stack
 
-Python 3.13 · MCP Python SDK · FastAPI · PostgreSQL · JWT · scikit-learn · PyTorch · React ·
+Python 3.13 · MCP (Streamable HTTP, SDK client for compatibility) · FastAPI · PostgreSQL · JWT · scikit-learn · PyTorch · React ·
 TypeScript · Docker Compose · pytest · k6 / Locust · GitHub Actions
 
 ## Academic context

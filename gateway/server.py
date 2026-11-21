@@ -124,17 +124,20 @@ def create_app(
         except KeyError:
             log("unknown_tool", "deny", rpc.INVALID_PARAMS)
             raise rpc.JsonRpcError(rpc.INVALID_PARAMS, "Unknown tool", "unknown_tool") from None
+
+        # Step 3a: authorise — agent role ∩ user roles (FR-07, FR-08, FR-09). This runs before
+        # the arguments are checked, so an agent cannot learn the schema of a tool it may not
+        # use from validation messages.
+        decision = policy.decide(identity, spec, arguments if isinstance(arguments, dict) else {})
+        if not decision.allowed:
+            log(decision.reason, "deny", rpc.FORBIDDEN)
+            raise rpc.JsonRpcError(rpc.FORBIDDEN, "Forbidden", decision.reason)
+
         try:
             validate_arguments(spec, arguments)
         except ArgumentError as exc:
             log("invalid_params", "deny", rpc.INVALID_PARAMS)
             raise rpc.JsonRpcError(rpc.INVALID_PARAMS, str(exc), "invalid_arguments") from None
-
-        # Step 3a: authorise — agent role ∩ user roles (FR-07, FR-08, FR-09).
-        decision = policy.decide(identity, spec, arguments)
-        if not decision.allowed:
-            log(decision.reason, "deny", rpc.FORBIDDEN)
-            raise rpc.JsonRpcError(rpc.FORBIDDEN, "Forbidden", decision.reason)
 
         # Step 3b: rate limit per agent (FR-10).
         wait = limiter.acquire(identity.agent, *policy.rate_for(identity))
