@@ -75,7 +75,7 @@ class AuditLog:
                 "SELECT * FROM audit_logs ORDER BY id DESC LIMIT ?", (limit,)
             )
             names = [c[0] for c in cursor.description]
-            rows = [dict(zip(names, r)) for r in cursor.fetchall()]
+            rows = [dict(zip(names, r, strict=True)) for r in cursor.fetchall()]
         for row in rows:
             row["params"] = json.loads(row["params"])
         return rows

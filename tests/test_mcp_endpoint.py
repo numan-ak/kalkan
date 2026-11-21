@@ -1,12 +1,13 @@
 """The MCP endpoint end to end: protocol handshake, tool listing, tool calls, errors."""
 
+from fastapi.testclient import TestClient
+
 from connectors.base import Connector, ConnectorError, ToolSpec
 from gateway import jsonrpc
 from gateway.audit import AuditLog
-from gateway.router import ToolRouter
 from gateway.policy import PolicyEngine
+from gateway.router import ToolRouter
 from gateway.server import create_app
-from fastapi.testclient import TestClient
 
 
 # --- handshake -------------------------------------------------------------------------

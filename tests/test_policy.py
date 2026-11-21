@@ -3,6 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from connectors.base import ToolExecutionError
 from connectors.erp_mock import MockERPConnector
 from gateway import jsonrpc
 from gateway import policy as P
@@ -232,3 +233,35 @@ def test_rate_limit_recovers_with_time(rpc, policy, clock):
         call(rpc, "erp.get_stock", {"sku": "P-200"})
     clock.now += 1.0
     assert "result" in call(rpc, "erp.get_stock", {"sku": "P-200"}).json()
+
+
+def test_hidden_tool_does_not_reveal_its_schema(rpc):
+    """Authorisation runs before validation: wrong arguments to a forbidden tool → Forbidden."""
+    err = call(rpc, "erp.export_orders", {"bogus": 1}).json()["error"]
+    assert err["code"] == jsonrpc.FORBIDDEN and "bogus" not in err["message"]
+
+
+# --- the write and export tools of the mock ERP (called directly; the gateway holds them) -----
+
+def test_cancel_open_order():
+    erp = MockERPConnector()
+    out = erp.call("erp.cancel_order", {"order_id": "S-1042", "reason": "customer request"})
+    assert out["order"]["status"] == "cancelled"
+    assert out["order"]["cancel_reason"] == "customer request"
+
+
+@pytest.mark.parametrize("order_id, message", [("S-1040", "shipped"), ("S-9999", "not found")])
+def test_cancel_refuses_shipped_or_missing_orders(order_id, message):
+    with pytest.raises(ToolExecutionError, match=message):
+        MockERPConnector().call("erp.cancel_order", {"order_id": order_id, "reason": "x"})
+
+
+def test_export_returns_every_order():
+    out = MockERPConnector().call("erp.export_orders", {})
+    assert out["count"] == 5 and [o["id"] for o in out["orders"]][0] == "S-1040"
+
+
+def test_connectors_do_not_share_state():
+    a, b = MockERPConnector(), MockERPConnector()
+    a.call("erp.cancel_order", {"order_id": "S-1041", "reason": "x"})
+    assert b.call("erp.get_order", {"order_id": "S-1041"})["order"]["status"] == "open"

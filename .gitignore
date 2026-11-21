@@ -12,7 +12,7 @@ venv/
 data/raw/
 data/processed/
 data/generated/
-models/
+/models/
 *.pt
 *.bin
 *.safetensors
