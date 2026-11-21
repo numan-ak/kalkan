@@ -29,11 +29,14 @@ class JsonRpcError(Exception):
     machine-readable word the agent can act on.
     """
 
-    def __init__(self, code: int, message: str, reason: str | None = None):
+    def __init__(self, code: int, message: str, reason: str | None = None,
+                 http_status: int = 200, headers: dict[str, str] | None = None):
         super().__init__(message)
         self.code = code
         self.message = message
         self.reason = reason
+        self.http_status = http_status  # 429 for rate limits, 200 for other JSON-RPC errors
+        self.headers = headers or {}
 
 
 def result(request_id: Any, payload: dict) -> dict:

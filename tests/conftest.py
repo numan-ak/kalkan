@@ -4,6 +4,8 @@ from fastapi.testclient import TestClient
 from connectors.erp_mock import MockERPConnector
 from gateway.audit import AuditLog
 from gateway.auth import TokenVerifier
+from gateway.policy import PolicyEngine
+from gateway.ratelimit import RateLimiter
 from gateway.router import ToolRouter
 from gateway.server import create_app
 from gateway.tokens import TokenIssuer, generate_key_pair
@@ -11,6 +13,28 @@ from gateway.tokens import TokenIssuer, generate_key_pair
 AGENT = "agent:sales-assistant"
 USER = "user:ayse.demir"
 ROLE = "sales-agent"
+
+#: The policy used by the endpoint tests. tests/test_policy.py covers the engine itself.
+TEST_POLICY = """
+[roles.sales-agent]
+rate_limit = { per_minute = 600, burst = 100 }
+allow = [
+  { tools = ["erp.get_*", "erp.list_*"], operations = ["read"], max_records = 20 },
+  { tools = ["erp.cancel_order"], critical = true },
+]
+
+[roles.sales-rep]
+allow = [ { tools = ["erp.*"], operations = ["read", "write"] } ]
+
+[roles.intern]
+allow = [ { tools = ["erp.get_stock"] } ]
+
+[users."user:ayse.demir"]
+roles = ["sales-rep"]
+
+[users."user:elif.sahin"]
+roles = ["intern"]
+"""
 
 
 @pytest.fixture(scope="session")
@@ -43,8 +67,34 @@ def audit():
 
 
 @pytest.fixture
-def app(audit, verifier):
-    return create_app(router=ToolRouter([MockERPConnector()]), audit=audit, verifier=verifier)
+def policy():
+    return PolicyEngine.from_toml(TEST_POLICY)
+
+
+class FakeClock:
+    """A clock tests can move forward by hand."""
+
+    def __init__(self):
+        self.now = 1000.0
+
+    def __call__(self):
+        return self.now
+
+
+@pytest.fixture
+def clock():
+    return FakeClock()
+
+
+@pytest.fixture
+def limiter(clock):
+    return RateLimiter(clock)
+
+
+@pytest.fixture
+def app(audit, verifier, policy, limiter):
+    return create_app(router=ToolRouter([MockERPConnector()]), audit=audit, verifier=verifier,
+                      policy=policy, limiter=limiter)
 
 
 @pytest.fixture

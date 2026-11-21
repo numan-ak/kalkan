@@ -33,3 +33,18 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
   client (protocol 2025-11-25): handshake, tool listing and tool calls work unchanged.
 - **Impact:** About 150 lines more code; full control over the security pipeline. The SDK client
   is used to check compatibility after protocol-level changes.
+
+## D-006 · 2026-11-21 · Policies in a TOML file first, critical calls refused until approval exists
+- **Plan:** Roles and policies in PostgreSQL, edited from the dashboard (ER diagram, FR-27).
+- **Problem:** The database and the admin API come later (R4), but RBAC has to protect every call
+  now. A half-finished approval queue would also be worse than none: a critical call must never
+  slip through because the queue is missing.
+- **Decision:** `gateway/policy.py` reads `config/policies.toml` (path in `GATEWAY_POLICY_FILE`),
+  using the same model as the ER diagram: roles with allow rules (tool pattern, operation, object
+  type, `max_records`, `critical`), users with roles. Effective permission = agent role ∩ user
+  roles (FR-09); default deny; unknown keys in the file stop start-up, so a typo cannot widen a
+  rule. Calls marked critical (rule, delete/export, record count above the limit) are refused with
+  `-32004 approval_unavailable` until `approval.py` holds them in a queue (fail closed).
+- **Impact:** RBAC is fully tested before the database exists; moving to PostgreSQL only replaces
+  the loader (`PolicyEngine.from_dict`). Per-agent rate limits are kept in memory (token bucket);
+  Redis is needed only for several gateway instances.

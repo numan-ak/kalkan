@@ -69,3 +69,28 @@ if __name__ == "__main__":
                                         "arguments": {"order_id": "S-1042", "fields": "*"}},
                          token)
     show("ATTACK: extra argument smuggled to the backend", status, reply["error"])
+
+    # --- RBAC: role ∩ user, critical actions, rate limit (config/policies.toml) ----------
+    status, reply = send("tools/call", {"name": "erp.export_orders", "arguments": {}}, token)
+    show("RBAC: bulk export is outside the sales-agent role", status, reply["error"])
+
+    status, reply = send("tools/call", {"name": "erp.cancel_order",
+                                        "arguments": {"order_id": "S-1042",
+                                                      "reason": "customer request"}}, token)
+    show("RBAC: cancelling an order is critical -> held for approval", status, reply["error"])
+
+    intern_token = TokenIssuer(private_pem).issue("agent:sales-assistant", "user:elif.sahin",
+                                                  "sales-agent")
+    status, tools = send("tools/list", token=intern_token)
+    show("RBAC: same agent acting for an intern sees only", status,
+         [t["name"] for t in tools["result"]["tools"]])
+    status, reply = send("tools/call", {"name": "erp.get_order",
+                                        "arguments": {"order_id": "S-1042"}}, intern_token)
+    show("RBAC: agent cannot exceed the intern's rights", status, reply["error"])
+
+    for n in range(1, 31):
+        status, reply = send("tools/call", {"name": "erp.get_stock", "arguments": {"sku": "P-200"}},
+                             token)
+        if status == 429:
+            break
+    show(f"RATE LIMIT: call {n} in a burst", status, reply["error"])
