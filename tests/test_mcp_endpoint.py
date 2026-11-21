@@ -4,6 +4,7 @@ from connectors.base import Connector, ConnectorError, ToolSpec
 from gateway import jsonrpc
 from gateway.audit import AuditLog
 from gateway.router import ToolRouter
+from gateway.policy import PolicyEngine
 from gateway.server import create_app
 from fastapi.testclient import TestClient
 
@@ -167,7 +168,14 @@ class BrokenConnector(Connector):
 
 def test_upstream_failure_hides_internal_detail(verifier, token):
     audit = AuditLog(":memory:")
-    app = create_app(router=ToolRouter([BrokenConnector()]), audit=audit, verifier=verifier)
+    policy = PolicyEngine.from_toml("""
+[roles.sales-agent]
+allow = [ { tools = ["broken.*"] } ]
+[users."user:ayse.demir"]
+roles = ["sales-agent"]
+""")
+    app = create_app(router=ToolRouter([BrokenConnector()]), audit=audit, verifier=verifier,
+                     policy=policy)
     client = TestClient(app, headers={"Authorization": f"Bearer {token}"})
     r = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/call",
                                   "params": {"name": "broken.ping", "arguments": {}}})

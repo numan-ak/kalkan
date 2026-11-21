@@ -1,0 +1,57 @@
+# Access policies of the gateway (gateway/policy.py explains the format).
+#
+# Agents get their role from the token's `role` claim; users get roles here. A call is allowed
+# only if the agent's role AND one of the user's roles allow it (FR-09). No rule = denied.
+# The admin dashboard will edit these through /api/v1/policies (FR-27); until then, this file.
+
+[defaults]
+critical_operations = ["delete", "export"]   # always need approval (FR-17)
+rate_limit = { per_minute = 60, burst = 20 }
+
+# ---------------------------------------------------------------- agent roles
+
+[roles.sales-agent]
+description = "Sales assistant agent: reads orders and stock, may ask to cancel an order."
+rate_limit = { per_minute = 30, burst = 10 }
+allow = [
+  { tools = ["erp.get_*", "erp.list_*"], operations = ["read"], max_records = 20 },
+  { tools = ["erp.cancel_order"], operations = ["write"], critical = true },
+]
+
+[roles.reporting-agent]
+description = "Reporting agent: read-only, may ask for a bulk export."
+allow = [
+  { tools = ["erp.*"], operations = ["read"], max_records = 50 },
+  { tools = ["erp.export_orders"], operations = ["export"] },  # critical by default
+]
+
+# ---------------------------------------------------------------- human roles
+
+[roles.sales-rep]
+description = "Sales representative."
+allow = [
+  { tools = ["erp.*"], operations = ["read", "write"] },
+]
+
+[roles.analyst]
+description = "Business analyst: reads and exports, never changes data."
+allow = [
+  { tools = ["erp.*"], operations = ["read", "export"] },
+]
+
+[roles.intern]
+description = "Intern: stock levels only."
+allow = [
+  { tools = ["erp.get_stock"], operations = ["read"] },
+]
+
+# ---------------------------------------------------------------- users (fictional)
+
+[users."user:ayse.demir"]
+roles = ["sales-rep"]
+
+[users."user:mert.kaya"]
+roles = ["analyst"]
+
+[users."user:elif.sahin"]
+roles = ["intern"]

@@ -1,7 +1,7 @@
-"""Mock ERP connector: orders and stock, read-only for now.
+"""Mock ERP connector: orders and stock.
 
-Write, delete and export tools (cancel an order, bulk export) are added together with the
-approval flow, because those are the operations policies will mark as critical.
+Read tools plus one write (cancel an order) and one export (all orders). The write and the
+export are the operations policies mark as critical, so they exercise the approval path.
 """
 
 import copy
@@ -62,6 +62,28 @@ class MockERPConnector(Connector):
                 operation="read",
                 object_type="stock",
             ),
+            ToolSpec(
+                name="erp.cancel_order",
+                description="Cancel an open sales order. Shipped or invoiced orders cannot be cancelled.",
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "order_id": {"type": "string", "maxLength": 20},
+                        "reason": {"type": "string", "maxLength": 200},
+                    },
+                    "required": ["order_id", "reason"],
+                    "additionalProperties": False,
+                },
+                operation="write",
+                object_type="order",
+            ),
+            ToolSpec(
+                name="erp.export_orders",
+                description="Export all sales orders with customer and product names.",
+                input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+                operation="export",
+                object_type="order",
+            ),
         ]
 
     def call(self, tool: str, arguments: dict) -> dict:
@@ -88,6 +110,20 @@ class MockERPConnector(Connector):
             product = data.PRODUCTS[sku]
             return {"sku": sku, "name": product["name"], "unit": product["unit"],
                     "quantity": self._stock[sku]}
+
+        if tool == "erp.cancel_order":
+            order = self._orders.get(arguments["order_id"])
+            if order is None:
+                raise ToolExecutionError(f"order {arguments['order_id']} not found")
+            if order["status"] != "open":
+                raise ToolExecutionError(f"order {order['id']} is {order['status']} and cannot be cancelled")
+            order["status"] = "cancelled"
+            order["cancel_reason"] = arguments["reason"]
+            return {"order": self._with_names(order)}
+
+        if tool == "erp.export_orders":
+            orders = sorted(self._orders.values(), key=lambda o: o["id"])
+            return {"orders": [self._with_names(o) for o in orders], "count": len(orders)}
 
         raise ToolExecutionError(f"unknown tool {tool}")
 

@@ -8,8 +8,10 @@ The JSON-RPC handling is written here rather than taken from the MCP SDK so that
 security step (authentication, policy, approval, screening, audit) sits in one visible place
 between "request received" and "connector called" (decision D-005).
 
-Pipeline steps in place: 1 receive, 2 authenticate (auth.py), 5 route (router.py), audit.
-Still to come: 3 RBAC (policy.py), 4 approval (approval.py), 6 content screening (screening.py).
+Pipeline steps in place: 1 receive, 2 authenticate (auth.py), 3 authorise (policy.py) and
+rate limit (ratelimit.py), 5 route (router.py), audit.
+Still to come: 4 approval (approval.py), 6 content screening (screening.py). Until approval
+exists, critical calls are refused (fail closed).
 """
 
 import json
@@ -32,6 +34,8 @@ from . import __version__
 from . import jsonrpc as rpc
 from .audit import AuditLog, AuditRecord
 from .auth import AuthError, Identity, TokenVerifier, bearer_token, load_public_key_from_env
+from .policy import PolicyEngine, load_policy_from_env
+from .ratelimit import RateLimiter
 from .router import ToolRouter
 
 #: Protocol versions this server speaks, newest first.
@@ -50,15 +54,20 @@ def create_app(
     router: ToolRouter | None = None,
     audit: AuditLog | None = None,
     verifier: TokenVerifier | None = None,
+    policy: PolicyEngine | None = None,
+    limiter: RateLimiter | None = None,
 ) -> FastAPI:
     router = router or ToolRouter([MockERPConnector()])
     verifier = verifier or TokenVerifier(load_public_key_from_env())
+    policy = policy or load_policy_from_env()  # a missing or broken file stops start-up
+    limiter = limiter or RateLimiter()
     audit = audit or AuditLog(os.environ.get("GATEWAY_AUDIT_DB", "gateway_audit.db"))
     allowed_origins = _allowed_origins()
 
     app = FastAPI(title="MCP Agent Gateway", version=__version__, docs_url=None, redoc_url=None)
     app.state.router = router
     app.state.audit = audit
+    app.state.policy = policy
 
     # ------------------------------------------------------------------ helpers
     def json_response(body: dict, status: int = 200) -> JSONResponse:
@@ -85,8 +94,9 @@ def create_app(
                             "authorised and recorded.",
         }
 
-    def handle_tools_list(_params: dict) -> dict:
-        return {"tools": [spec.to_mcp() for spec in router.specs()]}
+    def handle_tools_list(_params: dict, identity: Identity) -> dict:
+        # FR-02: an agent only sees what it could be allowed to call
+        return {"tools": [spec.to_mcp() for spec in policy.visible_tools(identity, router.specs())]}
 
     def handle_tools_call(params: dict, request_id: Any, identity: Identity) -> dict:
         started = time.perf_counter()
@@ -119,6 +129,31 @@ def create_app(
         except ArgumentError as exc:
             log("invalid_params", "deny", rpc.INVALID_PARAMS)
             raise rpc.JsonRpcError(rpc.INVALID_PARAMS, str(exc), "invalid_arguments") from None
+
+        # Step 3a: authorise — agent role ∩ user roles (FR-07, FR-08, FR-09).
+        decision = policy.decide(identity, spec, arguments)
+        if not decision.allowed:
+            log(decision.reason, "deny", rpc.FORBIDDEN)
+            raise rpc.JsonRpcError(rpc.FORBIDDEN, "Forbidden", decision.reason)
+
+        # Step 3b: rate limit per agent (FR-10).
+        wait = limiter.acquire(identity.agent, *policy.rate_for(identity))
+        if wait:
+            log("rate_limited", "deny", rpc.RATE_LIMITED)
+            raise rpc.JsonRpcError(rpc.RATE_LIMITED, "Too many requests", "rate_limited",
+                                   http_status=429,
+                                   headers={"Retry-After": RateLimiter.retry_after(wait)})
+
+        # Step 4: critical calls need an administrator's approval (FR-17, FR-18). The queue
+        # comes with approval.py; until then they are refused rather than let through.
+        if decision.critical:
+            log(f"approval_unavailable:{decision.reason}", "critical", rpc.APPROVAL_FAILED)
+            raise rpc.JsonRpcError(rpc.APPROVAL_FAILED, "Approval required", "approval_unavailable")
+
+        # The tighter record limit applies even when the agent did not ask for one.
+        if (decision.max_records is not None and "limit" not in arguments
+                and "limit" in spec.input_schema.get("properties", {})):
+            arguments = {**arguments, "limit": decision.max_records}
 
         try:
             output = connector.call(name, arguments)
@@ -195,13 +230,14 @@ def create_app(
             elif method == "ping":
                 payload = {}
             elif method == "tools/list":
-                payload = handle_tools_list(params)
+                payload = handle_tools_list(params, identity)
             elif method == "tools/call":
                 payload = handle_tools_call(params, request_id, identity)
             else:
                 raise rpc.JsonRpcError(rpc.METHOD_NOT_FOUND, "Method not found")
         except rpc.JsonRpcError as exc:
-            return json_response(rpc.error(request_id, exc.code, exc.message, exc.reason))
+            return JSONResponse(rpc.error(request_id, exc.code, exc.message, exc.reason),
+                                status_code=exc.http_status, headers=exc.headers)
         except Exception:  # never leak a stack trace to the agent (FR-04)
             return json_response(rpc.error(request_id, rpc.INTERNAL_ERROR, "Internal error"))
 
