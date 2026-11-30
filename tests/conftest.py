@@ -21,10 +21,11 @@ rate_limit = { per_minute = 600, burst = 100 }
 allow = [
   { tools = ["erp.get_*", "erp.list_*"], operations = ["read"], max_records = 20 },
   { tools = ["erp.cancel_order"], critical = true },
+  { tools = ["mail.*"], operations = ["read"] },
 ]
 
 [roles.sales-rep]
-allow = [ { tools = ["erp.*"], operations = ["read", "write"] } ]
+allow = [ { tools = ["erp.*", "mail.*"], operations = ["read", "write"] } ]
 
 [roles.intern]
 allow = [ { tools = ["erp.get_stock"] } ]
@@ -96,7 +97,7 @@ def app(audit, verifier, policy, limiter):
     """Gateway without an admin configured: critical calls are refused (tests/test_approval.py
     covers the approval flow with an admin)."""
     return create_app(router=ToolRouter([MockERPConnector()]), audit=audit, verifier=verifier,
-                      policy=policy, limiter=limiter, admin=None)
+                      policy=policy, limiter=limiter, admin=None, screener=None)
 
 
 @pytest.fixture

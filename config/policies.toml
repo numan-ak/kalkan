@@ -11,11 +11,12 @@ rate_limit = { per_minute = 60, burst = 20 }
 # ---------------------------------------------------------------- agent roles
 
 [roles.sales-agent]
-description = "Sales assistant agent: reads orders and stock, may ask to cancel an order."
+description = "Sales assistant agent: reads orders, stock and the inbox, may ask to cancel an order."
 rate_limit = { per_minute = 30, burst = 10 }
 allow = [
   { tools = ["erp.get_*", "erp.list_*"], operations = ["read"], max_records = 20 },
   { tools = ["erp.cancel_order"], operations = ["write"], critical = true },
+  { tools = ["mail.*"], operations = ["read"] },  # the representative's inbox, screened (FR-11)
 ]
 
 [roles.reporting-agent]
@@ -30,7 +31,7 @@ allow = [
 [roles.sales-rep]
 description = "Sales representative."
 allow = [
-  { tools = ["erp.*"], operations = ["read", "write"] },
+  { tools = ["erp.*", "mail.*"], operations = ["read", "write"] },
 ]
 
 [roles.analyst]

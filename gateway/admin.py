@@ -1,8 +1,9 @@
-"""Admin API, first part: the approval queue (FR-18, FR-29; api_design.md §2).
+"""Admin API, first part: approval queue and alerts (FR-18, FR-29, FR-30; api_design.md §2).
 
     GET  /api/v1/approvals?status=pending
     GET  /api/v1/approvals/{id}
     POST /api/v1/approvals/{id}/decision    {"decision": "approve" | "reject", "note": "..."}
+    GET  /api/v1/alerts?type=injection
 
 Authentication is interim (D-007): one administrator token, sent as
 ``Authorization: Bearer <token>``, read from ``GATEWAY_ADMIN_TOKEN`` or from the file in
@@ -25,6 +26,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
+from .alerts import AlertLog, Kind
 from .approval import ApprovalClosed, ApprovalQueue, Status
 from .audit import AuditLog, AuditRecord
 
@@ -62,7 +64,8 @@ class DecisionIn(BaseModel):
     note: str | None = Field(default=None, max_length=500)
 
 
-def admin_router(queue: ApprovalQueue, audit: AuditLog, admin: AdminCredentials | None) -> APIRouter:
+def admin_router(queue: ApprovalQueue, audit: AuditLog, admin: AdminCredentials | None,
+                 alerts: AlertLog | None = None) -> APIRouter:
     router = APIRouter(prefix="/api/v1", tags=["admin"])
 
     def authenticated(authorization: str | None = Header(default=None)) -> str:
@@ -99,5 +102,9 @@ def admin_router(queue: ApprovalQueue, audit: AuditLog, admin: AdminCredentials 
                                  decision=body.decision, outcome=f"approval:{item.status.value}",
                                  latency_ms=0.0, request_id=item.request_id))
         return item.to_dict()
+
+    @router.get("/alerts")
+    def list_alerts(type: Kind | None = None, _: str = Depends(authenticated)) -> dict:  # noqa: A002
+        return {"alerts": [a.to_dict() for a in (alerts.list(type) if alerts else [])]}
 
     return router
