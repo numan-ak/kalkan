@@ -75,19 +75,20 @@ besleyen ve yalnızca ekleme yapılabilen denetim kaydına yazılır.
 ## Hızlı başlangıç
 
 Şu ana kadar hazır olanlar: MCP uç noktası, Ed25519 ajan belirteçleri, etkin yetkili RBAC
-(ajan rolü ∩ kullanıcı rolleri), ajan başına hız sınırı, yalnızca eklemeli denetim kaydı,
-örnek ERP bağlayıcısı.
+(ajan rolü ∩ kullanıcı rolleri), ajan başına hız sınırı, kritik işlemler için onay akışı,
+yalnızca eklemeli denetim kaydı, örnek ERP bağlayıcısı.
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 pytest                          # birim + entegrasyon testleri
-python scripts/gen_keys.py      # bir kez: keys/ içine imza anahtarları (commit edilmez)
+python scripts/gen_keys.py      # bir kez: keys/ içine imza anahtarları + yönetici belirteci (commit edilmez)
 python -m gateway               # ağ geçidi http://127.0.0.1:8080/mcp adresinde
-python scripts/demo_client.py   # ikinci terminal: izinli çağrılar ve engellenen saldırılar
+python scripts/demo_client.py   # ikinci terminal: izinli çağrılar, onaylar, engellenen saldırılar
+python scripts/approvals.py     # yönetici: bekleyen onaylar; `approve <id>` / `reject <id>`
 ```
 
-Politikalar: [`config/policies.toml`](config/policies.toml) · kararlar: [D-005, D-006](docs/decisions.md)
+Politikalar: [`config/policies.toml`](config/policies.toml) · kararlar: [D-005 – D-007](docs/decisions.md)
 
 ## Güvenlik analizi
 

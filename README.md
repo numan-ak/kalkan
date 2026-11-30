@@ -74,18 +74,20 @@ is written to an append-only audit log that feeds the anomaly detector.
 ## Quick start
 
 Implemented so far: MCP endpoint, Ed25519 agent tokens, RBAC with effective permissions
-(agent role ∩ user roles), per-agent rate limit, append-only audit log, mock ERP connector.
+(agent role ∩ user roles), per-agent rate limit, approval flow for critical actions,
+append-only audit log, mock ERP connector.
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 pytest                          # unit + integration tests
-python scripts/gen_keys.py      # once: signing keys in keys/ (never committed)
+python scripts/gen_keys.py      # once: signing keys + admin token in keys/ (never committed)
 python -m gateway               # gateway on http://127.0.0.1:8080/mcp
-python scripts/demo_client.py   # second terminal: allowed calls and blocked attacks
+python scripts/demo_client.py   # second terminal: allowed calls, approvals, blocked attacks
+python scripts/approvals.py     # administrator: pending approvals; `approve <id>` / `reject <id>`
 ```
 
-Policies: [`config/policies.toml`](config/policies.toml) · decisions: [D-005, D-006](docs/decisions.md)
+Policies: [`config/policies.toml`](config/policies.toml) · decisions: [D-005 – D-007](docs/decisions.md)
 
 ## Security analysis
 

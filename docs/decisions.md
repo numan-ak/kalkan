@@ -48,3 +48,22 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
 - **Impact:** RBAC is fully tested before the database exists; moving to PostgreSQL only replaces
   the loader (`PolicyEngine.from_dict`). Per-agent rate limits are kept in memory (token bucket);
   Redis is needed only for several gateway instances.
+
+## D-007 · 2026-11-30 · Approval flow: held calls answered over SSE, interim admin token
+- **Problem:** Critical calls (FR-17) must wait for a person, possibly for minutes, without the
+  agent timing out and without the call ever running unapproved. The dashboard with personal
+  log-ins (FR-26) comes in R4, but approvals are needed now (demo step 3).
+- **Decision:** A held `tools/call` is answered with an SSE stream: MCP progress notifications
+  while it waits, then the result or `-32004` (MCP Streamable HTTP allows this; checked with the
+  official Python SDK client, whose `progress_callback` receives the notifications). The queue
+  (`gateway/approval.py`) expires requests after 15 minutes (FR-19) and withdraws them if the agent
+  disconnects, so an approval given later can never trigger a call nobody is waiting for. Before
+  an approved call runs, the token's revocation is checked again. Administrators decide through
+  `/api/v1/approvals` (and `scripts/approvals.py`) with one bearer token from
+  `keys/admin_token` / `GATEWAY_ADMIN_TOKEN`, compared in constant time. Without it the gateway
+  refuses critical calls (fail closed). Every hold, decision and outcome is a separate audit row,
+  linked by request id and approval id (NFR-08).
+- **Impact:** The final demo's approval step works end to end. Limits, accepted for now: the queue
+  lives in memory (a restart loses pending requests, the waiting agents get an error), and the
+  admin token is shared rather than personal. PostgreSQL (R4) and the dashboard log-in (FR-26)
+  replace both without changing the interface.

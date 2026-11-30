@@ -71,6 +71,11 @@ class TokenVerifier:
         self._is_revoked = is_revoked
         self._max_lifetime_s = max_lifetime_s
 
+    def is_revoked(self, token_id: str) -> bool:
+        """Checked again before a held (critical) call runs: the token may have been revoked
+        while the call waited for approval."""
+        return self._is_revoked(token_id)
+
     def verify(self, token: str) -> Identity:
         # 1. format
         if token.count(".") != 2:

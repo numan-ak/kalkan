@@ -6,7 +6,10 @@
 """
 
 import json
+import os
 import sys
+import threading
+import time
 from pathlib import Path
 
 import httpx2 as httpx
@@ -31,6 +34,40 @@ def send(method: str, params: dict | None = None, token: str | None = None) -> t
         headers["Authorization"] = f"Bearer {token}"
     reply = httpx.post(URL, json=body, headers=headers)
     return reply.status_code, reply.json()
+
+
+def call_held(params: dict, token: str) -> tuple[int, dict]:
+    """tools/call that may wait for approval: print progress as it streams in, return the answer."""
+    global _next_id
+    _next_id += 1
+    body = {"jsonrpc": "2.0", "id": _next_id, "method": "tools/call",
+            "params": {**params, "_meta": {"progressToken": f"demo-{_next_id}"}}}
+    headers = {"Accept": "application/json, text/event-stream", "Authorization": f"Bearer {token}"}
+    with httpx.stream("POST", URL, json=body, headers=headers, timeout=None) as reply:
+        if not reply.headers.get("content-type", "").startswith("text/event-stream"):
+            return reply.status_code, json.loads(reply.read())
+        final = {}
+        for line in reply.iter_lines():
+            if not line.startswith("data: "):
+                continue
+            message = json.loads(line[6:])
+            if message.get("method") == "notifications/progress":
+                print(f"    ... {message['params']['message']}")
+            else:
+                final = message
+        return reply.status_code, final
+
+
+def admin_decides(decision: str, after_s: float, note: str) -> None:
+    """Play the administrator: wait, then decide on the oldest pending request."""
+    time.sleep(after_s)
+    admin = {"Authorization": "Bearer " + (os.environ.get("GATEWAY_ADMIN_TOKEN")
+                                           or (ROOT / "keys" / "admin_token").read_text().strip())}
+    base = URL.rsplit("/mcp", 1)[0] + "/api/v1/approvals"
+    pending = httpx.get(base, params={"status": "pending"}, headers=admin).json()["approvals"]
+    item = pending[0]
+    print(f"    [admin] {item['id']}: {item['tool']} {item['params']} -> {decision}")
+    httpx.post(f"{base}/{item['id']}/decision", headers=admin, json={"decision": decision, "note": note})
 
 
 def show(title: str, status: int, data) -> None:
@@ -74,10 +111,20 @@ if __name__ == "__main__":
     status, reply = send("tools/call", {"name": "erp.export_orders", "arguments": {}}, token)
     show("RBAC: bulk export is outside the sales-agent role", status, reply["error"])
 
-    status, reply = send("tools/call", {"name": "erp.cancel_order",
-                                        "arguments": {"order_id": "S-1042",
-                                                      "reason": "customer request"}}, token)
-    show("RBAC: cancelling an order is critical -> held for approval", status, reply["error"])
+    # --- approval: critical actions wait for an administrator (FR-17, FR-18) -------------
+    print("\n=== APPROVAL: cancelling S-1042 is critical; the agent waits, the admin approves")
+    threading.Thread(target=admin_decides, args=("approve", 6.0, "confirmed with customer")).start()
+    status, reply = call_held({"name": "erp.cancel_order",
+                               "arguments": {"order_id": "S-1042", "reason": "customer request"}}, token)
+    result = reply.get("result", {})
+    show("APPROVAL: approved -> the connector ran", status,
+         result.get("structuredContent") or result.get("content") or reply)
+
+    print("\n=== APPROVAL: cancelling S-1041 is critical; this time the admin rejects")
+    threading.Thread(target=admin_decides, args=("reject", 3.0, "no customer request on file")).start()
+    status, reply = call_held({"name": "erp.cancel_order",
+                               "arguments": {"order_id": "S-1041", "reason": "duplicate"}}, token)
+    show("APPROVAL: rejected -> nothing changed", status, reply.get("error", reply))
 
     intern_token = TokenIssuer(private_pem).issue("agent:sales-assistant", "user:elif.sahin",
                                                   "sales-agent")
@@ -88,9 +135,10 @@ if __name__ == "__main__":
                                         "arguments": {"order_id": "S-1042"}}, intern_token)
     show("RBAC: agent cannot exceed the intern's rights", status, reply["error"])
 
-    for n in range(1, 31):
+    calls = 0
+    for calls in range(1, 31):  # noqa: B007 - the count is reported after the loop
         status, reply = send("tools/call", {"name": "erp.get_stock", "arguments": {"sku": "P-200"}},
                              token)
         if status == 429:
             break
-    show(f"RATE LIMIT: call {n} in a burst", status, reply["error"])
+    show(f"RATE LIMIT: call {calls} in a burst", status, reply["error"])

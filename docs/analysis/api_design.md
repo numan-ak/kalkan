@@ -40,9 +40,15 @@ Processing order (see the sequence diagram and the request flowchart): authentic
 rate limit → approval if critical → connector call → screen free text with the injection
 detector → write audit record → return.
 
-**Critical actions (FR-17, FR-18).** The gateway keeps the stream open and sends MCP progress
-notifications (`notifications/progress`, message "awaiting approval") until an administrator decides
-or the request expires (default 15 minutes, FR-19). The agent then receives the result or an error.
+**Critical actions (FR-17, FR-18).** The gateway files an approval request and answers with an
+SSE stream (`Content-Type: text/event-stream`). While the request waits it sends MCP progress
+notifications every 5 s (`notifications/progress`, message "awaiting approval apv_…") if the agent
+sent `_meta.progressToken`, otherwise SSE comment lines that keep the connection alive. When an
+administrator decides, or the request expires (default 15 minutes, `GATEWAY_APPROVAL_TTL_S`,
+FR-19), the last event carries the JSON-RPC result or error and the stream closes. A client that
+does not accept `text/event-stream` gets the same final answer as plain JSON. Before an approved
+call runs, the token is checked for revocation again. If the agent disconnects while waiting, the
+request is withdrawn (`cancelled`) so it can never run later.
 
 ### 1.4 Errors
 
@@ -53,6 +59,8 @@ Returned as JSON-RPC errors; messages are short and reveal no internal detail (F
 | 401 | -32001 | `unauthenticated` | Missing, expired or invalid token |
 | 200 | -32003 | `forbidden` | Tool or operation not allowed for the role |
 | 200 | -32004 | `approval_rejected` / `approval_expired` | Critical action rejected or timed out |
+| 200 | -32004 | `approval_unavailable` | Critical action, but no administrator is configured (fail closed) |
+| 200 | -32001 | `token_revoked` | Token revoked while the critical action waited for approval |
 | 429 | -32029 | `rate_limited` | Per-agent rate limit exceeded (FR-10) |
 | 200 | -32050 | `upstream_error` | Connector failed; other connectors unaffected (NFR-07) |
 
@@ -63,6 +71,14 @@ text, or blocked, depending on the policy (FR-12).
 
 Base path `/api/v1`, JSON, HTTPS. Administrators log in with their own account (FR-26); session
 cookie `HttpOnly`, `Secure`, `SameSite=Strict`, plus CSRF token on state-changing requests.
+
+**Implemented so far (R3):** the approval endpoints, protected by an interim administrator bearer
+token until the dashboard log-in exists (D-007). Responses: `401` wrong or missing token, `404`
+unknown id, `409` already decided / expired / cancelled, `422` invalid body, `503` no
+administrator configured. An approval record holds: `id`, `agent`, `on_behalf_of`, `role`,
+`tool`, `operation`, `object_type`, `params`, `reason` (`critical_rule`, `critical_operation`,
+`record_limit`), `created_at`, `expires_at`, `status` (`pending`, `approved`, `rejected`,
+`expired`, `cancelled`), `decided_by`, `decided_at`, `note`.
 
 | Method | Path | Purpose | Req. |
 |---|---|---|---|
