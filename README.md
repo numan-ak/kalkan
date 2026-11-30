@@ -75,19 +75,22 @@ is written to an append-only audit log that feeds the anomaly detector.
 
 Implemented so far: MCP endpoint, Ed25519 agent tokens, RBAC with effective permissions
 (agent role ∩ user roles), per-agent rate limit, approval flow for critical actions,
-append-only audit log, mock ERP connector.
+prompt injection screening of tool output (with the companion detector), append-only audit log,
+mock ERP and mail connectors.
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 pytest                          # unit + integration tests
 python scripts/gen_keys.py      # once: signing keys + admin token in keys/ (never committed)
+docker run --rm -p 8000:8000 pidetect          # optional: detector from prompt-injection-detector
+$env:GATEWAY_DETECTOR_URL = "http://127.0.0.1:8000"   # PowerShell; Linux/macOS: export ...
 python -m gateway               # gateway on http://127.0.0.1:8080/mcp
 python scripts/demo_client.py   # second terminal: allowed calls, approvals, blocked attacks
 python scripts/approvals.py     # administrator: pending approvals; `approve <id>` / `reject <id>`
 ```
 
-Policies: [`config/policies.toml`](config/policies.toml) · decisions: [D-005 – D-007](docs/decisions.md)
+Policies: [`config/policies.toml`](config/policies.toml) · decisions: [D-005 – D-008](docs/decisions.md)
 
 ## Security analysis
 

@@ -76,19 +76,22 @@ besleyen ve yalnızca ekleme yapılabilen denetim kaydına yazılır.
 
 Şu ana kadar hazır olanlar: MCP uç noktası, Ed25519 ajan belirteçleri, etkin yetkili RBAC
 (ajan rolü ∩ kullanıcı rolleri), ajan başına hız sınırı, kritik işlemler için onay akışı,
-yalnızca eklemeli denetim kaydı, örnek ERP bağlayıcısı.
+araç çıktılarında istem enjeksiyonu taraması (Gözcünin dedektörüyle), yalnızca eklemeli
+denetim kaydı, örnek ERP ve e-posta bağlayıcıları.
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 pytest                          # birim + entegrasyon testleri
 python scripts/gen_keys.py      # bir kez: keys/ içine imza anahtarları + yönetici belirteci (commit edilmez)
+docker run --rm -p 8000:8000 pidetect          # isteğe bağlı: prompt-injection-detector dedektörü
+$env:GATEWAY_DETECTOR_URL = "http://127.0.0.1:8000"   # PowerShell; Linux/macOS: export ...
 python -m gateway               # ağ geçidi http://127.0.0.1:8080/mcp adresinde
 python scripts/demo_client.py   # ikinci terminal: izinli çağrılar, onaylar, engellenen saldırılar
 python scripts/approvals.py     # yönetici: bekleyen onaylar; `approve <id>` / `reject <id>`
 ```
 
-Politikalar: [`config/policies.toml`](config/policies.toml) · kararlar: [D-005 – D-007](docs/decisions.md)
+Politikalar: [`config/policies.toml`](config/policies.toml) · kararlar: [D-005 – D-008](docs/decisions.md)
 
 ## Güvenlik analizi
 

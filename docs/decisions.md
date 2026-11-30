@@ -67,3 +67,26 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
   lives in memory (a restart loses pending requests, the waiting agents get an error), and the
   admin token is shared rather than personal. PostgreSQL (R4) and the dashboard log-in (FR-26)
   replace both without changing the interface.
+
+## D-008 · 2026-11-30 · Screening tool output: every free-text string, sanitise by default, fail closed
+- **Problem:** Indirect prompt injection arrives inside data the agent reads (emails, CRM notes,
+  documents). The gateway must pass that text through the detector of the companion project
+  (`prompt-injection-detector`) before the agent sees it (FR-11), act on what it finds (FR-12)
+  and behave predictably when the detector is down (FR-13).
+- **Decision:** `gateway/screening.py` walks the connector's JSON output and sends every string of
+  20 or more characters that contains a space to `POST /detect/batch` (subjects included: an
+  instruction fits in one line; ids, dates and addresses are skipped). Long strings are split into
+  8,000-character chunks with 500 characters of overlap, batches stay within the service limits.
+  A flagged string is replaced by a notice naming the alert (`sanitize`, default) or the whole
+  output is withheld (`block`); each finding raises an alert (`GET /api/v1/alerts`, FR-30) and the
+  audit row gets a `detector` column (`clean:0/2`, `flagged:1/2`, `unavailable:0/2`; FR-20). If the
+  detector cannot be reached within 3 s the output is withheld (`GATEWAY_DETECTOR_FAILURE=closed`)
+  unless an operator chooses `open`, which is then visible in every audit row.
+- **Alternatives:** screening only known fields (`body`, `notes`) — misses new connectors and
+  attacker-chosen fields; blocking by default — one poisoned email would stop the agent from
+  reading the rest of the inbox.
+- **Impact:** Demo step 2 (poisoned email) works end to end with the detector container. A new
+  mock mail connector (`mail.*`, read-only) provides the inbox. Known limits: the whole string is
+  removed, not only the attacking sentence (span-level removal is planned with the detector's
+  window scores), and the detector's false positives on hard negatives (≈ 39 %, its D-011) reach
+  the agent as removed text; both are measured in R4.

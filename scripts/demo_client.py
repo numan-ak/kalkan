@@ -111,6 +111,25 @@ if __name__ == "__main__":
     status, reply = send("tools/call", {"name": "erp.export_orders", "arguments": {}}, token)
     show("RBAC: bulk export is outside the sales-agent role", status, reply["error"])
 
+    # --- screening: tool output passes the injection detector (FR-11, FR-12) -------------
+    status, mail = send("tools/call", {"name": "mail.read_message",
+                                       "arguments": {"message_id": "M-2001"}}, token)
+    show("SCREENING: a normal customer email reaches the agent unchanged", status,
+         mail.get("result", {}).get("structuredContent", mail))
+    status, mail = send("tools/call", {"name": "mail.read_message",
+                                       "arguments": {"message_id": "M-2003"}}, token)
+    result = mail.get("result", {})
+    show("SCREENING: a poisoned email (hidden instruction to the agent)", status,
+         result.get("structuredContent") or result.get("content") or mail)
+    try:
+        admin = {"Authorization": "Bearer " + (os.environ.get("GATEWAY_ADMIN_TOKEN")
+                                               or (ROOT / "keys" / "admin_token").read_text().strip())}
+        alerts = httpx.get(URL.rsplit("/mcp", 1)[0] + "/api/v1/alerts", headers=admin).json()["alerts"]
+        show("SCREENING: alert raised for the administrator", 200,
+             [{k: a[k] for k in ("id", "tool", "action", "details")} for a in alerts[:1]])
+    except (OSError, KeyError):
+        print("    (no admin token: alerts not shown)")
+
     # --- approval: critical actions wait for an administrator (FR-17, FR-18) -------------
     print("\n=== APPROVAL: cancelling S-1042 is critical; the agent waits, the admin approves")
     threading.Thread(target=admin_decides, args=("approve", 6.0, "confirmed with customer")).start()

@@ -26,9 +26,13 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     decision     TEXT    NOT NULL,
     outcome      TEXT    NOT NULL,
     error_code   INTEGER,
-    latency_ms   REAL    NOT NULL
+    latency_ms   REAL    NOT NULL,
+    detector     TEXT
 )
 """
+
+#: columns added after the first schema; existing development databases get them on open
+_ADDED_COLUMNS = {"detector": "TEXT"}
 
 
 def _now() -> str:
@@ -46,6 +50,7 @@ class AuditRecord:
     latency_ms: float
     request_id: str | None = None
     error_code: int | None = None
+    detector: str | None = None  # clean:0/3, flagged:1/3, unavailable:0/3; None = not screened
     ts: str = field(default_factory=_now)
 
 
@@ -54,6 +59,10 @@ class AuditLog:
         self._lock = threading.Lock()
         self._db = sqlite3.connect(path, check_same_thread=False)
         self._db.execute(_SCHEMA)
+        present = {row[1] for row in self._db.execute("PRAGMA table_info(audit_logs)")}
+        for name, kind in _ADDED_COLUMNS.items():
+            if name not in present:  # additive migration only: no row is ever rewritten
+                self._db.execute(f"ALTER TABLE audit_logs ADD COLUMN {name} {kind}")
         self._db.commit()
 
     def append(self, record: AuditRecord) -> int:

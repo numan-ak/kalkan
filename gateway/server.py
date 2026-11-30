@@ -9,9 +9,9 @@ The JSON-RPC handling is written here rather than taken from the MCP SDK so that
 security step (authentication, policy, approval, screening, audit) sits in one visible place
 between "request received" and "connector called" (decision D-005).
 
-Pipeline steps in place: 1 receive, 2 authenticate (auth.py), 3 authorise (policy.py) and
-rate limit (ratelimit.py), 4 approval (approval.py, admin.py), 5 route (router.py), audit.
-Still to come: 6 content screening (screening.py).
+Pipeline steps: 1 receive, 2 authenticate (auth.py), 3 authorise (policy.py) and rate limit
+(ratelimit.py), 4 approval (approval.py, admin.py), 5 route (router.py), 6 screen the output for
+prompt injection (screening.py, alerts.py), 7 audit (audit.py).
 """
 
 import json
@@ -32,16 +32,19 @@ from connectors.base import (
     validate_arguments,
 )
 from connectors.erp_mock import MockERPConnector
+from connectors.mail_mock import MockMailConnector
 
 from . import __version__
 from . import jsonrpc as rpc
 from .admin import AdminCredentials, admin_from_env, admin_router
+from .alerts import AlertLog
 from .approval import Approval, ApprovalQueue, Status, ttl_from_env
 from .audit import AuditLog, AuditRecord
 from .auth import AuthError, Identity, TokenVerifier, bearer_token, load_public_key_from_env
 from .policy import PolicyEngine, load_policy_from_env
 from .ratelimit import RateLimiter
 from .router import ToolRouter
+from .screening import Finding, Screener, screener_from_env
 
 #: Protocol versions this server speaks, newest first.
 SUPPORTED_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"]
@@ -79,14 +82,18 @@ def create_app(
     approvals: ApprovalQueue | None = None,
     admin: AdminCredentials | None | object = _DISABLED,
     progress_interval_s: float = PROGRESS_INTERVAL_S,
+    screener: Screener | None | object = _DISABLED,
+    alerts: AlertLog | None = None,
 ) -> FastAPI:
-    router = router or ToolRouter([MockERPConnector()])
+    router = router or ToolRouter([MockERPConnector(), MockMailConnector()])
     verifier = verifier or TokenVerifier(load_public_key_from_env())
     policy = policy or load_policy_from_env()  # a missing or broken file stops start-up
     limiter = limiter or RateLimiter()
     audit = audit or AuditLog(os.environ.get("GATEWAY_AUDIT_DB", "gateway_audit.db"))
     approvals = approvals or ApprovalQueue(ttl_from_env())
     admin = admin_from_env() if admin is _DISABLED else admin
+    screener = screener_from_env() if screener is _DISABLED else screener
+    alerts = alerts or AlertLog()
     allowed_origins = _allowed_origins()
 
     app = FastAPI(title="MCP Agent Gateway", version=__version__, docs_url=None, redoc_url=None)
@@ -94,7 +101,8 @@ def create_app(
     app.state.audit = audit
     app.state.policy = policy
     app.state.approvals = approvals
-    app.include_router(admin_router(approvals, audit, admin))
+    app.state.alerts = alerts
+    app.include_router(admin_router(approvals, audit, admin, alerts))
 
     # ------------------------------------------------------------------ helpers
     def json_response(body: dict, status: int = 200) -> JSONResponse:
@@ -130,7 +138,8 @@ def create_app(
         name = params.get("name")
         arguments = params.get("arguments", {})
 
-        def log(outcome: str, decision: str = "allow", code: int | None = None) -> None:
+        def log(outcome: str, decision: str = "allow", code: int | None = None,
+                detector: str | None = None) -> None:
             audit.append(AuditRecord(
                 agent=identity.agent,
                 on_behalf_of=identity.user,
@@ -141,6 +150,7 @@ def create_app(
                 error_code=code,
                 latency_ms=round((time.perf_counter() - started) * 1000, 2),
                 request_id=None if request_id is None else str(request_id),
+                detector=detector,
             ))
 
         if not isinstance(name, str):
@@ -190,12 +200,30 @@ def create_app(
                 log("upstream_error", label, rpc.UPSTREAM_ERROR)
                 raise rpc.JsonRpcError(rpc.UPSTREAM_ERROR, "Upstream system error",
                                        "upstream_error") from None
-            log("ok", label)
-            return {
-                "content": [{"type": "text", "text": json.dumps(output, ensure_ascii=False)}],
-                "structuredContent": output,
-                "isError": False,
-            }
+            if screener is None:  # screening not configured (no GATEWAY_DETECTOR_URL)
+                log("ok", label)
+                return tool_result(output)
+
+            # Step 6: free text in the output passes the injection detector (FR-11 – FR-13).
+            def raise_alert(finding: Finding) -> str:
+                return alerts.raise_alert(
+                    "injection", agent=identity.agent, on_behalf_of=identity.user, tool=name,
+                    request_id=None if request_id is None else str(request_id),
+                    action="sanitized" if screener.mode == "sanitize" else "blocked",
+                    details={"path": finding.path, "score": finding.score, "excerpt": finding.excerpt},
+                ).id
+
+            screening = screener.screen(spec, output, raise_alert)
+            if screening.output is None:
+                withheld = "detector_unavailable" if screening.status == "unavailable" else "blocked"
+                log(withheld, label, detector=screening.audit_label)
+                reason = ("the content could not be checked for prompt injection"
+                          if screening.status == "unavailable"
+                          else "the content contained a possible prompt injection")
+                return {"content": [{"type": "text", "text": f"Withheld by mcp-agent-gateway: {reason}."}],
+                        "isError": True}
+            log("sanitized" if screening.findings else "ok", label, detector=screening.audit_label)
+            return tool_result(screening.output)
 
         # Step 4: critical calls wait for an administrator (FR-17, FR-18). With nobody able to
         # approve (admin API not configured) they are refused rather than let through.
@@ -211,6 +239,13 @@ def create_app(
             return Held(item, run, log, identity.token_id)
 
         return run()
+
+    def tool_result(output: dict) -> dict:
+        return {
+            "content": [{"type": "text", "text": json.dumps(output, ensure_ascii=False)}],
+            "structuredContent": output,
+            "isError": False,
+        }
 
     async def finish_held(held: Held, request_id: Any) -> dict:
         """The JSON-RPC message that ends a held call, once its approval is closed."""
@@ -312,7 +347,8 @@ def create_app(
             elif method == "tools/list":
                 payload = handle_tools_list(params, identity)
             elif method == "tools/call":
-                payload = handle_tools_call(params, request_id, identity)
+                # connector and detector calls block: keep them off the event loop
+                payload = await run_in_threadpool(handle_tools_call, params, request_id, identity)
                 if isinstance(payload, Held):
                     meta = params.get("_meta") if isinstance(params.get("_meta"), dict) else {}
                     if "text/event-stream" in request.headers.get("accept", ""):
@@ -341,6 +377,7 @@ def create_app(
 
     @app.get("/health")
     async def health() -> dict:
-        return {"status": "ok", "version": __version__, "connectors": router.connector_names}
+        return {"status": "ok", "version": __version__, "connectors": router.connector_names,
+                "screening": "off" if screener is None else f"{screener.mode}, fail-{screener.failure}"}
 
     return app

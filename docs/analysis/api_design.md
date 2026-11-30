@@ -64,15 +64,22 @@ Returned as JSON-RPC errors; messages are short and reveal no internal detail (F
 | 429 | -32029 | `rate_limited` | Per-agent rate limit exceeded (FR-10) |
 | 200 | -32050 | `upstream_error` | Connector failed; other connectors unaffected (NFR-07) |
 
-Content flagged by the detector is returned **sanitised**, with a notice in place of the removed
-text, or blocked, depending on the policy (FR-12).
+**Screening (FR-11 – FR-13, D-008).** After the connector answers, every free-text string in its
+output (≥ 20 characters with a space) is sent to the detection service (`GATEWAY_DETECTOR_URL`,
+`POST /detect/batch`). A string classified as an attack is replaced by
+`[removed by mcp-agent-gateway: possible prompt injection, score 0.96, alert alr_…]`
+(`GATEWAY_DETECTOR_MODE=sanitize`, default) or the whole output is withheld and the agent gets a
+tool result with `isError: true` (`block`). If the detector does not answer within
+`GATEWAY_DETECTOR_TIMEOUT_S` (3 s), the output is withheld (`GATEWAY_DETECTOR_FAILURE=closed`,
+default) or passed on unscreened (`open`). Every finding raises an alert; the audit row records
+the result in its `detector` column. `GET /health` shows the screening setting.
 
 ## 2. Admin REST API (dashboard)
 
 Base path `/api/v1`, JSON, HTTPS. Administrators log in with their own account (FR-26); session
 cookie `HttpOnly`, `Secure`, `SameSite=Strict`, plus CSRF token on state-changing requests.
 
-**Implemented so far (R3):** the approval endpoints, protected by an interim administrator bearer
+**Implemented so far (R3):** the approval endpoints and `GET /alerts`, protected by an interim administrator bearer
 token until the dashboard log-in exists (D-007). Responses: `401` wrong or missing token, `404`
 unknown id, `409` already decided / expired / cancelled, `422` invalid body, `503` no
 administrator configured. An approval record holds: `id`, `agent`, `on_behalf_of`, `role`,
@@ -91,7 +98,7 @@ administrator configured. An approval record holds: `id`, `agent`, `on_behalf_of
 | `GET` | `/audit-logs/{id}` | One record with its decisions | UC-05 |
 | `GET` | `/approvals?status=pending` | Approval queue | FR-29 |
 | `POST` | `/approvals/{id}/decision` | `{ "decision": "approve" \| "reject", "note": "…" }` | FR-18, FR-29 |
-| `GET` | `/alerts?type=injection\|anomaly` | Alerts | FR-30 |
+| `GET` | `/alerts?type=injection\|anomaly` | Alerts (newest first): `id`, `kind`, `agent`, `on_behalf_of`, `tool`, `request_id`, `action`, `details` (`path`, `score`, first 200 characters) | FR-30 |
 | `POST` | `/anomaly/train` | Train on a chosen log period | FR-14, UC-09 |
 | `GET` | `/health` | Liveness and component status | — |
 
