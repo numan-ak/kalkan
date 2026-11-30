@@ -1,8 +1,6 @@
 <div align="center">
 
-# Kalkan
-
-**MCP Agent Gateway**
+<img src="docs/media/hero.svg" alt="Kalkan, yapay zekâ ajanları için MCP güvenlik geçidi" width="100%">
 
 **Yapay zekâ ajanlarının kurumsal sistemleri Model Context Protocol üzerinden kullanmasını sağlayan güvenlik ağ geçidi — her araç çağrısında erişim denetimi, insan onayı, denetim kaydı ve yapay zekâ tabanlı tehdit tespiti.**
 
@@ -61,6 +59,18 @@ besleyen ve yalnızca ekleme yapılabilen denetim kaydına yazılır.
 
 </details>
 
+## Çalışırken
+
+<p align="center"><img src="docs/media/demo.svg" alt="Yerel Kalkan geçidine karşı demo istemcisi" width="100%"></p>
+
+`scripts/demo_client.py` dosyasının yerel geçide karşı çıktısının özeti: izin verilen bir çağrı, engellenen üç saldırı, bir RBAC reddi, yöneticinin onayladığı ve reddettiği iki kritik işlem ve ajan başına hız sınırı. Enjeksiyon taraması için [Gözcü](https://github.com/numanak-b221210105/gozcu) geçidin yanında çalışıyor olmalı.
+
+### Yönetim paneli (tasarım prototipi)
+
+<p align="center"><img src="docs/media/dashboard.svg" alt="Yönetim paneli tasarım prototipi" width="100%"></p>
+
+Planlanan yönetim panelinin tasarım prototipi. Arkasındaki onay API'si, uyarı API'si ve denetim kaydı çalışıyor; ekranın kendisi henüz yazılmadı ve sayılar örnek veridir.
+
 ## Bileşenler
 
 | Bileşen | Açıklama |
@@ -70,9 +80,9 @@ besleyen ve yalnızca ekleme yapılabilen denetim kaydına yazılır.
 | **İnsan onayı** | Kritik işlemler yönetici karar verene kadar onay kuyruğunda bekler; talepler süre dolunca otomatik reddedilir |
 | **Denetim kaydı** | Her çağrı kaydedilir: ajan, kullanıcı, araç, parametreler (maskeli), kararlar, sonuç, gecikme — yalnızca ekleme |
 | **Enjeksiyon tespiti** | Serbest metin içeren araç çıktıları ajana ulaşmadan Türkçe ve İngilizce istem enjeksiyonu dedektörüm [Gözcü](https://github.com/numanak-b221210105/gozcu) ile taranır |
-| **Anomali tespiti** | Ajan başına normal davranışı öğrenir; Isolation Forest ile LSTM dizi modeli karşılaştırılır |
-| **Bağlayıcılar** | Salesforce Developer Edition (REST API) ve tekrarlanabilir testler için örnek ERP |
-| **Yönetim paneli** | Roller ve politikalar, denetim kaydı, onay kuyruğu, uyarılar |
+| **Anomali tespiti** *(planlandı)* | Ajan başına normal davranışı öğrenir; Isolation Forest ile LSTM dizi modeli karşılaştırılır |
+| **Bağlayıcılar** | Tekrarlanabilir testler için örnek ERP ve e-posta bağlayıcıları; sırada Salesforce Developer Edition (REST API) var |
+| **Yönetim paneli** *(planlandı)* | Roller ve politikalar, denetim kaydı, onay kuyruğu, uyarılar |
 
 ## Hızlı başlangıç
 
@@ -131,7 +141,7 @@ kalkan/
 ├── connectors/      Örnek ERP ve e-posta bağlayıcıları (sırada Salesforce var)
 ├── anomaly/         Anomali tespit modelleri (planlandı)
 ├── dashboard/       Yönetim arayüzü (planlandı)
-├── tests/           110 birim ve entegrasyon testi
+├── tests/           128 birim ve entegrasyon testi
 └── docs/            Analiz, diyagramlar, kararlar
 ```
 

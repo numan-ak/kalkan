@@ -1,8 +1,6 @@
 <div align="center">
 
-# Kalkan
-
-**MCP Agent Gateway**
+<img src="docs/media/hero.svg" alt="Kalkan, MCP security gateway for AI agents" width="100%">
 
 **A security gateway that lets AI agents use enterprise systems through the Model Context Protocol — with access control, human approval, audit logging and AI-based threat detection on every tool call.**
 
@@ -60,6 +58,18 @@ is written to an append-only audit log that feeds the anomaly detector.
 
 </details>
 
+## See it run
+
+<p align="center"><img src="docs/media/demo.svg" alt="Demo client run against a local Kalkan gateway" width="100%"></p>
+
+Condensed output of `scripts/demo_client.py` against a local gateway: an allowed call, three blocked attacks, an RBAC denial, one critical action approved and one rejected by an administrator, and the per agent rate limit. Injection screening needs [Gözcü](https://github.com/numanak-b221210105/gozcu) running next to the gateway.
+
+### Admin dashboard (design prototype)
+
+<p align="center"><img src="docs/media/dashboard.svg" alt="Admin dashboard design prototype" width="100%"></p>
+
+A design prototype of the planned admin dashboard. The approval API, alerts API and audit log behind it already work; the screen itself is not built yet and the numbers are sample data.
+
 ## Components
 
 | Component | Description |
@@ -69,9 +79,9 @@ is written to an append-only audit log that feeds the anomaly detector.
 | **Human approval** | Critical actions wait in an approval queue until an administrator decides; requests expire automatically |
 | **Audit log** | Every call recorded: agent, user, tool, parameters (masked), decisions, result, latency — append-only |
 | **Injection detection** | Free-text tool output is screened by the [Gözcü](https://github.com/numanak-b221210105/gozcu), my Turkish and English prompt injection detector, before it reaches the agent |
-| **Anomaly detection** | Learns normal behaviour per agent; Isolation Forest compared with an LSTM sequence model |
-| **Connectors** | Salesforce Developer Edition (REST API) and a mock ERP for reproducible tests |
-| **Admin dashboard** | Roles and policies, audit log, approval queue, alerts |
+| **Anomaly detection** *(planned)* | Learns normal behaviour per agent; Isolation Forest compared with an LSTM sequence model |
+| **Connectors** | Mock ERP and mail connectors for reproducible tests; Salesforce Developer Edition (REST API) is next |
+| **Admin dashboard** *(planned)* | Roles and policies, audit log, approval queue, alerts |
 
 ## Quick start
 
@@ -130,7 +140,7 @@ kalkan/
 ├── connectors/      Mock ERP and mail connectors (Salesforce next)
 ├── anomaly/         Anomaly detection models (planned)
 ├── dashboard/       Admin web interface (planned)
-├── tests/           110 unit and integration tests
+├── tests/           128 unit and integration tests
 └── docs/            Analysis, diagrams, decisions
 ```
 
