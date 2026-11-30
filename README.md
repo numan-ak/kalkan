@@ -12,6 +12,8 @@
 
 **English** · [Türkçe](README.tr.md)
 
+**▶ Open the playground: [numanak-b221210105.github.io/kalkan](https://numanak-b221210105.github.io/kalkan/)** (step through a recorded run of the real gateway in your browser)
+
 </div>
 
 ---
@@ -62,7 +64,7 @@ is written to an append-only audit log that feeds the anomaly detector.
 
 <p align="center"><img src="docs/media/demo.svg" alt="Demo client run against a local Kalkan gateway" width="100%"></p>
 
-Condensed output of `scripts/demo_client.py` against a local gateway: an allowed call, three blocked attacks, an RBAC denial, one critical action approved and one rejected by an administrator, and the per agent rate limit. Injection screening needs [Gözcü](https://github.com/numanak-b221210105/gozcu) running next to the gateway.
+Condensed output of `scripts/demo_client.py` against a local gateway: an allowed call, three blocked attacks, an RBAC denial, one critical action approved and one rejected by an administrator, and the per agent rate limit. Injection screening needs [Gözcü](https://github.com/numanak-b221210105/gozcu) running next to the gateway. Every request, reply and audit row of a recorded run can be stepped through in the [playground](https://numanak-b221210105.github.io/kalkan/); `scripts/record_demo.py` records a new one.
 
 ### Admin dashboard (design prototype)
 

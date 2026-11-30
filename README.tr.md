@@ -12,6 +12,8 @@
 
 [English](README.md) · **Türkçe**
 
+**▶ Deneme alanını açın: [numanak-b221210105.github.io/kalkan](https://numanak-b221210105.github.io/kalkan/)** (gerçek geçidin kaydedilmiş bir çalıştırmasını tarayıcıda adım adım izleyin)
+
 </div>
 
 ---
@@ -63,7 +65,7 @@ besleyen ve yalnızca ekleme yapılabilen denetim kaydına yazılır.
 
 <p align="center"><img src="docs/media/demo.svg" alt="Yerel Kalkan geçidine karşı demo istemcisi" width="100%"></p>
 
-`scripts/demo_client.py` dosyasının yerel geçide karşı çıktısının özeti: izin verilen bir çağrı, engellenen üç saldırı, bir RBAC reddi, yöneticinin onayladığı ve reddettiği iki kritik işlem ve ajan başına hız sınırı. Enjeksiyon taraması için [Gözcü](https://github.com/numanak-b221210105/gozcu) geçidin yanında çalışıyor olmalı.
+`scripts/demo_client.py` dosyasının yerel geçide karşı çıktısının özeti: izin verilen bir çağrı, engellenen üç saldırı, bir RBAC reddi, yöneticinin onayladığı ve reddettiği iki kritik işlem ve ajan başına hız sınırı. Enjeksiyon taraması için [Gözcü](https://github.com/numanak-b221210105/gozcu) geçidin yanında çalışıyor olmalı. Kaydedilmiş bir çalıştırmanın her isteği, yanıtı ve denetim satırı [deneme alanında](https://numanak-b221210105.github.io/kalkan/) adım adım incelenebilir; yeni bir kayıt için `scripts/record_demo.py` kullanılır.
 
 ### Yönetim paneli (tasarım prototipi)
 

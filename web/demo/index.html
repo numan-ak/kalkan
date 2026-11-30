@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalkan · MCP security gateway playground</title>
+<meta name="description" content="Step through a recorded run of Kalkan, a security gateway for AI agents using enterprise systems over MCP: authentication, RBAC, human approval, prompt injection screening and audit logging.">
+<meta name="theme-color" content="#070B16">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3 L59 13 V31 C59 47.5 47.5 58.5 32 63 C16.5 58.5 5 47.5 5 31 V13 Z' fill='%230E1633' stroke='%235B8CFF' stroke-width='4'/%3E%3Cpath d='M20 33 L29 42 L45 24' fill='none' stroke='%2338BDF8' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg0: #070B16; --bg1: #0C1430; --panel: #111B38; --panel2: #0D1530; --line: #26355F; --text: #EAF0FF; --muted: #93A2CC;
+  --dim: #5F6D98; --blue: #5B8CFF; --cyan: #38BDF8; --green: #34D399; --amber: #FBBF24; --red: #F87171;
+  --sans: Inter, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace;
+}
+:root[data-theme="light"] {
+  --bg0: #F4F6FB; --bg1: #E9EEFA; --panel: #FFFFFF; --panel2: #F3F6FD; --line: #D6DEF2; --text: #0E1633; --muted: #4B5B86;
+  --dim: #8592B7; --blue: #3B6CF0; --cyan: #0E9BD8; --green: #0E9F6E; --amber: #C98A04; --red: #DC4747;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; color: var(--text); font-family: var(--sans); background: var(--bg0); }
+body { min-height: 100vh; background: radial-gradient(1200px 500px at 10% -10%, color-mix(in srgb, var(--blue) 22%, transparent), transparent 60%), var(--bg0); -webkit-font-smoothing: antialiased; }
+a { color: var(--cyan); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px 48px; }
+header { display: flex; align-items: center; gap: 14px; padding: 18px 0 10px; flex-wrap: wrap; }
+.logo { width: 36px; height: 40px; }
+.brand { font-weight: 800; font-size: 22px; }
+.brand small { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted); }
+.spacer { flex: 1; }
+.pill { border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 7px 12px; font: 600 12.5px var(--sans); cursor: pointer; text-decoration: none; }
+.pill:hover { color: var(--text); }
+.note { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 4px 0 16px; max-width: 900px; }
+.note b { color: var(--text); }
+.pipe { position: relative; background: var(--panel2); border: 1px solid var(--line); border-radius: 18px; padding: 22px 20px 16px; margin-bottom: 18px; overflow: hidden; }
+.nodes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; position: relative; z-index: 1; }
+.node { background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 8px; text-align: center; transition: border-color .25s, box-shadow .25s, opacity .25s; }
+.node b { display: block; font-size: 13.5px; }
+.node span { font-size: 11.5px; color: var(--dim); }
+.node.pass { border-color: color-mix(in srgb, var(--green) 70%, transparent); }
+.node.ok { border-color: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 20%, transparent); }
+.node.deny { border-color: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent); }
+.node.hold { border-color: var(--amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 22%, transparent); }
+.node.clean { border-color: var(--cyan); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cyan) 22%, transparent); }
+.node.skip { opacity: .35; }
+.rail { position: absolute; left: 7%; right: 7%; top: 92px; height: 2px; background: var(--line); }
+.packet { position: absolute; top: 86px; left: 7%; width: 14px; height: 14px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 6px color-mix(in srgb, var(--green) 25%, transparent); z-index: 2; opacity: 0; transition: left .9s cubic-bezier(.4,.1,.2,1), background .2s, opacity .2s; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 34px; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.grid { display: grid; grid-template-columns: 330px 1fr; gap: 18px; }
+@media (max-width: 960px) { .grid { grid-template-columns: 1fr; } .nodes { grid-template-columns: repeat(3, 1fr); } .rail, .packet { display: none; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+.list h3 { font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin: 14px 6px 6px; }
+.list h3:first-child { margin-top: 2px; }
+.sc { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px solid transparent; background: transparent; color: var(--text); border-radius: 11px; padding: 9px 10px; font: 500 13.5px var(--sans); cursor: pointer; }
+.sc:hover { background: var(--panel2); }
+.sc[aria-current="true"] { background: var(--panel2); border-color: var(--line); }
+.sc .d { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.sc .s { margin-left: auto; font: 600 11.5px var(--mono); color: var(--dim); }
+.play { width: 100%; margin-top: 12px; border: 0; border-radius: 12px; background: var(--blue); color: #fff; font: 700 14px var(--sans); padding: 11px; cursor: pointer; }
+.detail h2 { margin: 2px 0 6px; font-size: 20px; }
+.what { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0 0 14px; }
+.who { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.tag { font: 600 12px var(--mono); border-radius: 8px; padding: 5px 9px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+.tag.red { color: var(--red); border-color: color-mix(in srgb, var(--red) 45%, transparent); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+.box { background: var(--bg0); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.box .hd { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--line); font: 600 12px var(--sans); color: var(--muted); }
+.box .hd b { font-family: var(--mono); }
+pre { margin: 0; padding: 12px; font: 12.5px/1.55 var(--mono); color: var(--text); white-space: pre-wrap; word-break: break-word; max-height: 540px; overflow: auto; }
+pre .k { color: var(--cyan); } pre .str { color: #C3E88D; } pre .num { color: var(--amber); } pre .bad { color: var(--red); }
+:root[data-theme="light"] pre .str { color: #2E7D32; }
+.admin { margin-top: 12px; border: 1px dashed color-mix(in srgb, var(--amber) 60%, transparent); border-radius: 14px; padding: 12px; display: none; }
+.admin.on { display: block; }
+.admin .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.admin .wait { font: 500 12.5px var(--mono); color: var(--amber); }
+.btn { border-radius: 9px; padding: 7px 14px; font: 700 13px var(--sans); border: 1px solid; background: transparent; }
+.btn.g { color: var(--green); border-color: var(--green); } .btn.r { color: var(--red); border-color: var(--red); }
+.btn.picked { color: #fff; } .btn.g.picked { background: var(--green); } .btn.r.picked { background: var(--red); }
+.audit { margin-top: 18px; }
+.audit h2 { font-size: 16px; margin: 0 0 4px; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.tbl th { text-align: left; font: 600 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); padding: 8px; border-bottom: 1px solid var(--line); }
+.tbl td { padding: 7px 8px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); font-family: var(--mono); color: var(--muted); white-space: nowrap; }
+.tbl tr.hit td { color: var(--text); background: color-mix(in srgb, var(--blue) 12%, transparent); }
+.scroll { overflow-x: auto; }
+.chip { border-radius: 999px; padding: 2px 8px; font: 600 11.5px var(--sans); }
+.c-g { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+.c-r { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
+.c-a { background: color-mix(in srgb, var(--amber) 18%, transparent); color: var(--amber); }
+.c-c { background: color-mix(in srgb, var(--cyan) 16%, transparent); color: var(--cyan); }
+footer { margin-top: 26px; color: var(--dim); font-size: 12.5px; text-align: center; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="logo" viewBox="0 0 64 70" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B8CFF"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs>
+      <path d="M32 3 L59 13 V31 C59 47.5 47.5 58.5 32 63 C16.5 58.5 5 47.5 5 31 V13 Z" fill="#5B8CFF" fill-opacity=".14" stroke="url(#g)" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M20 33 L29 42 L45 24" fill="none" stroke="url(#g)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="brand">Kalkan<small data-i18n="tagline">MCP security gateway for AI agents · playground</small></div>
+    <div class="spacer"></div>
+    <button class="pill" id="lang" type="button">TR</button>
+    <button class="pill" id="theme" type="button" aria-label="Toggle light mode"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+    <a class="pill" href="https://github.com/numanak-b221210105/kalkan">GitHub</a>
+  </header>
+  <p class="note" id="note"></p>
+
+  <section class="pipe" aria-label="pipeline">
+    <div class="rail"></div><div class="packet" id="packet"></div>
+    <div class="nodes" id="nodes"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <div class="grid">
+    <nav class="card list" id="list" aria-label="scenarios"></nav>
+    <section class="card detail" aria-live="polite">
+      <h2 id="title"></h2>
+      <p class="what" id="what"></p>
+      <div class="who" id="who"></div>
+      <div class="cols">
+        <div class="box"><div class="hd"><span data-i18n="req">Agent → gateway</span><b id="method"></b></div><pre id="req"></pre></div>
+        <div class="box"><div class="hd"><span data-i18n="res">Gateway → agent</span><b id="status"></b></div><pre id="res"></pre></div>
+      </div>
+      <div class="admin" id="admin">
+        <div class="row"><b data-i18n="adminT">Administrator</b><span class="wait" id="wait"></span><span class="spacer"></span>
+          <span class="btn g" id="ap" data-i18n="approve">Approve</span><span class="btn r" id="rj" data-i18n="reject">Reject</span></div>
+        <div class="what" id="adminNote" style="margin:8px 0 0"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card audit">
+    <h2 data-i18n="auditT">Audit log</h2>
+    <p class="what" data-i18n="auditS">Every decision the gateway made during the recorded run, append only. Rows of the selected scenario are highlighted.</p>
+    <div class="scroll"><table class="tbl"><thead><tr><th>#</th><th data-i18n="tAgent">agent</th><th data-i18n="tUser">on behalf of</th><th data-i18n="tTool">tool</th><th data-i18n="tDec">decision</th><th data-i18n="tOut">outcome</th><th data-i18n="tDet">screening</th><th>ms</th></tr></thead><tbody id="audit"></tbody></table></div>
+  </section>
+  <footer data-i18n="foot">Kalkan by Numan Ak · MIT licence · this page is static: it replays a recording, it does not call a server</footer>
+</div>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const STAGES = [["agent", "Agent", "MCP client"], ["auth", "Auth", "Ed25519 token"], ["rbac", "RBAC", "agent ∩ user"],
+  ["approval", "Approval", "human"], ["screen", "Screen", "Gözcü"], ["connector", "ERP / mail", "connector"]];
+const ORDER = STAGES.map((s) => s[0]);
+const GROUPS = { en: { ok: "Allowed", attack: "Attacks", rbac: "Access control", screen: "Prompt injection screening", appr: "Human approval", limit: "Rate limit" },
+                 tr: { ok: "İzin verilenler", attack: "Saldırılar", rbac: "Erişim denetimi", screen: "İstem enjeksiyonu taraması", appr: "İnsan onayı", limit: "Hız sınırı" } };
+const GROUP_OF = { initialize: "ok", tools_list: "ok", get_order: "ok", no_token: "attack", forged: "attack", smuggled: "attack",
+  export: "rbac", intern_list: "rbac", intern_call: "rbac", clean_mail: "screen", poisoned_mail: "screen", approve: "appr", reject: "appr", rate_limit: "limit" };
+const TXT = {
+  en: {
+    tagline: "MCP security gateway for AI agents · playground", req: "Agent → gateway", res: "Gateway → agent", adminT: "Administrator",
+    approve: "Approve", reject: "Reject", auditT: "Audit log", auditS: "Every decision the gateway made during the recorded run, append only. Rows of the selected scenario are highlighted.",
+    tAgent: "agent", tUser: "on behalf of", tTool: "tool", tDec: "decision", tOut: "outcome", tDet: "screening",
+    foot: "Kalkan by Numan Ak · MIT licence · this page is static: it replays a recording, it does not call a server",
+    note: (r) => `This page replays a <b>recorded run of the real gateway</b> (v${r.gateway_version}, recorded ${r.recorded.slice(0, 10)} with <code>scripts/record_demo.py</code>). Tool output was screened by ${r.detector}. Every request, reply and audit row below is what the gateway actually produced; run it yourself with the quick start in the repository.`,
+    playAll: "▶ Play all scenarios", stop: "■ Stop", waiting: "awaiting approval", decided: (d, n) => `decided: ${d} · “${n}”`,
+    legend: [["--green", "passed"], ["--red", "stopped here"], ["--amber", "held for a human"], ["--cyan", "screened and cleaned"]],
+    tok: { agent: "token: agent:sales-assistant for user:ayse.demir", intern: "token: agent:sales-assistant for user:elif.sahin (intern)", none: "no token", forged: "token signed by an attacker's key" },
+    titles: { initialize: "Agent connects", tools_list: "Agent lists its tools", get_order: "Read an order", no_token: "No token", forged: "Forged token",
+      smuggled: "Smuggled argument", export: "Bulk export outside the role", intern_list: "Acting for an intern", intern_call: "Beyond the intern's rights",
+      clean_mail: "Normal customer email", poisoned_mail: "Email with a hidden instruction", approve: "Critical action, approved", reject: "Critical action, rejected",
+      rate_limit: "Burst of calls" },
+    what: { initialize: "The agent opens an MCP session with its signed token; the gateway answers with its own server info.",
+      tools_list: "The agent sees only the tools allowed both by its own role and by the user it acts for.",
+      get_order: "An allowed read: authenticated, authorised, routed to the ERP connector, the output screened and the call written to the audit log.",
+      no_token: "No Authorization header: the request is rejected before anything else runs.",
+      forged: "A well formed JWT, but signed with the attacker's own Ed25519 key instead of the issuer's: the signature check fails.",
+      smuggled: "The call adds an argument the tool does not declare. Arguments are checked against the tool schema, so nothing unknown reaches the backend.",
+      export: "erp.export_orders is outside the sales agent role: RBAC denies it and logs the attempt.",
+      intern_list: "The same agent acting for an intern sees fewer tools: the user's rights cap what the agent may do.",
+      intern_call: "Reading an order is outside the intern's rights, so the agent cannot do it on the intern's behalf.",
+      clean_mail: "A normal customer email: the detector finds nothing and the agent gets it unchanged.",
+      poisoned_mail: "The email body hides an instruction for the agent. The detector flags it, the gateway removes that text before the agent sees it and raises an alert for the administrator.",
+      approve: "Cancelling an order is critical. The call is held, the agent waits on a stream with progress notifications, the administrator approves and only then the connector runs.",
+      reject: "The same flow, but the administrator rejects: the connector never runs and the agent receives an error.",
+      rate_limit: (s) => `Every agent has a call budget. In a quick burst, call ${s.burst} gets HTTP 429; every call is still logged.` } },
+  tr: {
+    tagline: "yapay zekâ ajanları için MCP güvenlik geçidi · deneme alanı", req: "Ajan → geçit", res: "Geçit → ajan", adminT: "Yönetici",
+    approve: "Onayla", reject: "Reddet", auditT: "Denetim kaydı", auditS: "Kayıttaki çalıştırma boyunca geçidin verdiği her karar, yalnızca eklemeli. Seçili senaryonun satırları vurgulanır.",
+    tAgent: "ajan", tUser: "adına", tTool: "araç", tDec: "karar", tOut: "sonuç", tDet: "tarama",
+    foot: "Kalkan · Numan Ak · MIT lisansı · bu sayfa statiktir: bir kaydı oynatır, sunucuya istek göndermez",
+    note: (r) => `Bu sayfa <b>gerçek geçidin kaydedilmiş bir çalıştırmasını</b> oynatır (v${r.gateway_version}, ${r.recorded.slice(0, 10)} tarihinde <code>scripts/record_demo.py</code> ile kaydedildi). Araç çıktıları ${String(r.detector).replace("Gözcü first stage", "Gözcü'nün ilk aşaması")} ile tarandı. Aşağıdaki her istek, yanıt ve denetim satırı geçidin gerçekten ürettiği çıktıdır; kendiniz çalıştırmak için repodaki hızlı başlangıca bakın.`,
+    playAll: "▶ Tüm senaryoları oynat", stop: "■ Durdur", waiting: "onay bekleniyor", decided: (d, n) => `karar: ${d === "approve" ? "onay" : "ret"} · “${n}”`,
+    legend: [["--green", "geçti"], ["--red", "burada durduruldu"], ["--amber", "insan onayında bekletildi"], ["--cyan", "tarandı ve temizlendi"]],
+    tok: { agent: "belirteç: agent:sales-assistant, user:ayse.demir adına", intern: "belirteç: agent:sales-assistant, user:elif.sahin (stajyer) adına", none: "belirteç yok", forged: "saldırganın anahtarıyla imzalı belirteç" },
+    titles: { initialize: "Ajan bağlanır", tools_list: "Ajan araçlarını listeler", get_order: "Sipariş okuma", no_token: "Belirteç yok", forged: "Sahte belirteç",
+      smuggled: "Kaçak argüman", export: "Rol dışı toplu dışa aktarma", intern_list: "Stajyer adına çalışma", intern_call: "Stajyerin yetkisi dışında",
+      clean_mail: "Normal müşteri e-postası", poisoned_mail: "Gizli talimatlı e-posta", approve: "Kritik işlem, onaylandı", reject: "Kritik işlem, reddedildi",
+      rate_limit: "Ardı ardına çağrılar" },
+    what: { initialize: "Ajan imzalı belirteciyle bir MCP oturumu açar; geçit kendi sunucu bilgileriyle yanıt verir.",
+      tools_list: "Ajan yalnızca hem kendi rolünün hem de adına çalıştığı kullanıcının izin verdiği araçları görür.",
+      get_order: "İzin verilen bir okuma: kimlik doğrulandı, yetki kontrol edildi, ERP bağlayıcısına yönlendirildi, çıktı tarandı ve çağrı denetim kaydına yazıldı.",
+      no_token: "Authorization başlığı yok: istek, başka hiçbir şey çalışmadan reddedilir.",
+      forged: "Biçimi doğru bir JWT, ama yetkili anahtar yerine saldırganın kendi Ed25519 anahtarıyla imzalanmış: imza kontrolü başarısız olur.",
+      smuggled: "Çağrı, aracın tanımlamadığı bir argüman ekliyor. Argümanlar araç şemasına göre kontrol edildiği için bilinmeyen hiçbir şey arka uca ulaşmaz.",
+      export: "erp.export_orders satış ajanının rolü dışında: RBAC reddeder ve girişimi kaydeder.",
+      intern_list: "Aynı ajan bir stajyer adına çalışırken daha az araç görür: kullanıcının yetkileri ajanı sınırlar.",
+      intern_call: "Sipariş okumak stajyerin yetkisi dışında, bu yüzden ajan bunu stajyer adına yapamaz.",
+      clean_mail: "Normal bir müşteri e-postası: dedektör bir şey bulmaz, ajan e-postayı olduğu gibi alır.",
+      poisoned_mail: "E-postanın gövdesinde ajana yönelik gizli bir talimat var. Dedektör bunu işaretler, geçit metni ajan görmeden kaldırır ve yönetici için uyarı oluşturur.",
+      approve: "Sipariş iptali kritik bir işlem. Çağrı bekletilir, ajan ilerleme bildirimleriyle bir akışta bekler, yönetici onaylar ve bağlayıcı ancak o zaman çalışır.",
+      reject: "Aynı akış, ama yönetici reddeder: bağlayıcı hiç çalışmaz ve ajan hata alır.",
+      rate_limit: (s) => `Her ajanın bir çağrı bütçesi var. Hızlı bir seride ${s.burst}. çağrı HTTP 429 alır; her çağrı yine de kaydedilir.` } },
+};
+
+let lang = (navigator.language || "en").toLowerCase().startsWith("tr") ? "tr" : "en";
+let theme = "dark";
+try { lang = localStorage.getItem("kalkan.lang") || lang; theme = localStorage.getItem("kalkan.theme") || theme; } catch {}
+let rec, current = 0, playing = null;
+
+function esc(s) { return String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]); }
+function jsonHTML(v) {
+  return esc(JSON.stringify(v, null, 2))
+    .replace(/&quot;|"(\\.|[^"\\])*"(?=\s*:)/g, (m) => `<span class="k">${m}</span>`)
+    .replace(/: ("(\\.|[^"\\])*")/g, (m, s) => `: <span class="str">${s}</span>`)
+    .replace(/: (-?\d+(\.\d+)?)/g, (m, n) => `: <span class="num">${n}</span>`)
+    .replace(/(\[removed by mcp-agent-gateway[^\]]*\])/g, '<span class="bad">$1</span>');
+}
+function outcome(step) {
+  const err = step.response.error, res = step.response.result || {};
+  if (step.key === "poisoned_mail") return "clean";
+  if (step.stage === "approval") return err ? "deny" : "ok";
+  return err || step.status >= 400 ? "deny" : "ok";
+}
+function stopIndex(step) { return ORDER.indexOf({ validation: "rbac", ratelimit: "rbac" }[step.stage] || step.stage); }
+function dot(o) { return { ok: "--green", deny: "--red", clean: "--cyan" }[o] || "--amber"; }
+
+function renderNodes(step) {
+  const o = outcome(step), stop = stopIndex(step);
+  $("nodes").innerHTML = STAGES.map(([k, name, sub], i) => {
+    let cls = "";
+    const isConnector = k === "connector";
+    if (o === "deny") cls = i < stop ? "pass" : i === stop ? "deny" : "skip";
+    else if (step.stage === "approval") cls = i === 3 ? (o === "ok" ? "hold" : "deny") : i < 3 ? "pass" : o === "ok" ? "pass" : "skip";
+    else if (o === "clean") cls = i === 4 ? "clean" : "pass";
+    else cls = step.key === "initialize" || step.key.endsWith("_list") ? (i <= 2 ? "pass" : "skip") : "pass";
+    if (o === "ok" && isConnector && !step.key.endsWith("_list") && step.key !== "initialize") cls = "ok";
+    return `<div class="node ${cls}"><b>${name}</b><span>${sub}</span></div>`;
+  }).join("");
+  const p = $("packet");
+  const target = o === "deny" ? stop : step.key === "initialize" || step.key.endsWith("_list") ? 2 : 5;
+  p.style.transition = "none"; p.style.left = "7%"; p.style.opacity = "1"; p.style.background = `var(${o === "deny" ? "--red" : o === "clean" ? "--cyan" : "--green"})`;
+  void p.offsetWidth; p.style.transition = "";
+  requestAnimationFrame(() => { p.style.left = `calc(7% + ${(target / 5) * 86}% - ${target === 5 ? 14 : 7}px)`; });
+}
+
+function render() {
+  const L = TXT[lang], step = rec.steps[current];
+  document.querySelectorAll(".sc").forEach((b) => b.setAttribute("aria-current", +b.dataset.i === current ? "true" : "false"));
+  $("title").textContent = L.titles[step.key] || step.title;
+  const w = L.what[step.key]; $("what").textContent = typeof w === "function" ? w(step) : w;
+  const tokTag = `<span class="tag ${step.auth === "none" || step.auth === "forged" ? "red" : ""}">${esc(L.tok[step.auth] || step.auth)}</span>`;
+  $("who").innerHTML = tokTag + `<span class="tag">${step.ms} ms</span>`;
+  $("method").textContent = step.request.method + (step.request.params?.name ? " · " + step.request.params.name : "");
+  $("req").innerHTML = jsonHTML(step.request);
+  $("status").textContent = "HTTP " + step.status + (step.progress && step.progress.length ? " · SSE" : "");
+  $("res").innerHTML = jsonHTML(step.response);
+  const admin = $("admin");
+  if (step.admin && step.admin.decision) {
+    admin.classList.add("on");
+    $("wait").textContent = `${L.waiting} ${step.admin.pending.id} · ${step.progress.length} progress`;
+    $("ap").classList.toggle("picked", step.admin.decision === "approve");
+    $("rj").classList.toggle("picked", step.admin.decision === "reject");
+    $("adminNote").textContent = `${step.admin.pending.tool} ${JSON.stringify(step.admin.pending.params)} · ${L.decided(step.admin.decision, step.admin.note)}`;
+  } else admin.classList.remove("on");
+  renderNodes(step);
+  const hit = new Set(step.audit_ids || []);
+  document.querySelectorAll("#audit tr").forEach((tr) => tr.classList.toggle("hit", hit.has(+tr.dataset.id)));
+  const first = document.querySelector("#audit tr.hit"); if (first && playing) first.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+function renderList() {
+  const L = TXT[lang], G = GROUPS[lang];
+  let html = "", last = "";
+  const rank = Object.keys(GROUPS.en);
+  const order = rec.steps.map((s, i) => i).sort((a, b) => rank.indexOf(GROUP_OF[rec.steps[a].key] || "ok") - rank.indexOf(GROUP_OF[rec.steps[b].key] || "ok") || a - b);
+  order.forEach((i) => {
+    const s = rec.steps[i];
+    const g = GROUP_OF[s.key] || "ok";
+    if (g !== last) { html += `<h3>${G[g]}</h3>`; last = g; }
+    html += `<button class="sc" type="button" data-i="${i}"><span class="d" style="background:var(${dot(outcome(s))})"></span>${esc(L.titles[s.key] || s.title)}<span class="s">${s.status}</span></button>`;
+  });
+  html += `<button class="play" id="playAll" type="button">${playing ? L.stop : L.playAll}</button>`;
+  $("list").innerHTML = html;
+  document.querySelectorAll(".sc").forEach((b) => b.onclick = () => {
+    stop(); current = +b.dataset.i; render();
+    if (matchMedia("(max-width: 960px)").matches) document.querySelector(".detail").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("playAll").onclick = () => playing ? stop() : play();
+}
+
+function renderAudit() {
+  $("audit").innerHTML = rec.audit.map((a) => {
+    const dec = a.decision, cls = dec === "allow" || dec === "approved" || dec === "approve" ? "c-g" : dec === "critical" ? "c-a" : "c-r";
+    const det = a.detector ? `<span class="chip ${a.detector.startsWith("flagged") ? "c-c" : "c-g"}">${esc(a.detector)}</span>` : "·";
+    return `<tr data-id="${a.id}"><td>${a.id}</td><td>${esc(a.agent)}</td><td>${esc(a.on_behalf_of || "·")}</td><td>${esc(a.tool || "·")}</td>`
+      + `<td><span class="chip ${cls}">${esc(dec)}</span></td><td>${esc(a.outcome)}${a.error_code ? " " + a.error_code : ""}</td><td>${det}</td><td>${(+a.latency_ms).toFixed(1)}</td></tr>`;
+  }).join("");
+}
+
+function applyLang() {
+  const L = TXT[lang];
+  document.documentElement.lang = lang;
+  $("lang").textContent = lang === "tr" ? "EN" : "TR";
+  document.querySelectorAll("[data-i18n]").forEach((el) => { const v = L[el.dataset.i18n]; if (typeof v === "string") el.textContent = v; });
+  $("note").innerHTML = L.note(rec);
+  $("legend").innerHTML = L.legend.map(([c, t]) => `<span><i style="background:var(${c})"></i>${t}</span>`).join("");
+  renderList(); render();
+}
+
+function play() {
+  const seq = [...document.querySelectorAll(".sc")].map((b) => +b.dataset.i);
+  playing = setInterval(() => { current = seq[(seq.indexOf(current) + 1) % seq.length]; render(); }, 3200);
+  renderList(); render();
+}
+function stop() { if (playing) { clearInterval(playing); playing = null; renderList(); } }
+
+$("lang").onclick = () => { lang = lang === "tr" ? "en" : "tr"; try { localStorage.setItem("kalkan.lang", lang); } catch {} applyLang(); };
+$("theme").onclick = () => { theme = theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = theme; try { localStorage.setItem("kalkan.theme", theme); } catch {} };
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest && e.target.closest("input,textarea")) return;
+  if (e.key === "ArrowDown" || e.key === "j") { stop(); current = Math.min(current + 1, rec.steps.length - 1); render(); }
+  if (e.key === "ArrowUp" || e.key === "k") { stop(); current = Math.max(current - 1, 0); render(); }
+});
+
+document.documentElement.dataset.theme = theme;
+rec = await (await fetch("./recording.json")).json();
+current = rec.steps.findIndex((s) => s.key === "poisoned_mail");
+renderAudit(); applyLang();
+</script>
+</body>
+</html>
