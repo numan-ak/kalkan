@@ -1,11 +1,13 @@
 <div align="center">
 
-# MCP Agent Gateway
+# Kalkan
+
+**MCP Agent Gateway**
 
 **Yapay zekâ ajanlarının kurumsal sistemleri Model Context Protocol üzerinden kullanmasını sağlayan güvenlik ağ geçidi — her araç çağrısında erişim denetimi, insan onayı, denetim kaydı ve yapay zekâ tabanlı tehdit tespiti.**
 
-![Durum](https://img.shields.io/badge/durum-geli%C5%9Ftirme%20s%C3%BCr%C3%BCyor-4A63B5)
-![CI](https://github.com/numanak-b221210105/mcp-agent-gateway/actions/workflows/ci.yml/badge.svg)
+![Durum](https://img.shields.io/badge/durum-aktif%20geli%C5%9Ftirme-4A63B5)
+![CI](https://github.com/numanak-b221210105/kalkan/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/protokol-MCP-1B2A6B)
 ![Lisans](https://img.shields.io/badge/lisans-MIT-1B2A6B)
@@ -37,7 +39,7 @@ saldırganın kontrolündeki bir içeriden kişi gibi davranır.
 
 ## Mimari
 
-<p align="center"><img src="docs/diagrams/architecture.png" alt="Sistem mimarisi" width="100%"></p>
+<p align="center"><img src="docs/diagrams/architecture.svg" alt="Sistem mimarisi" width="100%"></p>
 
 Her araç çağrısı altı adımdan geçer: **al → kimliği doğrula → yetkilendir → kritikse onaya gönder →
 kurumsal sistemi çağır → dönen serbest metni ajana ulaşmadan tara**. Her karar, anomali dedektörünü
@@ -67,7 +69,7 @@ besleyen ve yalnızca ekleme yapılabilen denetim kaydına yazılır.
 | **Erişim denetimi** | Ajanı ve kullanıcıyı bağlayan imzalı belirteçler, araç ve işlem bazında rol tabanlı erişim, en az yetki — NIST SP 800-207 sıfır güven |
 | **İnsan onayı** | Kritik işlemler yönetici karar verene kadar onay kuyruğunda bekler; talepler süre dolunca otomatik reddedilir |
 | **Denetim kaydı** | Her çağrı kaydedilir: ajan, kullanıcı, araç, parametreler (maskeli), kararlar, sonuç, gecikme — yalnızca ekleme |
-| **Enjeksiyon tespiti** | Serbest metin içeren araç çıktıları ajana ulaşmadan [Prompt Injection Detector](https://github.com/numanak-b221210105/prompt-injection-detector) ile taranır |
+| **Enjeksiyon tespiti** | Serbest metin içeren araç çıktıları ajana ulaşmadan Türkçe ve İngilizce istem enjeksiyonu dedektörüm [Gözcü](https://github.com/numanak-b221210105/gozcu) ile taranır |
 | **Anomali tespiti** | Ajan başına normal davranışı öğrenir; Isolation Forest ile LSTM dizi modeli karşılaştırılır |
 | **Bağlayıcılar** | Salesforce Developer Edition (REST API) ve tekrarlanabilir testler için örnek ERP |
 | **Yönetim paneli** | Roller ve politikalar, denetim kaydı, onay kuyruğu, uyarılar |
@@ -76,7 +78,7 @@ besleyen ve yalnızca ekleme yapılabilen denetim kaydına yazılır.
 
 Şu ana kadar hazır olanlar: MCP uç noktası, Ed25519 ajan belirteçleri, etkin yetkili RBAC
 (ajan rolü ∩ kullanıcı rolleri), ajan başına hız sınırı, kritik işlemler için onay akışı,
-araç çıktılarında istem enjeksiyonu taraması (Gözcünin dedektörüyle), yalnızca eklemeli
+araç çıktılarında istem enjeksiyonu taraması (Gözcü ile), yalnızca eklemeli
 denetim kaydı, örnek ERP ve e-posta bağlayıcıları.
 
 ```bash
@@ -84,7 +86,7 @@ python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/b
 pip install -r requirements.txt
 pytest                          # birim + entegrasyon testleri
 python scripts/gen_keys.py      # bir kez: keys/ içine imza anahtarları + yönetici belirteci (commit edilmez)
-docker run --rm -p 8000:8000 pidetect          # isteğe bağlı: prompt-injection-detector dedektörü
+docker run --rm -p 8000:8000 pidetect          # isteğe bağlı: Gözcü dedektörü
 $env:GATEWAY_DETECTOR_URL = "http://127.0.0.1:8000"   # PowerShell; Linux/macOS: export ...
 python -m gateway               # ağ geçidi http://127.0.0.1:8080/mcp adresinde
 python scripts/demo_client.py   # ikinci terminal: izinli çağrılar, onaylar, engellenen saldırılar
@@ -117,52 +119,42 @@ LLM06 Aşırı Yetki, LLM10 Sınırsız Tüketim.
 | Gereksinimler (30 işlevsel, 12 işlevsel olmayan, 9 kullanım durumu) | [requirements.md](docs/analysis/requirements.md) |
 | Tehdit modeli — STRIDE, OWASP LLM eşlemesi | [threat_model.md](docs/analysis/threat_model.md) |
 | MCP uç noktası ve yönetim API'si | [api_design.md](docs/analysis/api_design.md) |
-| İzlenebilirlik matrisi · Risk kaydı | [traceability.md](docs/analysis/traceability.md) · [risks.md](docs/analysis/risks.md) |
-| Maliyet (prototip ve kurulum) ve enerji | [cost_energy.md](docs/analysis/cost_energy.md) |
-| Diyagramlar (mimari, VAD, ER, UML, akış, arayüz, plan) | [docs/diagrams](docs/diagrams) |
+| İzlenebilirlik matrisi | [traceability.md](docs/analysis/traceability.md) |
+| Diyagramlar (mimari, VAD, ER, UML, akış, arayüz) | [docs/diagrams](docs/diagrams) |
 | Karar günlüğü · Kaynaklar | [decisions.md](docs/decisions.md) · [references.md](docs/references.md) |
-| Ara raporlar | [docs/reports](docs/reports) |
 
 ## Proje yapısı
 
 ```
-mcp-agent-gateway/
-├── gateway/         MCP sunucusu, kimlik doğrulama, erişim denetimi, onay, yönlendirme   (R3)
-├── connectors/      Salesforce ve örnek ERP bağlayıcıları                                (R3)
-├── anomaly/         Anomali tespit modelleri                                             (R4)
-├── dashboard/       Yönetim arayüzü                                                      (R4)
-├── tests/
-└── docs/            Analiz, diyagramlar, kararlar, raporlar
+kalkan/
+├── gateway/         MCP sunucusu, kimlik doğrulama, erişim denetimi, onay, tarama, denetim kaydı
+├── connectors/      Örnek ERP ve e-posta bağlayıcıları (sırada Salesforce var)
+├── anomaly/         Anomali tespit modelleri (planlandı)
+├── dashboard/       Yönetim arayüzü (planlandı)
+├── tests/           110 birim ve entegrasyon testi
+└── docs/            Analiz, diyagramlar, kararlar
 ```
 
-## Yol haritası
+## Durum
 
-| Aşama | Tarih | Durum |
-|---|---|---|
-| R1 — Öneri ve planlama | 25.10.2026 | ✅ Tamamlandı |
-| R2 — Analiz ve tasarım | 22.11.2026 | ✅ Tamamlandı · 14.11.2026'da teslim edildi |
-| R3 — Ağ geçidi çekirdeği, erişim denetimi, denetim kaydı, bağlayıcılar | 13.12.2026 | 🚧 Sürüyor |
-| R4 — Anomali tespiti, panel, testler | 02.01.2027 | ⏳ Planlandı |
-| Final — Tez ve sunum | 15.01.2027 | ⏳ Planlandı |
+**Çalışan kısımlar:** MCP uç noktası (`initialize`, `tools/list`, `tools/call`), Ed25519 ajan belirteçleri,
+etkin yetkili RBAC ve ajan başına hız sınırı, kritik işlemler için SSE ilerleme bildirimli onay akışı ve
+yönetim API'si, araç çıktılarında Gözcü ile istem enjeksiyonu taraması, yalnızca eklemeli denetim kaydı,
+örnek ERP ve e-posta bağlayıcıları, Ruff ve pytest ile CI.
 
-<p align="center"><img src="docs/diagrams/gantt.png" alt="İş planı" width="100%"></p>
-
-Görev listesi: [ROADMAP.md](ROADMAP.md)
+**Sırada:** Salesforce bağlayıcısı, PostgreSQL üzerinde kalıcı onay kuyruğu, anomali tespiti (Isolation
+Forest ve LSTM karşılaştırması), yönetim paneli, sızma ve yük testleri.
 
 ## Teknolojiler
 
-Python 3.13 · MCP (Streamable HTTP, uyumluluk için SDK istemcisi) · FastAPI · PostgreSQL · JWT · scikit-learn · PyTorch · React ·
-TypeScript · Docker Compose · pytest · k6 / Locust · GitHub Actions
+**Kullanılan:** Python 3.13 · FastAPI · MCP (Streamable HTTP, resmi SDK istemcisiyle doğrulandı) ·
+Ed25519 imzalı JWT (PyJWT, cryptography) · SQLite · pytest · Ruff · GitHub Actions
 
-## Akademik bağlam
+**Planlanan:** PostgreSQL · scikit-learn · PyTorch · React · TypeScript · Docker Compose · k6 / Locust
 
-| | |
-|---|---|
-| **Ders** | BSM498 Bitirme Çalışması |
-| **Üniversite** | Sakarya Üniversitesi, Bilgisayar ve Bilişim Bilimleri Fakültesi |
-| **Danışman** | Prof. Dr. Cemil Öz |
-| **Hazırlayan** | Numan Ak |
-| **Dönem** | 2026–2027 Güz |
+## Geliştiren
+
+**Numan Ak** · [GitHub](https://github.com/numanak-b221210105) · [LinkedIn](https://www.linkedin.com/in/numan-ak-b93555210)
 
 ## Lisans
 

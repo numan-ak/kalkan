@@ -1,10 +1,9 @@
 # Decision log
 
-Changes to the original plan and the reasons behind them. Each entry feeds the
-"change management" and "problems and solutions" sections of the interim reports.
+Changes to the original plan and the reasons behind them.
 
 ## D-001 · 2026-11 · Python 3.13 instead of 3.12
-- **Plan:** Python 3.12 (R1).
+- **Plan:** Python 3.12.
 - **Problem:** Python 3.12 is in security-fix-only mode and no longer ships Windows installers.
 - **Decision:** Use Python 3.13. All planned libraries support it. CI runs on 3.13.
 - **Impact:** None on scope or schedule.
@@ -36,7 +35,7 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
 
 ## D-006 · 2026-11-21 · Policies in a TOML file first, critical calls refused until approval exists
 - **Plan:** Roles and policies in PostgreSQL, edited from the dashboard (ER diagram, FR-27).
-- **Problem:** The database and the admin API come later (R4), but RBAC has to protect every call
+- **Problem:** The database and the admin API come later, but RBAC has to protect every call
   now. A half-finished approval queue would also be worse than none: a critical call must never
   slip through because the queue is missing.
 - **Decision:** `gateway/policy.py` reads `config/policies.toml` (path in `GATEWAY_POLICY_FILE`),
@@ -65,13 +64,13 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
   linked by request id and approval id (NFR-08).
 - **Impact:** The final demo's approval step works end to end. Limits, accepted for now: the queue
   lives in memory (a restart loses pending requests, the waiting agents get an error), and the
-  admin token is shared rather than personal. PostgreSQL (R4) and the dashboard log-in (FR-26)
+  admin token is shared rather than personal. PostgreSQL (planned) and the dashboard log-in (FR-26)
   replace both without changing the interface.
 
 ## D-008 · 2026-11-30 · Screening tool output: every free-text string, sanitise by default, fail closed
 - **Problem:** Indirect prompt injection arrives inside data the agent reads (emails, CRM notes,
   documents). The gateway must pass that text through the detector of the companion project
-  (`prompt-injection-detector`) before the agent sees it (FR-11), act on what it finds (FR-12)
+  (Gözcü) before the agent sees it (FR-11), act on what it finds (FR-12)
   and behave predictably when the detector is down (FR-13).
 - **Decision:** `gateway/screening.py` walks the connector's JSON output and sends every string of
   20 or more characters that contains a space to `POST /detect/batch` (subjects included: an

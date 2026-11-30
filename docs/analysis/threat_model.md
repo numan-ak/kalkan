@@ -39,7 +39,7 @@ poisoned email behaves like an insider controlled by the attacker.
 
 ## 4. STRIDE per component
 
-| Component | STRIDE | Threat | Mitigation | Ref. | Test (R4) |
+| Component | STRIDE | Threat | Mitigation | Ref. | Test (planned) |
 |---|---|---|---|---|---|
 | AuthN | **S**poofing | Forged, replayed or expired token | Signed short-lived JWT carrying agent + user; reject missing / expired / invalid | FR-05, FR-06 | Tampered signature, expired token, `alg=none`, missing token |
 | AuthN | **S**poofing | Agent acts for a user it does not represent | Token binds agent to user; effective rights ≤ user's rights | FR-05, FR-09 | Token for user A used with user B's resource |
@@ -48,7 +48,7 @@ poisoned email behaves like an insider controlled by the attacker.
 | Policy engine | **T**ampering | Parameters crafted to bypass limits (huge `limit`, wildcard queries, SOQL injection) | Validate parameters against schema; enforce max record count; parameterised connector queries | FR-08, FR-23 | Oversized limits, SOQL metacharacters |
 | Approval manager | **E**levation of privilege | Critical action executed without approval, or approval replayed | Critical actions held until approved; approval bound to one request; expiry | FR-17–FR-19 | Re-send an approved request; let approval expire |
 | Approval manager | **R**epudiation | Administrator denies having approved | Decision, administrator and time stored in the audit log | FR-20 | Check log entries for every decision |
-| Detection hook | **T**ampering | Injected instructions in tool output reach the agent (OWASP LLM01) | Free text screened before return; block or sanitise; alert | FR-11, FR-12 | Prompt-injection suite from the BSM401 project |
+| Detection hook | **T**ampering | Injected instructions in tool output reach the agent (OWASP LLM01) | Free text screened before return; block or sanitise; alert | FR-11, FR-12 | Prompt-injection suite from Gözcü |
 | Detection hook | **D**enial of service | Detector down → calls fail or pass unchecked | Configurable fail-open / fail-closed per policy | FR-13 | Stop the detector during a test run |
 | Connectors | **I**nformation disclosure | Agent exfiltrates bulk data (OWASP LLM02, LLM06) | Record-count limits; bulk export marked critical; anomaly detection on volume | FR-08, FR-17, FR-15 | Bulk read attempts; exfiltration scenarios |
 | Connectors | **D**enial of service | One failing system blocks all calls | Per-connector timeouts and isolation | NFR-07 | Make the mock ERP hang |
