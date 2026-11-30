@@ -93,8 +93,10 @@ def limiter(clock):
 
 @pytest.fixture
 def app(audit, verifier, policy, limiter):
+    """Gateway without an admin configured: critical calls are refused (tests/test_approval.py
+    covers the approval flow with an admin)."""
     return create_app(router=ToolRouter([MockERPConnector()]), audit=audit, verifier=verifier,
-                      policy=policy, limiter=limiter)
+                      policy=policy, limiter=limiter, admin=None)
 
 
 @pytest.fixture

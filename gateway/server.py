@@ -1,26 +1,29 @@
 """The MCP endpoint: the single entry point for agents (pipeline steps 1 and 5).
 
 Implements the server side of MCP's Streamable HTTP transport for the methods the gateway
-needs: ``initialize``, ``ping``, ``tools/list`` and ``tools/call``. Every request is answered
-with a single JSON response; server-to-agent streams (SSE) are added with the approval flow.
+needs: ``initialize``, ``ping``, ``tools/list`` and ``tools/call``. Requests are answered with a
+single JSON response, except a critical ``tools/call`` held for approval: that one is answered
+with an SSE stream that carries progress notifications while the agent waits, then the result.
 
 The JSON-RPC handling is written here rather than taken from the MCP SDK so that every
 security step (authentication, policy, approval, screening, audit) sits in one visible place
 between "request received" and "connector called" (decision D-005).
 
 Pipeline steps in place: 1 receive, 2 authenticate (auth.py), 3 authorise (policy.py) and
-rate limit (ratelimit.py), 5 route (router.py), audit.
-Still to come: 4 approval (approval.py), 6 content screening (screening.py). Until approval
-exists, critical calls are refused (fail closed).
+rate limit (ratelimit.py), 4 approval (approval.py, admin.py), 5 route (router.py), audit.
+Still to come: 6 content screening (screening.py).
 """
 
 import json
 import os
 import time
+from collections.abc import AsyncIterator, Callable
+from dataclasses import dataclass
 from typing import Any
 
 from fastapi import FastAPI, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
+from starlette.concurrency import run_in_threadpool
 
 from connectors.base import (
     ArgumentError,
@@ -32,6 +35,8 @@ from connectors.erp_mock import MockERPConnector
 
 from . import __version__
 from . import jsonrpc as rpc
+from .admin import AdminCredentials, admin_from_env, admin_router
+from .approval import Approval, ApprovalQueue, Status, ttl_from_env
 from .audit import AuditLog, AuditRecord
 from .auth import AuthError, Identity, TokenVerifier, bearer_token, load_public_key_from_env
 from .policy import PolicyEngine, load_policy_from_env
@@ -43,6 +48,21 @@ SUPPORTED_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"]
 
 #: recorded as the agent when a request fails authentication
 UNAUTHENTICATED = "unauthenticated"
+
+#: seconds between progress notifications while a call waits for approval
+PROGRESS_INTERVAL_S = float(os.environ.get("GATEWAY_PROGRESS_INTERVAL_S", 5.0))
+
+_DISABLED = object()  # create_app(admin=None) means "read the environment"
+
+
+@dataclass
+class Held:
+    """A critical call filed for approval; `run` executes it once approved."""
+
+    approval: Approval
+    run: Callable[[str], dict]  # argument: the audit decision label ("approved")
+    log: Callable[..., None]
+    token_id: str
 
 
 def _allowed_origins() -> set[str]:
@@ -56,18 +76,25 @@ def create_app(
     verifier: TokenVerifier | None = None,
     policy: PolicyEngine | None = None,
     limiter: RateLimiter | None = None,
+    approvals: ApprovalQueue | None = None,
+    admin: AdminCredentials | None | object = _DISABLED,
+    progress_interval_s: float = PROGRESS_INTERVAL_S,
 ) -> FastAPI:
     router = router or ToolRouter([MockERPConnector()])
     verifier = verifier or TokenVerifier(load_public_key_from_env())
     policy = policy or load_policy_from_env()  # a missing or broken file stops start-up
     limiter = limiter or RateLimiter()
     audit = audit or AuditLog(os.environ.get("GATEWAY_AUDIT_DB", "gateway_audit.db"))
+    approvals = approvals or ApprovalQueue(ttl_from_env())
+    admin = admin_from_env() if admin is _DISABLED else admin
     allowed_origins = _allowed_origins()
 
     app = FastAPI(title="MCP Agent Gateway", version=__version__, docs_url=None, redoc_url=None)
     app.state.router = router
     app.state.audit = audit
     app.state.policy = policy
+    app.state.approvals = approvals
+    app.include_router(admin_router(approvals, audit, admin))
 
     # ------------------------------------------------------------------ helpers
     def json_response(body: dict, status: int = 200) -> JSONResponse:
@@ -98,7 +125,7 @@ def create_app(
         # FR-02: an agent only sees what it could be allowed to call
         return {"tools": [spec.to_mcp() for spec in policy.visible_tools(identity, router.specs())]}
 
-    def handle_tools_call(params: dict, request_id: Any, identity: Identity) -> dict:
+    def handle_tools_call(params: dict, request_id: Any, identity: Identity) -> dict | Held:
         started = time.perf_counter()
         name = params.get("name")
         arguments = params.get("arguments", {})
@@ -147,32 +174,82 @@ def create_app(
                                    http_status=429,
                                    headers={"Retry-After": RateLimiter.retry_after(wait)})
 
-        # Step 4: critical calls need an administrator's approval (FR-17, FR-18). The queue
-        # comes with approval.py; until then they are refused rather than let through.
-        if decision.critical:
-            log(f"approval_unavailable:{decision.reason}", "critical", rpc.APPROVAL_FAILED)
-            raise rpc.JsonRpcError(rpc.APPROVAL_FAILED, "Approval required", "approval_unavailable")
-
         # The tighter record limit applies even when the agent did not ask for one.
         if (decision.max_records is not None and "limit" not in arguments
                 and "limit" in spec.input_schema.get("properties", {})):
             arguments = {**arguments, "limit": decision.max_records}
 
-        try:
-            output = connector.call(name, arguments)
-        except ToolExecutionError as exc:
-            log("tool_error")
-            return {"content": [{"type": "text", "text": str(exc)}], "isError": True}
-        except ConnectorError:
-            log("upstream_error", code=rpc.UPSTREAM_ERROR)
-            raise rpc.JsonRpcError(rpc.UPSTREAM_ERROR, "Upstream system error", "upstream_error") from None
+        def run(label: str = "allow") -> dict:
+            """Step 5: call the connector and record the outcome."""
+            try:
+                output = connector.call(name, arguments)
+            except ToolExecutionError as exc:
+                log("tool_error", label)
+                return {"content": [{"type": "text", "text": str(exc)}], "isError": True}
+            except ConnectorError:
+                log("upstream_error", label, rpc.UPSTREAM_ERROR)
+                raise rpc.JsonRpcError(rpc.UPSTREAM_ERROR, "Upstream system error",
+                                       "upstream_error") from None
+            log("ok", label)
+            return {
+                "content": [{"type": "text", "text": json.dumps(output, ensure_ascii=False)}],
+                "structuredContent": output,
+                "isError": False,
+            }
 
-        log("ok")
-        return {
-            "content": [{"type": "text", "text": json.dumps(output, ensure_ascii=False)}],
-            "structuredContent": output,
-            "isError": False,
-        }
+        # Step 4: critical calls wait for an administrator (FR-17, FR-18). With nobody able to
+        # approve (admin API not configured) they are refused rather than let through.
+        if decision.critical:
+            if admin is None:
+                log(f"approval_unavailable:{decision.reason}", "critical", rpc.APPROVAL_FAILED)
+                raise rpc.JsonRpcError(rpc.APPROVAL_FAILED, "Approval required", "approval_unavailable")
+            item = approvals.submit(agent=identity.agent, on_behalf_of=identity.user, role=identity.role,
+                                    tool=name, operation=spec.operation, object_type=spec.object_type,
+                                    params=arguments, reason=decision.reason,
+                                    request_id=None if request_id is None else str(request_id))
+            log(f"pending:{item.id}", "critical")
+            return Held(item, run, log, identity.token_id)
+
+        return run()
+
+    async def finish_held(held: Held, request_id: Any) -> dict:
+        """The JSON-RPC message that ends a held call, once its approval is closed."""
+        item = held.approval
+        if item.status is Status.APPROVED:
+            if verifier.is_revoked(held.token_id):  # revoked while waiting
+                held.log("token_revoked", "approved", rpc.UNAUTHENTICATED)
+                return rpc.error(request_id, rpc.UNAUTHENTICATED, "Unauthenticated", "token_revoked")
+            try:
+                return rpc.result(request_id, await run_in_threadpool(held.run, "approved"))
+            except rpc.JsonRpcError as exc:
+                return rpc.error(request_id, exc.code, exc.message, exc.reason)
+        reason = {Status.REJECTED: "approval_rejected", Status.EXPIRED: "approval_expired",
+                  Status.CANCELLED: "approval_cancelled"}[item.status]
+        held.log(reason, item.status.value, rpc.APPROVAL_FAILED)
+        message = "Approval rejected" if item.status is Status.REJECTED else "Approval expired"
+        return rpc.error(request_id, rpc.APPROVAL_FAILED, message, reason)
+
+    def sse(message: dict) -> str:
+        return f"event: message\ndata: {json.dumps(message, ensure_ascii=False)}\n\n"
+
+    async def stream_held(held: Held, request_id: Any, progress_token: Any) -> AsyncIterator[str]:
+        """Keep the agent informed while it waits (MCP progress notifications), then answer."""
+        item = held.approval
+        step = 0
+        try:
+            while await approvals.wait(item.id, progress_interval_s) is Status.PENDING:
+                step += 1
+                if progress_token is None:  # the agent asked for no progress: keep the line alive
+                    yield ": awaiting approval\n\n"
+                    continue
+                yield sse({"jsonrpc": "2.0", "method": "notifications/progress",
+                           "params": {"progressToken": progress_token, "progress": step,
+                                      "message": f"awaiting approval {item.id}"}})
+            yield sse(await finish_held(held, request_id))
+        finally:
+            # the agent hung up before a decision: withdraw the request so it cannot run later
+            if approvals.cancel(item.id):
+                held.log("approval_cancelled", "cancelled", rpc.APPROVAL_FAILED)
 
     # ------------------------------------------------------------------ routes
     @app.post("/mcp")
@@ -236,6 +313,17 @@ def create_app(
                 payload = handle_tools_list(params, identity)
             elif method == "tools/call":
                 payload = handle_tools_call(params, request_id, identity)
+                if isinstance(payload, Held):
+                    meta = params.get("_meta") if isinstance(params.get("_meta"), dict) else {}
+                    if "text/event-stream" in request.headers.get("accept", ""):
+                        return StreamingResponse(
+                            stream_held(payload, request_id, meta.get("progressToken")),
+                            media_type="text/event-stream",
+                            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+                    # a client that cannot read streams simply waits for the final answer
+                    while await approvals.wait(payload.approval.id, progress_interval_s) is Status.PENDING:
+                        pass
+                    return json_response(await finish_held(payload, request_id))
             else:
                 raise rpc.JsonRpcError(rpc.METHOD_NOT_FOUND, "Method not found")
         except rpc.JsonRpcError as exc:

@@ -11,3 +11,12 @@ authors = [{ name = "Numan Ak" }]
 pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+# drawing scripts for the report figures: long SVG strings, not part of the application
+extend-exclude = ["docs/diagrams/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
