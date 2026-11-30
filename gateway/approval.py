@@ -7,7 +7,7 @@ connector called. A request nobody decides on expires after ``GATEWAY_APPROVAL_T
 (default 15 minutes) and counts as rejected (fail closed).
 
 The queue is in memory for now: a restart forgets pending requests, and the waiting agents get
-an error. PostgreSQL replaces it together with the audit log (R4); the interface stays.
+an error. PostgreSQL replaces it together with the audit log (planned); the interface stays.
 
 Waiting is done by polling the request's status every few hundred milliseconds instead of with
 an ``asyncio.Event``. Decisions arrive at human speed, and polling works no matter which thread

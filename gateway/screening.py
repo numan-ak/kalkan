@@ -4,7 +4,7 @@
 Indirect prompt injection arrives in data, not in the agent's prompt: an email body, a CRM note,
 a document. After the connector answers, every free-text string in its output (at least
 ``MIN_CHARS`` characters with a space in it, so ids, dates and addresses are skipped) is sent to
-the detection service of the companion project (``prompt-injection-detector``, ``POST
+the detection service of the companion project (``gozcu``, ``POST
 /detect/batch``). What happens to a string classified as an attack is set by policy:
 
 - ``sanitize`` (default): the string is replaced by a notice, the rest of the output is kept, so

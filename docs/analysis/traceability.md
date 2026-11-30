@@ -21,37 +21,37 @@ Each requirement is traced to the use case it serves, the design artefact that r
 | FR-11 | UC-08 | Sequence `opt` 12–13; request flowchart | `test_poisoned_email_reaches_the_agent_sanitised`, `test_only_free_text_is_screened`, `test_client_merges_the_chunks_of_a_long_text` | Done |
 | FR-12 | UC-08, UC-06 | Request flowchart (mask + alert) | `test_sanitize_replaces_only_the_flagged_text`, `test_block_mode_returns_a_tool_error`; alert raised in both | Done |
 | FR-13 | UC-08 | Threat model (DoS row) | `test_detector_down_fails_closed_by_default`, `test_detector_down_fail_open_passes_unscreened`, `test_client_failures_mean_unavailable` | Done |
-| FR-14 | UC-09 | Anomaly flowchart | Model training run (R4) | R4 |
-| FR-15 | UC-06 | Anomaly flowchart; ER `alerts` | Replay of abnormal sequences (R4) | R4 |
-| FR-16 | UC-09 | Anomaly flowchart (two models) | Model comparison (R4) | R4 |
+| FR-14 | UC-09 | Anomaly flowchart | Model training run (planned) | Planned |
+| FR-15 | UC-06 | Anomaly flowchart; ER `alerts` | Replay of abnormal sequences (planned) | Planned |
+| FR-16 | UC-09 | Anomaly flowchart (two models) | Model comparison (planned) | Planned |
 | FR-17 | UC-04 | ER `policies`; request flowchart | `test_rule_marked_critical`, `test_export_is_critical_by_default`, `test_record_count_above_limit_is_critical` | Done |
 | FR-18 | UC-03 | Sequence `opt` 8–9; approvals wireframe; ER `approval_requests` | `test_approved_call_runs_after_approval`, `test_rejected_call_never_runs`, `test_token_revoked_while_waiting_blocks_execution` | Done |
 | FR-19 | UC-03 | Request flowchart (timeout) | `test_queue_expires_after_ttl`, `test_undecided_call_expires` | Done |
 | FR-20 | UC-05 | ER `audit_logs`; sequence step 14 | `test_call_get_order_returns_the_order_and_writes_audit`, `test_poisoned_email_reaches_the_agent_sanitised` (detector column); masking (FR-22) still open | Done |
 | FR-21 | UC-05 | Threat model (audit row) | `test_audit_log_has_no_update_or_delete`, `test_audit_records_survive_reopening` | Done |
-| FR-22 | UC-05 | ER `audit_logs` | Masking test (R3) | Open |
-| FR-23 | UC-01 | Architecture (connectors) | Salesforce integration test (R3) | Open |
+| FR-22 | UC-05 | ER `audit_logs` | Masking test | Open |
+| FR-23 | UC-01 | Architecture (connectors) | Salesforce integration test | Open |
 | FR-24 | UC-01 | Architecture (mock ERP) | `test_cancel_open_order`, `test_export_returns_every_order` (orders and stock; invoices open) | Partly done |
 | FR-25 | — | Architecture (connector interface) | `test_router_rejects_duplicate_tool_names`, `test_router_resolves_and_rejects_unknown`; `Connector` base class | Done |
-| FR-26 | UC-03..07 | Use-case (admin precondition) | Login tests; ZAP scan (R4) | R4 |
-| FR-27 | UC-04, UC-07 | Policies wireframe | UI test (R4) | R4 |
-| FR-28 | UC-05 | Audit wireframe | UI test (R4) | R4 |
-| FR-29 | UC-03 | Approvals wireframe | Admin API: `test_admin_api_requires_the_admin_token`, `test_admin_api_errors`; dashboard screen and user test (R4) | Partly done |
-| FR-30 | UC-06 | Overview wireframe | Alerts API: `test_poisoned_email_reaches_the_agent_sanitised`, `test_alerts_api_needs_the_admin_token`; dashboard (R4) | Partly done |
+| FR-26 | UC-03..07 | Use-case (admin precondition) | Login tests; ZAP scan (planned) | Planned |
+| FR-27 | UC-04, UC-07 | Policies wireframe | UI test (planned) | Planned |
+| FR-28 | UC-05 | Audit wireframe | UI test (planned) | Planned |
+| FR-29 | UC-03 | Approvals wireframe | Admin API: `test_admin_api_requires_the_admin_token`, `test_admin_api_errors`; dashboard screen and user test (planned) | Partly done |
+| FR-30 | UC-06 | Overview wireframe | Alerts API: `test_poisoned_email_reaches_the_agent_sanitised`, `test_alerts_api_needs_the_admin_token`; dashboard (planned) | Partly done |
 
 ## Non-functional requirements
 
 | Requirement | Verification |
 |---|---|
-| NFR-01 | Latency benchmark (R4) |
-| NFR-02 | Load test, 50 sessions (R4) |
-| NFR-03 | Every MCP message is authenticated, notifications included (`test_notifications_also_need_a_token`); pentest (R4) |
+| NFR-01 | Latency benchmark (planned) |
+| NFR-02 | Load test, 50 sessions (planned) |
+| NFR-03 | Every MCP message is authenticated, notifications included (`test_notifications_also_need_a_token`); pentest (planned) |
 | NFR-04 | Keys and admin token only from environment / git-ignored `keys/`; secret scan in CI (open) |
-| NFR-05 | TLS check (R4) |
-| NFR-06 | ASR direct vs through gateway (R4) |
-| NFR-07 | Connector fault test (R4) |
+| NFR-05 | TLS check (planned) |
+| NFR-06 | ASR direct vs through gateway (planned) |
+| NFR-07 | Connector fault test (planned) |
 | NFR-08 | Hold, decision and outcome of each critical call are separate, linked audit rows (`test_approved_call_runs_after_approval`) |
-| NFR-09 | User test (R4) |
-| NFR-10 | `docker compose up` smoke test (R3) |
+| NFR-09 | User test (planned) |
+| NFR-10 | `docker compose up` smoke test |
 | NFR-11 | `ruff` (PEP 8) and `pytest` in GitHub Actions on every push |
 | NFR-12 | Cost analysis: 0 TL tooling |

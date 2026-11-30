@@ -79,7 +79,7 @@ the result in its `detector` column. `GET /health` shows the screening setting.
 Base path `/api/v1`, JSON, HTTPS. Administrators log in with their own account (FR-26); session
 cookie `HttpOnly`, `Secure`, `SameSite=Strict`, plus CSRF token on state-changing requests.
 
-**Implemented so far (R3):** the approval endpoints and `GET /alerts`, protected by an interim administrator bearer
+**Implemented so far:** the approval endpoints and `GET /alerts`, protected by an interim administrator bearer
 token until the dashboard log-in exists (D-007). Responses: `401` wrong or missing token, `404`
 unknown id, `409` already decided / expired / cancelled, `422` invalid body, `503` no
 administrator configured. An approval record holds: `id`, `agent`, `on_behalf_of`, `role`,
