@@ -5,14 +5,14 @@
 **A security gateway that lets AI agents use enterprise systems through the Model Context Protocol — with access control, human approval, audit logging and AI-based threat detection on every tool call.**
 
 ![Status](https://img.shields.io/badge/status-active%20development-4A63B5)
-![CI](https://github.com/numanak-b221210105/kalkan/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/numan-ak/kalkan/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/protocol-MCP-1B2A6B)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 
 **English** · [Türkçe](README.tr.md)
 
-**▶ Open the playground: [numanak-b221210105.github.io/kalkan](https://numanak-b221210105.github.io/kalkan/)** (step through a recorded run of the real gateway in your browser)
+**▶ Open the playground: [numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** (step through a recorded run of the real gateway in your browser)
 
 </div>
 
@@ -64,7 +64,7 @@ is written to an append-only audit log that feeds the anomaly detector.
 
 <p align="center"><img src="docs/media/demo.svg" alt="Demo client run against a local Kalkan gateway" width="100%"></p>
 
-Condensed output of `scripts/demo_client.py` against a local gateway: an allowed call, three blocked attacks, an RBAC denial, one critical action approved and one rejected by an administrator, and the per agent rate limit. Injection screening needs [Gözcü](https://github.com/numanak-b221210105/gozcu) running next to the gateway. Every request, reply and audit row of a recorded run can be stepped through in the [playground](https://numanak-b221210105.github.io/kalkan/); `scripts/record_demo.py` records a new one.
+Condensed output of `scripts/demo_client.py` against a local gateway: an allowed call, three blocked attacks, an RBAC denial, one critical action approved and one rejected by an administrator, and the per agent rate limit. Injection screening needs [Gözcü](https://github.com/numan-ak/gozcu) running next to the gateway. Every request, reply and audit row of a recorded run can be stepped through in the [playground](https://numan-ak.github.io/kalkan/); `scripts/record_demo.py` records a new one.
 
 ### Admin dashboard (design prototype)
 
@@ -80,7 +80,7 @@ A design prototype of the planned admin dashboard. The approval API, alerts API 
 | **Access control** | Signed tokens binding agent and user, role-based access control per tool and operation, least privilege — NIST SP 800-207 zero-trust |
 | **Human approval** | Critical actions wait in an approval queue until an administrator decides; requests expire automatically |
 | **Audit log** | Every call recorded: agent, user, tool, parameters (masked), decisions, result, latency — append-only |
-| **Injection detection** | Free-text tool output is screened by the [Gözcü](https://github.com/numanak-b221210105/gozcu), my Turkish and English prompt injection detector, before it reaches the agent |
+| **Injection detection** | Free-text tool output is screened by the [Gözcü](https://github.com/numan-ak/gozcu), my Turkish and English prompt injection detector, before it reaches the agent |
 | **Anomaly detection** *(planned)* | Learns normal behaviour per agent; Isolation Forest compared with an LSTM sequence model |
 | **Connectors** | Mock ERP and mail connectors for reproducible tests; Salesforce Developer Edition (REST API) is next |
 | **Admin dashboard** *(planned)* | Roles and policies, audit log, approval queue, alerts |
@@ -165,7 +165,7 @@ Ed25519 signed JWT (PyJWT, cryptography) · SQLite · pytest · Ruff · GitHub A
 
 ## Author
 
-**Numan Ak** · [GitHub](https://github.com/numanak-b221210105) · [LinkedIn](https://www.linkedin.com/in/numan-ak-b93555210)
+**Numan Ak** · [GitHub](https://github.com/numan-ak) · [LinkedIn](https://www.linkedin.com/in/numan-ak-b93555210)
 
 ## License
 

@@ -5,14 +5,14 @@
 **Yapay zekâ ajanlarının kurumsal sistemleri Model Context Protocol üzerinden kullanmasını sağlayan güvenlik ağ geçidi — her araç çağrısında erişim denetimi, insan onayı, denetim kaydı ve yapay zekâ tabanlı tehdit tespiti.**
 
 ![Durum](https://img.shields.io/badge/durum-aktif%20geli%C5%9Ftirme-4A63B5)
-![CI](https://github.com/numanak-b221210105/kalkan/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/numan-ak/kalkan/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/protokol-MCP-1B2A6B)
 ![Lisans](https://img.shields.io/badge/lisans-MIT-1B2A6B)
 
 [English](README.md) · **Türkçe**
 
-**▶ Deneme alanını açın: [numanak-b221210105.github.io/kalkan](https://numanak-b221210105.github.io/kalkan/)** (gerçek geçidin kaydedilmiş bir çalıştırmasını tarayıcıda adım adım izleyin)
+**▶ Deneme alanını açın: [numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** (gerçek geçidin kaydedilmiş bir çalıştırmasını tarayıcıda adım adım izleyin)
 
 </div>
 
@@ -65,7 +65,7 @@ besleyen ve yalnızca ekleme yapılabilen denetim kaydına yazılır.
 
 <p align="center"><img src="docs/media/demo.svg" alt="Yerel Kalkan geçidine karşı demo istemcisi" width="100%"></p>
 
-`scripts/demo_client.py` dosyasının yerel geçide karşı çıktısının özeti: izin verilen bir çağrı, engellenen üç saldırı, bir RBAC reddi, yöneticinin onayladığı ve reddettiği iki kritik işlem ve ajan başına hız sınırı. Enjeksiyon taraması için [Gözcü](https://github.com/numanak-b221210105/gozcu) geçidin yanında çalışıyor olmalı. Kaydedilmiş bir çalıştırmanın her isteği, yanıtı ve denetim satırı [deneme alanında](https://numanak-b221210105.github.io/kalkan/) adım adım incelenebilir; yeni bir kayıt için `scripts/record_demo.py` kullanılır.
+`scripts/demo_client.py` dosyasının yerel geçide karşı çıktısının özeti: izin verilen bir çağrı, engellenen üç saldırı, bir RBAC reddi, yöneticinin onayladığı ve reddettiği iki kritik işlem ve ajan başına hız sınırı. Enjeksiyon taraması için [Gözcü](https://github.com/numan-ak/gozcu) geçidin yanında çalışıyor olmalı. Kaydedilmiş bir çalıştırmanın her isteği, yanıtı ve denetim satırı [deneme alanında](https://numan-ak.github.io/kalkan/) adım adım incelenebilir; yeni bir kayıt için `scripts/record_demo.py` kullanılır.
 
 ### Yönetim paneli (tasarım prototipi)
 
@@ -81,7 +81,7 @@ Planlanan yönetim panelinin tasarım prototipi. Arkasındaki onay API'si, uyar�
 | **Erişim denetimi** | Ajanı ve kullanıcıyı bağlayan imzalı belirteçler, araç ve işlem bazında rol tabanlı erişim, en az yetki — NIST SP 800-207 sıfır güven |
 | **İnsan onayı** | Kritik işlemler yönetici karar verene kadar onay kuyruğunda bekler; talepler süre dolunca otomatik reddedilir |
 | **Denetim kaydı** | Her çağrı kaydedilir: ajan, kullanıcı, araç, parametreler (maskeli), kararlar, sonuç, gecikme — yalnızca ekleme |
-| **Enjeksiyon tespiti** | Serbest metin içeren araç çıktıları ajana ulaşmadan Türkçe ve İngilizce istem enjeksiyonu dedektörüm [Gözcü](https://github.com/numanak-b221210105/gozcu) ile taranır |
+| **Enjeksiyon tespiti** | Serbest metin içeren araç çıktıları ajana ulaşmadan Türkçe ve İngilizce istem enjeksiyonu dedektörüm [Gözcü](https://github.com/numan-ak/gozcu) ile taranır |
 | **Anomali tespiti** *(planlandı)* | Ajan başına normal davranışı öğrenir; Isolation Forest ile LSTM dizi modeli karşılaştırılır |
 | **Bağlayıcılar** | Tekrarlanabilir testler için örnek ERP ve e-posta bağlayıcıları; sırada Salesforce Developer Edition (REST API) var |
 | **Yönetim paneli** *(planlandı)* | Roller ve politikalar, denetim kaydı, onay kuyruğu, uyarılar |
@@ -166,7 +166,7 @@ Ed25519 imzalı JWT (PyJWT, cryptography) · SQLite · pytest · Ruff · GitHub 
 
 ## Geliştiren
 
-**Numan Ak** · [GitHub](https://github.com/numanak-b221210105) · [LinkedIn](https://www.linkedin.com/in/numan-ak-b93555210)
+**Numan Ak** · [GitHub](https://github.com/numan-ak) · [LinkedIn](https://www.linkedin.com/in/numan-ak-b93555210)
 
 ## Lisans
 
