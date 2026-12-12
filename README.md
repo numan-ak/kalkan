@@ -14,6 +14,8 @@
 
 **▶ Open the playground: [numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** (step through a recorded run of the real gateway in your browser)
 
+**▶ Try the admin dashboard: [numan-ak.github.io/kalkan/panel](https://numan-ak.github.io/kalkan/panel/)** (approve or reject agents' critical actions, watch live traffic and injection alerts; simulated in your browser, any username works)
+
 </div>
 
 ---

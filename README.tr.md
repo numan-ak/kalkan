@@ -14,6 +14,8 @@
 
 **▶ Deneme alanını açın: [numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** (gerçek geçidin kaydedilmiş bir çalıştırmasını tarayıcıda adım adım izleyin)
 
+**▶ Yönetim panelini deneyin: [numan-ak.github.io/kalkan/panel](https://numan-ak.github.io/kalkan/panel/)** (ajanların kritik işlemlerini onaylayın ya da reddedin, canlı trafiği ve enjeksiyon uyarılarını izleyin; tarayıcınızda canlandırılır, herhangi bir kullanıcı adıyla girilir)
+
 </div>
 
 ---
