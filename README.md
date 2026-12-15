@@ -167,7 +167,7 @@ Ed25519 signed JWT (PyJWT, cryptography) · SQLite · pytest · Ruff · GitHub A
 
 ## Author
 
-**Numan Ak** · [GitHub](https://github.com/numan-ak) · [LinkedIn](https://www.linkedin.com/in/numan-ak-b93555210)
+**Numan Ak** · [GitHub](https://github.com/numan-ak) · [LinkedIn](https://www.linkedin.com/in/numan-ak)
 
 ## License
 
