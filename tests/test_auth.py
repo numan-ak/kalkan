@@ -1,6 +1,6 @@
 """Authentication (FR-05, FR-06) and the spoofing threats of the STRIDE table.
 
-Each attack test corresponds to a penetration test planned for R4: forged signature,
+Each attack test corresponds to an attack in the penetration test: forged signature,
 ``alg: none``, HS256 key confusion, expired and over-long tokens, revoked tokens.
 """
 

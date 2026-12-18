@@ -15,14 +15,17 @@ prompt injection (screening.py, alerts.py), 7 audit (audit.py).
 """
 
 import json
+import logging
 import os
 import time
+from pathlib import Path
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 from typing import Any
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
 from connectors.base import (
@@ -33,18 +36,30 @@ from connectors.base import (
 )
 from connectors.erp_mock import MockERPConnector
 from connectors.mail_mock import MockMailConnector
+from connectors.salesforce import salesforce_from_env
 
 from . import __version__
 from . import jsonrpc as rpc
 from .admin import AdminCredentials, admin_from_env, admin_router
+from anomaly.monitor import AnomalyMonitor, monitor_from_env
+
 from .alerts import AlertLog
+from .anomaly_api import anomaly_router
 from .approval import Approval, ApprovalQueue, Status, ttl_from_env
 from .audit import AuditLog, AuditRecord
+from .dashboard_api import dashboard_router
+from .db import database_from_env
+from .headers import SecurityHeaders
+from .limits import (BodyLimit, Bulkheads, ConnectorBusy, ConnectorTimeout, body_limit_from_env,
+                     bulkheads_from_env)
 from .auth import AuthError, Identity, TokenVerifier, bearer_token, load_public_key_from_env
-from .policy import PolicyEngine, load_policy_from_env
+from .policy import PolicyEngine
+from .policy_api import policy_router
+from .policy_store import LivePolicy, PolicyStore, store_from_env
 from .ratelimit import RateLimiter
 from .router import ToolRouter
 from .screening import Finding, Screener, screener_from_env
+from .sessions import SessionStore, accounts_from_env
 
 #: Protocol versions this server speaks, newest first.
 SUPPORTED_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"]
@@ -68,6 +83,19 @@ class Held:
     token_id: str
 
 
+logger = logging.getLogger("gateway")
+
+
+def _suspension_recorder(audit: AuditLog) -> Callable:
+    """Writes each suspension to the audit log, so it is part of the trail (NFR-08) and survives a
+    restart (D-014)."""
+    def record(s) -> None:
+        audit.append(AuditRecord(agent=s.agent, on_behalf_of=s.user, tool=None,
+                                 params={"alert_id": s.alert_id, "reasons": s.reasons},
+                                 decision="deny", outcome="actor_suspended", latency_ms=0.0))
+    return record
+
+
 def _allowed_origins() -> set[str]:
     raw = os.environ.get("GATEWAY_ALLOWED_ORIGINS", "http://localhost,http://127.0.0.1")
     return {o.strip().rstrip("/") for o in raw.split(",") if o.strip()}
@@ -77,32 +105,87 @@ def create_app(
     router: ToolRouter | None = None,
     audit: AuditLog | None = None,
     verifier: TokenVerifier | None = None,
-    policy: PolicyEngine | None = None,
+    policy: PolicyEngine | PolicyStore | None = None,
     limiter: RateLimiter | None = None,
     approvals: ApprovalQueue | None = None,
     admin: AdminCredentials | None | object = _DISABLED,
     progress_interval_s: float = PROGRESS_INTERVAL_S,
     screener: Screener | None | object = _DISABLED,
     alerts: AlertLog | None = None,
+    sessions: SessionStore | None = None,
+    dashboard_dir: str | None = None,
+    anomaly: AnomalyMonitor | None | object = _DISABLED,
+    bulkheads: Bulkheads | None = None,
+    max_body_bytes: int | None = None,
 ) -> FastAPI:
-    router = router or ToolRouter([MockERPConnector(), MockMailConnector()])
+    if router is None:  # Salesforce joins when SF_* is configured (connectors/salesforce/README.md)
+        salesforce = salesforce_from_env()
+        router = ToolRouter([MockERPConnector(), MockMailConnector(), *([salesforce] if salesforce else [])])
     verifier = verifier or TokenVerifier(load_public_key_from_env())
-    policy = policy or load_policy_from_env()  # a missing or broken file stops start-up
     limiter = limiter or RateLimiter()
-    audit = audit or AuditLog(os.environ.get("GATEWAY_AUDIT_DB", "gateway_audit.db"))
-    approvals = approvals or ApprovalQueue(ttl_from_env())
+    # one database for the audit log, alerts, approvals and policy versions (D-016)
+    audit = audit or AuditLog(database_from_env())
+    approvals = approvals if approvals is not None else ApprovalQueue(ttl_from_env(), db=audit.db)
+    # the policy in force comes from the database; the file seeds it at the first start (D-016)
+    if policy is None:
+        policies = store_from_env(audit.db)  # a broken file stops start-up
+    elif isinstance(policy, PolicyStore):
+        policies = policy
+    elif policy.source is not None:
+        policies = PolicyStore(audit.db, policy.source, "create_app")
+    else:  # an engine built in code: it decides, but cannot be edited
+        policies = None
+    policy = LivePolicy(policies) if policies is not None else policy
+    for item in approvals.closed_at_start:  # held calls whose agent connection died with the restart
+        audit.append(AuditRecord(agent=item.agent, on_behalf_of=item.on_behalf_of, tool=item.tool,
+                                 params={"approval_id": item.id}, decision="cancelled",
+                                 outcome="gateway_restarted", latency_ms=0.0, request_id=item.request_id))
     admin = admin_from_env() if admin is _DISABLED else admin
     screener = screener_from_env() if screener is _DISABLED else screener
-    alerts = alerts or AlertLog()
+    alerts = alerts if alerts is not None else AlertLog(audit.db)
+    sessions = sessions or SessionStore(accounts_from_env())
+    if anomaly is _DISABLED:  # FR-14 – FR-16: off when no trained model is present
+        anomaly = monitor_from_env(alerts, {s.name: s.operation for s in router.specs()})
+    if anomaly is not None:
+        if anomaly.on_suspend is None:
+            anomaly.on_suspend = _suspension_recorder(audit)
+        restored = anomaly.restore(audit.by_outcome("actor_suspended", "suspension_lifted"))
+        if restored:
+            logger.warning("anomaly: %d actor(s) still suspended from before the restart", restored)
+        audit.add_listener(anomaly.observe)
     allowed_origins = _allowed_origins()
 
-    app = FastAPI(title="MCP Agent Gateway", version=__version__, docs_url=None, redoc_url=None)
+    # no published API description: it is documented in docs/analysis/api_design.md (pentest AD-06)
+    app = FastAPI(title="MCP Agent Gateway", version=__version__, docs_url=None, redoc_url=None,
+                  openapi_url=None)
+    app.add_middleware(BodyLimit, max_bytes=max_body_bytes or body_limit_from_env())  # pentest PA-03
+    bulkheads = bulkheads or bulkheads_from_env()  # pentest DS-02, DS-03
+
+    @app.exception_handler(RecursionError)
+    async def too_deep(_request: Request, _exc: RecursionError) -> JSONResponse:
+        # JSON nested deeper than the parser can follow (pentest PA-04): a client error, not a crash
+        return JSONResponse({"error": "too_deeply_nested"}, status_code=400)
     app.state.router = router
     app.state.audit = audit
     app.state.policy = policy
+    app.state.policies = policies
     app.state.approvals = approvals
     app.state.alerts = alerts
-    app.include_router(admin_router(approvals, audit, admin, alerts))
+    app.state.anomaly = anomaly
+    app.include_router(admin_router(approvals, audit, admin, alerts, sessions))
+    app.include_router(anomaly_router(anomaly, audit, admin, sessions, alerts))
+    app.include_router(policy_router(policies, router, audit, admin, sessions))
+    screening_label = "off" if screener is None else f"{screener.mode}, fail-{screener.failure}"
+    app.include_router(dashboard_router(audit=audit, approvals=approvals, alerts=alerts, policy=policy,
+                                        router=router, admin=admin, sessions=sessions,
+                                        version=__version__, screening=screening_label, anomaly=anomaly,
+                                        policy_store=policies))
+    # the dashboard's built files (dashboard/dist), served at /dashboard when present
+    dist = Path(dashboard_dir or os.environ.get("GATEWAY_DASHBOARD_DIR", "dashboard/dist"))
+    if (dist / "index.html").is_file():
+        app.mount("/dashboard", StaticFiles(directory=dist, html=True), name="dashboard")
+
+    app.add_middleware(SecurityHeaders)  # browser hardening on every response (D-017, D-018)
 
     # ------------------------------------------------------------------ helpers
     def json_response(body: dict, status: int = 200) -> JSONResponse:
@@ -153,6 +236,11 @@ def create_app(
                 detector=detector,
             ))
 
+        # An actor the anomaly module suspended is refused until an administrator lifts it (UC-06).
+        if anomaly is not None and anomaly.is_suspended(identity.agent, identity.user):
+            log("agent_suspended", "deny", rpc.FORBIDDEN)
+            raise rpc.JsonRpcError(rpc.FORBIDDEN, "Forbidden", "agent_suspended")
+
         if not isinstance(name, str):
             log("invalid_params", "deny", rpc.INVALID_PARAMS)
             raise rpc.JsonRpcError(rpc.INVALID_PARAMS, "Invalid params", "missing_tool_name")
@@ -191,8 +279,20 @@ def create_app(
 
         def run(label: str = "allow") -> dict:
             """Step 5: call the connector and record the outcome."""
+            # No call without its record (NFR-08): if the audit log cannot be written right now, the
+            # call does not run, rather than run and leave no trace (pentest AL-05; fail closed).
+            if not audit.writable():
+                raise rpc.JsonRpcError(rpc.INTERNAL_ERROR, "Audit log unavailable", "audit_unavailable",
+                                       http_status=503)
             try:
-                output = connector.call(name, arguments)
+                output = bulkheads.call(connector, name, arguments)
+            except ConnectorTimeout:
+                log("upstream_timeout", label, rpc.UPSTREAM_ERROR)
+                raise rpc.JsonRpcError(rpc.UPSTREAM_ERROR, "Upstream system did not answer in time",
+                                       "upstream_timeout") from None
+            except ConnectorBusy:
+                log("connector_busy", label, rpc.UPSTREAM_ERROR)
+                raise rpc.JsonRpcError(rpc.UPSTREAM_ERROR, "Upstream system busy", "connector_busy") from None
             except ToolExecutionError as exc:
                 log("tool_error", label)
                 return {"content": [{"type": "text", "text": str(exc)}], "isError": True}
@@ -228,7 +328,7 @@ def create_app(
         # Step 4: critical calls wait for an administrator (FR-17, FR-18). With nobody able to
         # approve (admin API not configured) they are refused rather than let through.
         if decision.critical:
-            if admin is None:
+            if admin is None and not sessions.enabled:
                 log(f"approval_unavailable:{decision.reason}", "critical", rpc.APPROVAL_FAILED)
                 raise rpc.JsonRpcError(rpc.APPROVAL_FAILED, "Approval required", "approval_unavailable")
             item = approvals.submit(agent=identity.agent, on_behalf_of=identity.user, role=identity.role,
@@ -299,7 +399,7 @@ def create_app(
 
         try:
             message = json.loads(await request.body())
-        except (json.JSONDecodeError, UnicodeDecodeError):
+        except (json.JSONDecodeError, UnicodeDecodeError, RecursionError):  # RecursionError: pentest PA-04
             return json_response(rpc.error(None, rpc.PARSE_ERROR, "Parse error"), 400)
 
         if not isinstance(message, dict) or message.get("jsonrpc") != "2.0":
@@ -378,6 +478,6 @@ def create_app(
     @app.get("/health")
     async def health() -> dict:
         return {"status": "ok", "version": __version__, "connectors": router.connector_names,
-                "screening": "off" if screener is None else f"{screener.mode}, fail-{screener.failure}"}
+                "screening": screening_label, "anomaly": "off" if anomaly is None else "on"}
 
     return app

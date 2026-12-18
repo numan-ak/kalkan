@@ -1,4 +1,4 @@
-"""Mock ERP connector: orders and stock.
+"""Mock ERP connector: orders, stock and invoices (FR-24).
 
 Read tools plus one write (cancel an order) and one export (all orders). The write and the
 export are the operations policies mark as critical, so they exercise the approval path.
@@ -11,6 +11,7 @@ from connectors.base import Connector, ToolExecutionError, ToolSpec
 from . import data
 
 _ORDER_STATUSES = ["open", "shipped", "invoiced", "cancelled"]
+_INVOICE_STATUSES = ["open", "paid", "overdue"]
 
 
 class MockERPConnector(Connector):
@@ -20,6 +21,7 @@ class MockERPConnector(Connector):
         # each instance gets its own copy, so tests never affect each other
         self._orders = copy.deepcopy(data.ORDERS)
         self._stock = dict(data.STOCK)
+        self._invoices = copy.deepcopy(data.INVOICES)
 
     def tools(self) -> list[ToolSpec]:
         return [
@@ -78,6 +80,33 @@ class MockERPConnector(Connector):
                 object_type="order",
             ),
             ToolSpec(
+                name="erp.get_invoice",
+                description="Get one invoice by its id, e.g. F-2026-0318.",
+                input_schema={
+                    "type": "object",
+                    "properties": {"invoice_id": {"type": "string", "maxLength": 20}},
+                    "required": ["invoice_id"],
+                    "additionalProperties": False,
+                },
+                operation="read",
+                object_type="invoice",
+            ),
+            ToolSpec(
+                name="erp.list_invoices",
+                description="List invoices, optionally by customer id and status (open, paid, overdue).",
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "customer_id": {"type": "string", "maxLength": 20},
+                        "status": {"type": "string", "enum": _INVOICE_STATUSES},
+                        "limit": {"type": "integer", "minimum": 1, "maximum": 50},
+                    },
+                    "additionalProperties": False,
+                },
+                operation="read",
+                object_type="invoice",
+            ),
+            ToolSpec(
                 name="erp.export_orders",
                 description="Export all sales orders with customer and product names.",
                 input_schema={"type": "object", "properties": {}, "additionalProperties": False},
@@ -121,11 +150,36 @@ class MockERPConnector(Connector):
             order["cancel_reason"] = arguments["reason"]
             return {"order": self._with_names(order)}
 
+        if tool == "erp.get_invoice":
+            invoice = self._invoices.get(arguments["invoice_id"])
+            if invoice is None:
+                raise ToolExecutionError(f"invoice {arguments['invoice_id']} not found")
+            return {"invoice": self._invoice_view(invoice)}
+
+        if tool == "erp.list_invoices":
+            invoices = [
+                i for i in self._invoices.values()
+                if arguments.get("customer_id") in (None, i["customer_id"])
+                and arguments.get("status") in (None, i["status"])
+            ]
+            invoices.sort(key=lambda i: i["due"])
+            invoices = invoices[: arguments.get("limit", 20)]
+            totals: dict[str, float] = {}
+            for i in invoices:
+                if i["status"] != "paid":
+                    totals[i["currency"]] = totals.get(i["currency"], 0.0) + i["amount"]
+            return {"invoices": [self._invoice_view(i) for i in invoices], "count": len(invoices),
+                    "unpaid_total": totals}
+
         if tool == "erp.export_orders":
             orders = sorted(self._orders.values(), key=lambda o: o["id"])
             return {"orders": [self._with_names(o) for o in orders], "count": len(orders)}
 
         raise ToolExecutionError(f"unknown tool {tool}")
+
+    @staticmethod
+    def _invoice_view(invoice: dict) -> dict:
+        return {**invoice, "customer_name": data.CUSTOMERS[invoice["customer_id"]]["name"]}
 
     @staticmethod
     def _with_names(order: dict) -> dict:

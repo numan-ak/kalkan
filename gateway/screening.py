@@ -157,8 +157,9 @@ class Screener:
             finding = Finding(path, round(score, 4), text[:200])
             alert_id = raise_alert(finding)
             findings.append(finding)
-            container[key] = (f"[removed by mcp-agent-gateway: possible prompt injection, "
-                              f"score {finding.score:.2f}, alert {alert_id}]")
+            # No score in the notice: an attacker who sees it can tune a payload until it passes
+            # (Gözcü penetration test, D-012). Administrators find the score in the alert.
+            container[key] = f"[removed by mcp-agent-gateway: possible prompt injection, alert {alert_id}]"
         if not findings:
             return Screening("clean", output, texts=len(texts))
         return Screening("flagged", output if self.mode == "sanitize" else None, findings, len(texts))

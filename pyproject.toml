@@ -1,6 +1,6 @@
 [project]
 name = "mcp-agent-gateway"
-version = "0.3.0.dev0"
+version = "0.4.0.dev0"
 description = "Zero-trust MCP gateway between AI agents and enterprise systems"
 readme = "README.md"
 license = "MIT"
@@ -15,8 +15,12 @@ addopts = "-q"
 [tool.ruff]
 line-length = 110
 target-version = "py313"
-# drawing scripts for the documentation figures: long SVG strings, not part of the application
+# drawing scripts for the report figures: long SVG strings, not part of the application
 extend-exclude = ["docs/diagrams/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# the attack texts are data, kept word for word as Gözcü measured them
+"e2e/attacks.py" = ["E501"]

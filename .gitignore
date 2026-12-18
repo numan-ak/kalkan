@@ -31,14 +31,25 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Node / dashboard
+# Node / dashboard (the built dashboard/dist is committed so the gateway serves it without Node)
 node_modules/
 dist/
+!dashboard/dist/
+dashboard/dist-demo/
 .env.local
 
 # Local audit database
 *.db
+*.db-wal
+*.db-shm
 
 # Signing keys (generated locally with scripts/gen_keys.py, never committed)
 keys/
 *.pem
+
+# scratch files waiting for manual deletion
+_to_delete/
+
+# usability study raw answers (free text)
+docs/usability/responses.csv
+docs/usability/sessions/

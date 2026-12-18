@@ -15,7 +15,8 @@ def _record(**overrides):
 def test_audit_log_has_no_update_or_delete():
     """FR-21: the API offers append and read only."""
     public = {name for name in dir(AuditLog) if not name.startswith("_")}
-    assert public == {"append", "recent", "count", "close"}
+    assert public == {"append", "recent", "count", "close", "query", "get", "stats", "timeline",
+                      "add_listener", "by_outcome", "writable"}
 
 
 def test_audit_records_survive_reopening(tmp_path):

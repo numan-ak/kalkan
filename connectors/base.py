@@ -5,6 +5,7 @@ new enterprise system means writing one class with this interface; the gateway c
 change.
 """
 
+import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -59,8 +60,9 @@ class ArgumentError(ValueError):
 def validate_arguments(spec: ToolSpec, arguments: Any) -> dict:
     """Check arguments against the tool's schema: object, required keys, no unknown keys, types.
 
-    A deliberately small subset of JSON Schema, enough for the flat argument objects our tools
-    use. Rejecting unknown keys stops an agent from smuggling extra parameters to the backend.
+    A deliberately small subset of JSON Schema (type, enum, minimum, maximum, maxLength, pattern), enough
+    for the flat argument objects our tools use. Rejecting unknown keys stops an agent from smuggling
+    extra parameters to the backend.
     """
     if not isinstance(arguments, dict):
         raise ArgumentError("arguments must be an object")
@@ -89,6 +91,8 @@ def validate_arguments(spec: ToolSpec, arguments: Any) -> dict:
                 raise ArgumentError(f"argument {key} is too large")
         if isinstance(value, str) and len(value) > rule.get("maxLength", 1000):
             raise ArgumentError(f"argument {key} is too long")
+        if isinstance(value, str) and "pattern" in rule and not re.fullmatch(rule["pattern"], value):
+            raise ArgumentError(f"argument {key} has the wrong format")
 
     return arguments
 

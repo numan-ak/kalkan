@@ -38,6 +38,14 @@ roles = ["intern"]
 """
 
 
+@pytest.fixture(autouse=True)
+def _no_local_admin_files(monkeypatch, tmp_path):
+    """Tests never read the developer's own keys/admins.toml, built dashboard or trained model."""
+    monkeypatch.setenv("GATEWAY_ADMINS_FILE", str(tmp_path / "no-admins.toml"))
+    monkeypatch.setenv("GATEWAY_DASHBOARD_DIR", str(tmp_path / "no-dashboard"))
+    monkeypatch.setenv("GATEWAY_ANOMALY", "off")  # tests that need it pass their own monitor
+
+
 @pytest.fixture(scope="session")
 def keys():
     """One Ed25519 key pair for the whole test run: (private PEM, public PEM)."""
@@ -129,3 +137,30 @@ def rpc(client):
         return client.post("/mcp", json=body, **extra)
 
     return send
+
+
+# --------------------------------------------------------------------- databases (D-016)
+# Storage tests run on SQLite always and on PostgreSQL when GATEWAY_TEST_DATABASE_URL names an empty
+# database they may wipe (CI starts one; locally: docker run -e POSTGRES_PASSWORD=x -p 5432:5432 postgres:16).
+import os as _os  # noqa: E402
+
+PG_URL = _os.environ.get("GATEWAY_TEST_DATABASE_URL", "")
+
+
+def _fresh_postgres():
+    from gateway.db import Database
+    db = Database(PG_URL)
+    db._script("DROP SCHEMA IF EXISTS public CASCADE")
+    db._script("CREATE SCHEMA public")
+    return db
+
+
+@pytest.fixture(params=["sqlite", "postgresql"])
+def db_url(request, tmp_path):
+    """A database URL to open (and open again, as a restarted gateway would)."""
+    if request.param == "sqlite":
+        return str(tmp_path / "gateway.db")
+    if not PG_URL:
+        pytest.skip("GATEWAY_TEST_DATABASE_URL not set")
+    _fresh_postgres().close()
+    return PG_URL

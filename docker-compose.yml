@@ -1,0 +1,82 @@
+# The whole system with one command (NFR-10):
+#
+#   python scripts/gen_keys.py          # once: keys/ (git-ignored)
+#   python scripts/add_admin.py numan   # once: a dashboard account
+#   docker compose up --build -d        # detector + gateway; dashboard on http://127.0.0.1:8080/dashboard/
+#   python scripts/demo_client.py       # on the host, as before
+#   docker compose down                 # stop (the database volume stays)
+#
+# The gateway keeps its audit log, alerts, approvals and policy versions in PostgreSQL (D-016). The
+# `migrate` step creates the tables as their owner; the gateway connects as `kalkan_app`, a role that
+# may read and write rows but owns nothing, so it cannot rewrite the history. Both passwords go in
+# .env first: python scripts/gen_db_password.py writes them.
+#
+# The detector image comes from the companion repository, expected next to this one
+# (../gozcu; run `python -m service.export` there once before the first build).
+# Salesforce is optional: fill in the SF_* lines of .env (template .env.example).
+
+name: mcp-agent-gateway
+
+services:
+  detector:
+    image: pidetect
+    build: ../gozcu
+    ports:
+      - "127.0.0.1:8000:8000"          # only for trying the detector directly; the gateway uses the network
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: kalkan
+      POSTGRES_USER: kalkan
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kalkan -d kalkan"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped            # no port published: only the gateway reaches it
+
+  migrate:                             # runs once, then exits; safe to run again
+    build: .
+    image: mcp-agent-gateway
+    command: ["python", "-m", "gateway.migrate"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GATEWAY_DATABASE_URL: postgresql://kalkan:${POSTGRES_PASSWORD}@db:5432/kalkan
+      GATEWAY_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD in .env}
+    restart: "no"
+
+  gateway:
+    build: .
+    image: mcp-agent-gateway
+    depends_on:
+      detector:
+        condition: service_healthy     # the detector's own HEALTHCHECK: model loaded
+      migrate:
+        condition: service_completed_successfully
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      GATEWAY_DETECTOR_URL: http://detector:8000   # overrides the host address in .env
+      GATEWAY_DATABASE_URL: postgresql://kalkan_app:${POSTGRES_APP_PASSWORD}@db:5432/kalkan
+      GATEWAY_DATABASE_SCHEMA: "off"   # the tables belong to the owner; this role only reads and writes rows
+      GATEWAY_JWT_PUBLIC_KEY_FILE: /run/keys/public.pem
+      GATEWAY_ADMIN_TOKEN_FILE: /run/keys/admin_token
+      GATEWAY_ADMINS_FILE: /run/keys/admins.toml
+    volumes:
+      - ./keys/public.pem:/run/keys/public.pem:ro   # the private key never enters the container
+      - ./keys/admin_token:/run/keys/admin_token:ro
+      - ./keys/admins.toml:/run/keys/admins.toml:ro   # dashboard accounts (scripts/add_admin.py)
+    ports:
+      - "127.0.0.1:8080:8080"          # reachable from this machine only
+    restart: unless-stopped
+
+volumes:
+  db:

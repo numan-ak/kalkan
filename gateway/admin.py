@@ -29,6 +29,7 @@ from pydantic import BaseModel, Field
 from .alerts import AlertLog, Kind
 from .approval import ApprovalClosed, ApprovalQueue, Status
 from .audit import AuditLog, AuditRecord
+from .sessions import SessionStore
 
 MIN_TOKEN_LENGTH = 32
 
@@ -64,18 +65,32 @@ class DecisionIn(BaseModel):
     note: str | None = Field(default=None, max_length=500)
 
 
-def admin_router(queue: ApprovalQueue, audit: AuditLog, admin: AdminCredentials | None,
-                 alerts: AlertLog | None = None) -> APIRouter:
-    router = APIRouter(prefix="/api/v1", tags=["admin"])
+def admin_auth(admin: AdminCredentials | None, sessions: SessionStore | None = None):
+    """FastAPI dependency: the name of the administrator behind the request.
+
+    Accepts a personal dashboard session (FR-26) or the interim script token (D-007). With
+    neither configured the admin API is closed (503)."""
 
     def authenticated(authorization: str | None = Header(default=None)) -> str:
-        if admin is None:
+        if admin is None and not (sessions and sessions.enabled):
             raise HTTPException(503, {"error": "admin_api_disabled"})
         scheme, _, token = (authorization or "").partition(" ")
-        if scheme.lower() != "bearer" or not token or not admin.matches(token.strip()):
-            raise HTTPException(401, {"error": "unauthenticated"},
-                                headers={"WWW-Authenticate": 'Bearer realm="admin"'})
-        return admin.name
+        token = token.strip()
+        if scheme.lower() == "bearer" and token:
+            if sessions is not None and (session := sessions.check(token)) is not None:
+                return session.username
+            if admin is not None and admin.matches(token):
+                return admin.name
+        raise HTTPException(401, {"error": "unauthenticated"},
+                            headers={"WWW-Authenticate": 'Bearer realm="admin"'})
+
+    return authenticated
+
+
+def admin_router(queue: ApprovalQueue, audit: AuditLog, admin: AdminCredentials | None,
+                 alerts: AlertLog | None = None, sessions: SessionStore | None = None) -> APIRouter:
+    router = APIRouter(prefix="/api/v1", tags=["admin"])
+    authenticated = admin_auth(admin, sessions)
 
     @router.get("/approvals")
     def list_approvals(status: Status | None = None, _: str = Depends(authenticated)) -> dict:

@@ -5,7 +5,8 @@
 
 Writes keys/private.pem (keep secret: whoever has it can issue tokens), keys/public.pem (the
 gateway's verification key) and keys/admin_token (the interim administrator token for the
-approval API, D-007). The keys/ folder is git-ignored (NFR-04).
+approval API, D-007) and an empty keys/admins.toml for dashboard accounts (scripts/add_admin.py,
+FR-26). The keys/ folder is git-ignored (NFR-04).
 """
 
 import secrets
@@ -37,3 +38,9 @@ if __name__ == "__main__":
     else:
         admin_path.write_text(secrets.token_urlsafe(32), encoding="ascii")
         print(f"admin token -> {admin_path}  (secret; for the approval API and scripts/approvals.py)")
+
+    admins_path = KEYS / "admins.toml"
+    if not admins_path.exists():
+        header = '# Dashboard administrators: python scripts/add_admin.py <username> "<name>"\n'
+        admins_path.write_text(header, encoding="utf-8")
+        print(f"admins      -> {admins_path}  (empty; add an account with scripts/add_admin.py)")

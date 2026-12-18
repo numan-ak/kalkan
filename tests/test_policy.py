@@ -118,7 +118,8 @@ roles = ["person"]
 
 def test_visible_tools(policy):
     assert [s.name for s in policy.visible_tools(who(), list(SPECS.values()))] == [
-        "erp.get_order", "erp.list_orders", "erp.get_stock", "erp.cancel_order"]
+        "erp.get_order", "erp.list_orders", "erp.get_stock", "erp.cancel_order", "erp.get_invoice",
+        "erp.list_invoices"]
     intern = who(user="user:elif.sahin")
     assert [s.name for s in policy.visible_tools(intern, list(SPECS.values()))] == ["erp.get_stock"]
 
@@ -258,7 +259,7 @@ def test_cancel_refuses_shipped_or_missing_orders(order_id, message):
 
 def test_export_returns_every_order():
     out = MockERPConnector().call("erp.export_orders", {})
-    assert out["count"] == 5 and [o["id"] for o in out["orders"]][0] == "S-1040"
+    assert out["count"] == 7 and [o["id"] for o in out["orders"]][0] == "S-1037"
 
 
 def test_connectors_do_not_share_state():

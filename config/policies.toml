@@ -2,7 +2,8 @@
 #
 # Agents get their role from the token's `role` claim; users get roles here. A call is allowed
 # only if the agent's role AND one of the user's roles allow it (FR-09). No rule = denied.
-# The admin dashboard will edit these through /api/v1/policies (FR-27); until then, this file.
+# This file seeds the gateway's database at the first start; after that the policy is changed in
+# the dashboard and every version is kept (D-016). GATEWAY_POLICY_IMPORT=on imports this file again.
 
 [defaults]
 critical_operations = ["delete", "export"]   # always need approval (FR-17)
@@ -17,6 +18,9 @@ allow = [
   { tools = ["erp.get_*", "erp.list_*"], operations = ["read"], max_records = 20 },
   { tools = ["erp.cancel_order"], operations = ["write"], critical = true },
   { tools = ["mail.*"], operations = ["read"] },  # the representative's inbox, screened (FR-11)
+  { tools = ["sf.query_*", "sf.get_*"], operations = ["read"], max_records = 20 },
+  { tools = ["sf.create_contact", "sf.update_opportunity"], operations = ["write"] },
+  { tools = ["sf.delete_*"], operations = ["delete"] },  # delete is critical: held for approval
 ]
 
 [roles.reporting-agent]
@@ -31,13 +35,13 @@ allow = [
 [roles.sales-rep]
 description = "Sales representative."
 allow = [
-  { tools = ["erp.*", "mail.*"], operations = ["read", "write"] },
+  { tools = ["erp.*", "mail.*", "sf.*"], operations = ["read", "write", "delete"] },
 ]
 
 [roles.analyst]
 description = "Business analyst: reads and exports, never changes data."
 allow = [
-  { tools = ["erp.*"], operations = ["read", "export"] },
+  { tools = ["erp.*", "sf.query_*", "sf.get_*"], operations = ["read", "export"] },
 ]
 
 [roles.intern]

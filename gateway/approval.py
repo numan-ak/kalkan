@@ -6,8 +6,12 @@ rejects the request through the admin API (later the dashboard), and only then i
 connector called. A request nobody decides on expires after ``GATEWAY_APPROVAL_TTL_S`` seconds
 (default 15 minutes) and counts as rejected (fail closed).
 
-The queue is in memory for now: a restart forgets pending requests, and the waiting agents get
-an error. PostgreSQL replaces it together with the audit log (planned); the interface stays.
+With a database (D-016) every request and its decision are kept in the ``approvals`` table, so the
+history survives a restart. A request still pending when the gateway stops cannot be carried
+over: the agent's connection that waited for it is gone. At the next start such requests are
+closed as ``cancelled`` with the note ``gateway restarted`` and the audit log says so (fail
+closed). The parameters are stored masked, like in the audit log; the original arguments, which
+an approved call runs with, live only in memory while the agent waits.
 
 Waiting is done by polling the request's status every few hundred milliseconds instead of with
 an ``asyncio.Event``. Decisions arrive at human speed, and polling works no matter which thread
@@ -17,6 +21,7 @@ or event loop the decision comes from.
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import secrets
 import threading
@@ -25,8 +30,34 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, fields
 from enum import StrEnum
 
+from .db import Database
+from .masking import mask
+
 DEFAULT_TTL_S = 15 * 60
 POLL_S = 0.05
+KEEP = 500  # closed requests held in memory for the dashboard's history; older ones stay in the table
+RESTARTED = "gateway restarted"
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS approvals (
+    id           TEXT PRIMARY KEY,
+    agent        TEXT NOT NULL,
+    on_behalf_of TEXT NOT NULL,
+    role         TEXT NOT NULL,
+    tool         TEXT NOT NULL,
+    operation    TEXT NOT NULL,
+    object_type  TEXT,
+    params       TEXT NOT NULL,
+    reason       TEXT NOT NULL,
+    created_at   {real} NOT NULL,
+    expires_at   {real} NOT NULL,
+    request_id   TEXT,
+    status       TEXT NOT NULL,
+    decided_by   TEXT,
+    decided_at   {real},
+    note         TEXT
+)
+"""
 
 
 class Status(StrEnum):
@@ -73,13 +104,36 @@ class Approval:
 
 
 class ApprovalQueue:
-    def __init__(self, ttl_s: float = DEFAULT_TTL_S, clock: Callable[[], float] = time.time):
+    def __init__(self, ttl_s: float = DEFAULT_TTL_S, clock: Callable[[], float] = time.time,
+                 db: Database | None = None):
         if ttl_s <= 0:
             raise ValueError("ttl_s must be positive")
         self.ttl_s = ttl_s
         self._clock = clock
         self._items: dict[str, Approval] = {}
         self._lock = threading.Lock()
+        self.db = db
+        self.closed_at_start: list[Approval] = []  # pending when the gateway stopped (see above)
+        if db is not None:
+            db.create(_SCHEMA)
+            db.create("CREATE INDEX IF NOT EXISTS approvals_status ON approvals (status)")
+            self._load()
+
+    def _load(self) -> None:
+        now = self._clock()
+        for row in self.db.query("SELECT * FROM approvals WHERE status = ?", (Status.PENDING.value,)):
+            self.db.execute("UPDATE approvals SET status = ?, decided_at = ?, note = ? WHERE id = ?",
+                            (Status.CANCELLED.value, now, RESTARTED, row["id"]))
+            self.closed_at_start.append(_from_row({**row, "status": Status.CANCELLED.value,
+                                                   "decided_at": now, "note": RESTARTED}))
+        rows = self.db.query("SELECT * FROM approvals ORDER BY created_at DESC LIMIT ?", (KEEP,))
+        self._items = {r["id"]: _from_row(r) for r in reversed(rows)}
+
+    def _save(self, item: Approval) -> None:
+        if self.db is not None:
+            self.db.execute("UPDATE approvals SET status = ?, decided_by = ?, decided_at = ?, note = ? "
+                            "WHERE id = ?", (item.status.value, item.decided_by, item.decided_at,
+                                             item.note, item.id))
 
     # ------------------------------------------------------------------ filing
     def submit(self, *, agent: str, on_behalf_of: str, role: str, tool: str, operation: str,
@@ -91,8 +145,21 @@ class ApprovalQueue:
                         params=dict(params), reason=reason, created_at=now,
                         expires_at=now + self.ttl_s, request_id=request_id)
         with self._lock:
+            if self.db is not None:
+                row = item.to_dict()
+                row["params"] = json.dumps(mask(row["params"]), ensure_ascii=False, default=str)
+                self.db.insert("approvals", row, returning=None)
             self._items[item.id] = item
+            self._trim()
         return item
+
+    def _trim(self) -> None:
+        """Keep every pending request and the newest closed ones in memory."""
+        if len(self._items) <= KEEP:
+            return
+        closed = [i for i in self._items.values() if i.status is not Status.PENDING]
+        for old in sorted(closed, key=lambda i: i.created_at)[:len(self._items) - KEEP]:
+            del self._items[old.id]
 
     # ------------------------------------------------------------------ reading
     def get(self, approval_id: str) -> Approval:
@@ -118,6 +185,7 @@ class ApprovalQueue:
             item.decided_by = admin
             item.decided_at = self._clock()
             item.note = note
+            self._save(item)
         return item
 
     def cancel(self, approval_id: str) -> bool:
@@ -128,6 +196,7 @@ class ApprovalQueue:
                 return False
             item.status = Status.CANCELLED
             item.decided_at = self._clock()
+            self._save(item)
             return True
 
     def _expire_if_due(self, item: Approval) -> None:
@@ -135,6 +204,7 @@ class ApprovalQueue:
             if item.status is Status.PENDING and self._clock() >= item.expires_at:
                 item.status = Status.EXPIRED
                 item.decided_at = item.expires_at
+                self._save(item)
 
     # ------------------------------------------------------------------ waiting
     async def wait(self, approval_id: str, timeout: float) -> Status:
@@ -145,6 +215,16 @@ class ApprovalQueue:
             if status is not Status.PENDING or time.monotonic() >= deadline:
                 return status
             await asyncio.sleep(min(POLL_S, max(0.0, deadline - time.monotonic())))
+
+
+def _from_row(row: dict) -> Approval:
+    data = {k: row[k] for k in row if k in _FIELDS}
+    data["params"] = json.loads(row["params"])
+    data["status"] = Status(row["status"])
+    return Approval(**data)
+
+
+_FIELDS = {f.name for f in fields(Approval) if not f.name.startswith("_")}
 
 
 def ttl_from_env() -> float:

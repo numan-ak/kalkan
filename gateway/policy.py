@@ -115,6 +115,7 @@ class PolicyEngine:
     users: dict[str, tuple[str, ...]]  # user id -> role names
     critical_operations: frozenset[str] = field(default_factory=lambda: frozenset(DEFAULT_CRITICAL))
     default_rate: tuple[float, int] = DEFAULT_RATE
+    source: str | None = field(default=None, compare=False, repr=False)  # the TOML it was read from
 
     # ------------------------------------------------------------------ loading
     @classmethod
@@ -123,7 +124,9 @@ class PolicyEngine:
             raw = tomllib.loads(text)
         except tomllib.TOMLDecodeError as exc:
             raise PolicyError(f"not valid TOML: {exc}") from None
-        return cls.from_dict(raw)
+        engine = cls.from_dict(raw)
+        engine.source = text
+        return engine
 
     @classmethod
     def from_file(cls, path: str | Path) -> "PolicyEngine":

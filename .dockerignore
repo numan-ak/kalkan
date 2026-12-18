@@ -1,0 +1,17 @@
+# Only gateway/, connectors/, config/, anomaly/ and the built dashboard go into the image; secrets never do.
+.git
+.github
+.venv
+venv
+.env
+keys/
+*.db
+**/__pycache__
+.pytest_cache
+.ruff_cache
+docs/
+tests/
+scripts/
+dashboard/node_modules
+dashboard/src
+dashboard/dist-demo

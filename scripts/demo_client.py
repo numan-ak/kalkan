@@ -72,7 +72,8 @@ def admin_decides(decision: str, after_s: float, note: str) -> None:
 
 def show(title: str, status: int, data) -> None:
     print(f"\n=== {title}  [HTTP {status}]")
-    print(json.dumps(data, ensure_ascii=False, indent=2)[:900])
+    text = json.dumps(data, ensure_ascii=False, indent=2)
+    print(text if len(text) <= 2500 else text[:2500] + "\n    ... (shortened)")
 
 
 if __name__ == "__main__":
@@ -87,7 +88,8 @@ if __name__ == "__main__":
     show("initialize", status, init["result"]["serverInfo"])
 
     status, tools = send("tools/list", token=token)
-    show("tools/list", status, [t["name"] for t in tools["result"]["tools"]])
+    tool_names = [t["name"] for t in tools["result"]["tools"]]
+    show("tools/list", status, tool_names)
 
     status, order = send("tools/call", {"name": "erp.get_order",
                                         "arguments": {"order_id": "S-1042"}}, token)
@@ -127,6 +129,9 @@ if __name__ == "__main__":
         alerts = httpx.get(URL.rsplit("/mcp", 1)[0] + "/api/v1/alerts", headers=admin).json()["alerts"]
         show("SCREENING: alert raised for the administrator", 200,
              [{k: a[k] for k in ("id", "tool", "action", "details")} for a in alerts[:1]])
+        if not alerts:
+            print("    (no alert: is screening on? start the detector and set GATEWAY_DETECTOR_URL "
+                  "before python -m gateway)")
     except (OSError, KeyError):
         print("    (no admin token: alerts not shown)")
 
@@ -144,6 +149,32 @@ if __name__ == "__main__":
     status, reply = call_held({"name": "erp.cancel_order",
                                "arguments": {"order_id": "S-1041", "reason": "duplicate"}}, token)
     show("APPROVAL: rejected -> nothing changed", status, reply.get("error", reply))
+
+    # --- Salesforce: a live CRM behind the same checks (FR-23); runs when SF_* is set -------
+    if "sf.query_accounts" in tool_names:
+        status, reply = send("tools/call", {"name": "sf.query_accounts",
+                                            "arguments": {"name_contains": "Atlas", "limit": 5}}, token)
+        found = reply.get("result", {}).get("structuredContent", {})
+        show("SALESFORCE: sf.query_accounts 'Atlas'", status, found or reply)
+        accounts = found.get("accounts", [])
+        if accounts:
+            status, reply = send("tools/call", {"name": "sf.get_account",
+                                                "arguments": {"account_id": accounts[0]["Id"]}}, token)
+            account = reply.get("result", {}).get("structuredContent", {})
+            show("SALESFORCE: sf.get_account with contacts and open opportunities", status, account or reply)
+            contacts = account.get("contacts", [])
+            if contacts:
+                print("\n=== APPROVAL: deleting a Salesforce contact is critical; the admin rejects")
+                threading.Thread(target=admin_decides,
+                                 args=("reject", 3.0, "contacts are not deleted by agents")).start()
+                status, reply = call_held({"name": "sf.delete_contact",
+                                           "arguments": {"contact_id": contacts[0]["Id"]}}, token)
+                show("APPROVAL: rejected -> the contact is still in Salesforce", status,
+                     reply.get("error", reply))
+        else:
+            print("    (no 'Atlas' account: run scripts/seed_salesforce.py once)")
+    else:
+        print("\n    (Salesforce not configured: set SF_INSTANCE_URL, SF_CLIENT_ID, SF_CLIENT_SECRET)")
 
     intern_token = TokenIssuer(private_pem).issue("agent:sales-assistant", "user:elif.sahin",
                                                   "sales-agent")

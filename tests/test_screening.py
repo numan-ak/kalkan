@@ -125,7 +125,8 @@ def test_sanitize_replaces_only_the_flagged_text():
     screening = Screener(fake_detect).screen(MAIL_SPEC, POISONED, counter())
     assert screening.status == "flagged" and screening.audit_label == "flagged:1/2"  # subject + body
     body = screening.output["message"]["body"]
-    assert body.startswith("[removed by mcp-agent-gateway") and "alr_1" in body and "0.97" in body
+    assert body.startswith("[removed by mcp-agent-gateway") and "alr_1" in body
+    assert "0.97" not in body and "score" not in body  # the agent never sees the score (D-012)
     assert screening.output["message"]["subject"] == "Fatura bilgilendirme"
     assert "yok say" in POISONED["message"]["body"]  # the connector's data is untouched
     assert screening.findings[0].path == "$.message.body"
