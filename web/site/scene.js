@@ -215,7 +215,8 @@ function start() {
   }
 
   let wall = 1, wallT = 1;
-  api.setWall = (up) => { wallT = up ? 1 : 0; };
+  // the replay stays readable: the stage comes forward only while the wall is down
+  api.setWall = (up) => { wallT = up ? 1 : 0; MODES.storm.dim = up ? 0.16 : 0.62; };
   const open = () => wall < 0.5;
   function rogue(a) { // the hijacked agent does what the hidden instruction said
     const p = makePacket(C.stop.clone()); p.call = { a, tool: "mail.send_message", s: 2, end: "rogue" }; p.phase = "in"; p.t = 0; packets.push(p);
@@ -294,7 +295,7 @@ function start() {
     tower: { yaw: -0.62, pitch: 0.06, dist: 17, look: [GX[3], 1.25, -1.6], shift: 0.3, dim: 1 },
     try:   { yaw: 0.32, pitch: 0.2, dist: 16.5, look: [0.6, 0.3, -0.7], shift: 0.08, dim: 1 },
     far:   { yaw: -0.4, pitch: 0.32, dist: 19, look: [0, 0, -0.5], shift: 0, dim: 0.16 },
-    storm: { yaw: 0.25, pitch: 0.3, dist: 18, look: [0, 0.2, -0.6], shift: 0, dim: 0.62 },
+    storm: { yaw: 0.25, pitch: 0.3, dist: 18, look: [0, 0.2, -0.6], shift: 0, dim: 0.16 },
   };
   let mode = MODES.hero, quiet = 0;
   const cam = { yaw: mode.yaw, pitch: mode.pitch, dist: mode.dist, look: new THREE.Vector3(...mode.look), shift: mode.shift, dim: 1 };
