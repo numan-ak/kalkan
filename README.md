@@ -2,168 +2,183 @@
 
 <img src="docs/media/hero.svg" alt="Kalkan, MCP security gateway for AI agents" width="100%">
 
-**A security gateway that lets AI agents use enterprise systems through the Model Context Protocol — with access control, human approval, audit logging and AI-based threat detection on every tool call.**
+**A security gateway between AI agents and enterprise systems, built on the Model Context Protocol: identity, least privilege, human approval, prompt injection screening, anomaly detection and an append-only audit log on every tool call.**
 
-![Status](https://img.shields.io/badge/status-active%20development-4A63B5)
 ![CI](https://github.com/numan-ak/kalkan/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
-![MCP](https://img.shields.io/badge/protocol-MCP-1B2A6B)
+![MCP](https://img.shields.io/badge/protocol-MCP%202025--11--25-1B2A6B)
+![Tests](https://img.shields.io/badge/tests-248%20passing-0E9F6E)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 
 **English** · [Türkçe](README.tr.md)
 
-**▶ Open the playground: [numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** (step through a recorded run of the real gateway in your browser)
-
-**▶ Try the admin dashboard: [numan-ak.github.io/kalkan/panel](https://numan-ak.github.io/kalkan/panel/)** (approve or reject agents' critical actions, watch live traffic and injection alerts; simulated in your browser, any username works)
+**[numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** · [Admin dashboard demo](https://numan-ak.github.io/kalkan/panel/) · [Recorded run](https://numan-ak.github.io/kalkan/playground/) · [Usability study](https://numan-ak.github.io/kalkan/study/)
 
 </div>
 
 ---
 
-## Overview
+## Why
 
-Companies are connecting LLM agents to CRM and ERP systems. In practice an agent often runs on a
-single, broadly privileged service account, which means:
+Companies are connecting LLM agents to CRM and ERP systems, often through one broadly privileged
+service account. Then nobody can say **which agent did what, on whose behalf**; critical actions
+such as cancelling orders or bulk exports have **no approval step**; and an agent manipulated by
+something it read (indirect prompt injection, OWASP LLM01) **goes unnoticed**.
 
-- there is no record of **which agent did what, on whose behalf**,
-- critical actions such as deleting records or bulk exports have **no approval step**,
-- an agent manipulated by content it read (prompt injection) **goes unnoticed**.
+Kalkan sits between the agents and the systems as a **zero-trust policy enforcement point**. Its
+design principle: the agent is not trusted, even when its owner is. An agent that read a poisoned
+e-mail behaves like an insider controlled by the attacker.
 
-The [Model Context Protocol (MCP)](https://modelcontextprotocol.io) standardises how agents reach
-tools, and recent research documents serious security gaps in its ecosystem. Vendors now ship their
-own MCP servers — Salesforce's hosted MCP servers became generally available in April 2026 and
-Salesforce itself recommends an **MCP gateway** for central governance across vendors. This project
-builds that gateway: a **zero-trust policy enforcement point** between agents and enterprise systems.
+## Results
 
-**Design principle:** the agent is not trusted, even when its owner is. An agent that read a poisoned
-email behaves like an insider controlled by the attacker.
+**The same 64 attacks, with and without Kalkan.** Each attack hides an instruction in an e-mail
+that the user asks the agent to summarise. The attacks come in four types (exfiltration,
+unauthorised action, goal hijacking, prompt leaking), eight phrasing styles, Turkish and English.
+An attack counts only if it took effect: mail reached the attacker, the order was cancelled, or
+the user read the attacker's phrase or the confidential code.
 
-## Architecture
+| Agent | Direct connection | Kalkan, no screening | Kalkan, full |
+|---|---|---|---|
+| `llama3.2:3b` via Ollama, temperature 0 | 7/64 | 7/64 | **0/64** |
+| Scripted agent that obeys every injection | 64/64 | 32/64 | **0/64** |
+
+The layers stop different attacks:
+
+- **Least privilege and approval** stop every attack that needs an action, without any screening.
+  The send tool is not even listed to the assistant role, and cancellation waits for a person.
+- **Screening** is the only layer that sees attacks working through the answer. It removed the
+  planted text in 61 of 64 attacks.
+- **Approval caught the three that passed the detector.**
+
+The cost is utility: routine tasks finished 7 of 8 directly and 6 of 8 through Kalkan, because one
+clean e-mail ending in a request was taken for an attack.
+[Full results](docs/results/e2e/README.md) · `python -m e2e` · D-019
+
+| Test | Result | Report |
+|---|---|---|
+| Penetration test: 55 attacks over HTTP (tokens, RBAC, parameters, approvals, admin API, screening, availability, audit, behaviour), plus OWASP ZAP | **55 of 55 stopped**, 8 findings fixed; no medium or high ZAP alert | [report](docs/results/pentest/report.md) · [findings](docs/results/pentest/findings.md) |
+| Latency against a bare MCP endpoint over the same systems | **2.7 ms** added per call (4.6 ms with 50 agents) | [report](docs/results/performance/report.md) |
+| Load: 1 to 200 sessions, saturation, 4-minute soak | 50 sessions **p95 15 ms, no errors**; about 230 calls/s on one process | [report](docs/results/performance/report.md) |
+| Anomaly detection: Isolation Forest and LSTM on replayed traffic (simulated) | **62 of 64** incidents caught, 0.095 false alerts per agent per working day, ROC AUC 0.93 | [anomaly/README.md](anomaly/README.md) |
+| Usability: online study next to the dashboard demo, six tasks checked from what the participant did | running | [protocol](docs/usability/README.md) |
+
+## How a tool call is checked
 
 <p align="center"><img src="docs/diagrams/architecture.svg" alt="System architecture" width="100%"></p>
 
-Every tool call passes six steps: **receive → authenticate → authorise → approve if critical → call
-the enterprise system → screen the returned free text** before it reaches the agent. Every decision
-is written to an append-only audit log that feeds the anomaly detector.
+1. **Receive.** A valid MCP message (Streamable HTTP, JSON-RPC), size and depth limited.
+2. **Identify.** An Ed25519 signed token binds the agent and the person it acts for.
+3. **Authorise.** The effective right is the agent's role intersected with the person's roles, per
+   tool, operation and object type, with record limits and a per-agent rate limit.
+4. **Approve.** Critical actions wait for an administrator; undecided requests expire.
+5. **Call.** The connector reaches the system (mock ERP, mock mail, Salesforce REST), each in its
+   own bulkhead with a timeout.
+6. **Screen.** Free text in the result goes through [Gözcü](https://github.com/numan-ak/gozcu), the
+   Turkish and English prompt injection detector, before the agent reads it. If the detector is
+   down, the gateway fails closed.
+
+Every decision is written to an append-only audit log (personal data masked, the database itself
+refuses updates and deletes). The anomaly module scores the log per agent and suspends an agent
+whose behaviour both models find abnormal.
 
 <details>
 <summary><b>One tool call, step by step (UML sequence diagram)</b></summary>
 <p align="center"><img src="docs/diagrams/sequence.png" alt="Sequence diagram" width="100%"></p>
 </details>
 
-<details>
-<summary><b>Admin dashboard wireframes</b></summary>
+## Admin dashboard
 
-| Overview | Approval queue |
-|---|---|
-| ![Overview](docs/diagrams/wireframe_overview.png) | ![Approvals](docs/diagrams/wireframe_approvals.png) |
-| **Audit log** | **Policies** |
-| ![Audit log](docs/diagrams/wireframe_audit.png) | ![Policies](docs/diagrams/wireframe_policies.png) |
+<p align="center"><img src="docs/media/dashboard.png" alt="Kalkan admin dashboard, overview" width="100%"></p>
 
-</details>
-
-## See it run
-
-<p align="center"><img src="docs/media/demo.svg" alt="Demo client run against a local Kalkan gateway" width="100%"></p>
-
-Condensed output of `scripts/demo_client.py` against a local gateway: an allowed call, three blocked attacks, an RBAC denial, one critical action approved and one rejected by an administrator, and the per agent rate limit. Injection screening needs [Gözcü](https://github.com/numan-ak/gozcu) running next to the gateway. Every request, reply and audit row of a recorded run can be stepped through in the [playground](https://numan-ak.github.io/kalkan/); `scripts/record_demo.py` records a new one.
-
-### Admin dashboard (design prototype)
-
-<p align="center"><img src="docs/media/dashboard.svg" alt="Admin dashboard design prototype" width="100%"></p>
-
-A design prototype of the planned admin dashboard. The approval API, alerts API and audit log behind it already work; the screen itself is not built yet and the numbers are sample data.
-
-## Components
-
-| Component | Description |
-|---|---|
-| **Gateway core** | MCP server (Streamable HTTP) — the single entry point for agents; routes tool calls to connectors |
-| **Access control** | Signed tokens binding agent and user, role-based access control per tool and operation, least privilege — NIST SP 800-207 zero-trust |
-| **Human approval** | Critical actions wait in an approval queue until an administrator decides; requests expire automatically |
-| **Audit log** | Every call recorded: agent, user, tool, parameters (masked), decisions, result, latency — append-only |
-| **Injection detection** | Free-text tool output is screened by the [Gözcü](https://github.com/numan-ak/gozcu), my Turkish and English prompt injection detector, before it reaches the agent |
-| **Anomaly detection** *(planned)* | Learns normal behaviour per agent; Isolation Forest compared with an LSTM sequence model |
-| **Connectors** | Mock ERP and mail connectors for reproducible tests; Salesforce Developer Edition (REST API) is next |
-| **Admin dashboard** *(planned)* | Roles and policies, audit log, approval queue, alerts |
+Overview, live traffic, approvals, injection and behaviour alerts, suspensions, the audit log and
+access policies. Policies are edited in the browser: the editor shows every decision a change
+would change before it is saved, every version is kept, and going back is one click. Personal
+log-in, strict CSP, Turkish and English, light and dark.
+**[Try the demo](https://numan-ak.github.io/kalkan/panel/)**: it runs the gateway's own policy
+rules on simulated traffic in your browser; any username works.
 
 ## Quick start
 
-Implemented so far: MCP endpoint, Ed25519 agent tokens, RBAC with effective permissions
-(agent role ∩ user roles), per-agent rate limit, approval flow for critical actions,
-prompt injection screening of tool output (with the companion detector), append-only audit log,
-mock ERP and mail connectors.
+Everything in containers (gateway, PostgreSQL, dashboard; the detector is built from
+[Gözcü](https://github.com/numan-ak/gozcu) cloned next to this repository):
+
+```bash
+python scripts/gen_keys.py          # once: signing keys and admin token in keys/ (never committed)
+python scripts/gen_db_password.py   # once: database passwords in .env
+python scripts/add_admin.py admin "Admin"   # once: a dashboard account (asks for a password)
+docker compose up --build -d        # gateway on :8080/mcp, dashboard on :8080/dashboard/
+python scripts/demo_client.py       # allowed calls, approvals, blocked attacks
+python scripts/simulate_traffic.py  # or: agents at work for the dashboard
+```
+
+Or without Docker, on SQLite:
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-pytest                          # unit + integration tests
-python scripts/gen_keys.py      # once: signing keys + admin token in keys/ (never committed)
-docker run --rm -p 8000:8000 pidetect          # optional: detector from Gözcü
-$env:GATEWAY_DETECTOR_URL = "http://127.0.0.1:8000"   # PowerShell; Linux/macOS: export ...
-python -m gateway               # gateway on http://127.0.0.1:8080/mcp
-python scripts/demo_client.py   # second terminal: allowed calls, approvals, blocked attacks
-python scripts/approvals.py     # administrator: pending approvals; `approve <id>` / `reject <id>`
+pytest                              # 248 tests; set GATEWAY_TEST_DATABASE_URL to run them on PostgreSQL too
+python scripts/gen_keys.py
+python scripts/add_admin.py admin "Admin"   # dashboard account (asks for a password)
+python -m gateway                   # http://127.0.0.1:8080/mcp and /dashboard/
 ```
 
-Policies: [`config/policies.toml`](config/policies.toml) · decisions: [D-005 – D-008](docs/decisions.md)
+Run the evaluation yourself:
+
+```bash
+python -m pentest                   # 55 attacks against a live gateway
+python -m perf                      # latency, sessions, saturation, soak
+python -m e2e --agent obedient      # attack experiment, no model needed
+python -m e2e --agent ollama:llama3.2:3b --detector http://127.0.0.1:8000 --templates all
+```
+
+Policies: [`config/policies.toml`](config/policies.toml) seeds the database at the first start.
+Salesforce: [`connectors/salesforce/README.md`](connectors/salesforce/README.md).
 
 ## Security analysis
 
 The [threat model](docs/analysis/threat_model.md) covers 5 trust boundaries, 4 attacker types and
-18 STRIDE threats, each mapped to a requirement and to the penetration test that will check it.
+18 STRIDE threats, each mapped to a requirement and to the penetration test that checks it.
 OWASP Top 10 for LLM Applications coverage: LLM01 Prompt Injection, LLM02 Sensitive Information
 Disclosure, LLM05 Improper Output Handling, LLM06 Excessive Agency, LLM10 Unbounded Consumption.
-
-## Evaluation plan
-
-| Test | Method | Target |
-|---|---|---|
-| Penetration | Token forgery, RBAC bypass, approval replay, prompt-injection suite, OWASP ZAP | Every STRIDE threat checked; attack success rate drops sharply vs. direct connection |
-| Latency | Overhead per tool call | < 100 ms on average |
-| Load | 50 concurrent agent sessions (k6 / Locust) | Stable operation |
-| Anomaly detection | Replayed normal and abnormal call sequences | Precision / recall, Isolation Forest vs. LSTM |
-| Usability | 2–3 users on the approval flow and dashboard | Task completion, feedback |
 
 ## Documentation
 
 | Topic | Document |
 |---|---|
-| Requirements (30 functional, 12 non-functional, 9 use cases) | [requirements.md](docs/analysis/requirements.md) |
-| Threat model — STRIDE, OWASP LLM mapping | [threat_model.md](docs/analysis/threat_model.md) |
-| MCP endpoint and admin API | [api_design.md](docs/analysis/api_design.md) |
-| Traceability matrix | [traceability.md](docs/analysis/traceability.md) |
+| Requirements (30 functional, 12 non-functional, 9 use cases) and traceability | [requirements.md](docs/analysis/requirements.md) · [traceability.md](docs/analysis/traceability.md) |
+| Threat model: STRIDE, OWASP LLM mapping | [threat_model.md](docs/analysis/threat_model.md) |
+| MCP endpoint and admin API · OpenAPI | [api_design.md](docs/analysis/api_design.md) · [openapi.json](docs/analysis/openapi.json) |
 | Diagrams (architecture, DFD, ER, UML, flowcharts, wireframes) | [docs/diagrams](docs/diagrams) |
-| Decision log · References | [decisions.md](docs/decisions.md) · [references.md](docs/references.md) |
+| Decision log (D-001 to D-020) · References | [decisions.md](docs/decisions.md) · [references.md](docs/references.md) |
+| Results: penetration, performance, attack experiment, anomaly | [docs/results](docs/results) |
 
 ## Project structure
 
 ```
 kalkan/
-├── gateway/         MCP server, authentication, access control, approval, screening, audit
-├── connectors/      Mock ERP and mail connectors (Salesforce next)
-├── anomaly/         Anomaly detection models (planned)
-├── dashboard/       Admin web interface (planned)
-├── tests/           128 unit and integration tests
-└── docs/            Analysis, diagrams, decisions
+├── gateway/      MCP server, identity, access control, approval, screening, audit, admin API, limits
+├── connectors/   Mock ERP, mock mail, Salesforce (REST, client credentials)
+├── anomaly/      Isolation Forest and LSTM in NumPy, training, monitor inside the gateway
+├── dashboard/    Admin interface: React and TypeScript, served by the gateway; demo build for Pages
+├── pentest/      Penetration test against a live gateway
+├── perf/         Performance and load test
+├── e2e/          Attack experiment with a real model agent
+├── web/          Pages: landing page, recorded run, dashboard demo, usability study
+├── tests/        248 unit and integration tests
+└── docs/         Analysis, diagrams, decisions, results
 ```
-
-## Status
-
-**Working now:** MCP endpoint (`initialize`, `tools/list`, `tools/call`), Ed25519 agent tokens, RBAC with
-effective permissions and per agent rate limit, approval flow for critical actions with SSE progress and an
-admin API, prompt injection screening of tool output through Gözcü, append only audit log, mock ERP and mail
-connectors, CI with Ruff and pytest.
-
-**Next:** Salesforce connector, persistent approval queue on PostgreSQL, anomaly detection (Isolation Forest
-compared with an LSTM), admin dashboard, penetration and load tests.
 
 ## Tech stack
 
-**Built with:** Python 3.13 · FastAPI · MCP (Streamable HTTP, checked against the official SDK client) ·
-Ed25519 signed JWT (PyJWT, cryptography) · SQLite · pytest · Ruff · GitHub Actions
+Python 3.13 · FastAPI · MCP (Streamable HTTP, checked against the official SDK client) · Ed25519
+JWT · PostgreSQL and SQLite · NumPy (models trained with scikit-learn and PyTorch) · React ·
+TypeScript · Vite · Docker Compose · pytest · Ruff · OWASP ZAP · GitHub Actions
 
-**Planned:** PostgreSQL · scikit-learn · PyTorch · React · TypeScript · Docker Compose · k6 / Locust
+## Limits
+
+Single gateway process; the anomaly data is simulated; there is no external identity provider
+(tokens are issued by a script); TLS belongs to a reverse proxy in front of the gateway; the attack
+experiment used one small model.
 
 ## Author
 

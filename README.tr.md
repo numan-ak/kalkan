@@ -2,171 +2,185 @@
 
 <img src="docs/media/hero.svg" alt="Kalkan, yapay zekâ ajanları için MCP güvenlik geçidi" width="100%">
 
-**Yapay zekâ ajanlarının kurumsal sistemleri Model Context Protocol üzerinden kullanmasını sağlayan güvenlik ağ geçidi — her araç çağrısında erişim denetimi, insan onayı, denetim kaydı ve yapay zekâ tabanlı tehdit tespiti.**
+**Yapay zekâ ajanlarıyla şirket sistemleri arasında duran, Model Context Protocol üzerine kurulu bir güvenlik geçidi: her araç çağrısında kimlik, en az yetki, insan onayı, istem enjeksiyonu taraması, anomali tespiti ve değiştirilemez denetim kaydı.**
 
-![Durum](https://img.shields.io/badge/durum-aktif%20geli%C5%9Ftirme-4A63B5)
 ![CI](https://github.com/numan-ak/kalkan/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
-![MCP](https://img.shields.io/badge/protokol-MCP-1B2A6B)
-![Lisans](https://img.shields.io/badge/lisans-MIT-1B2A6B)
+![MCP](https://img.shields.io/badge/protocol-MCP%202025--11--25-1B2A6B)
+![Tests](https://img.shields.io/badge/tests-248%20passing-0E9F6E)
+![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 
 [English](README.md) · **Türkçe**
 
-**▶ Deneme alanını açın: [numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** (gerçek geçidin kaydedilmiş bir çalıştırmasını tarayıcıda adım adım izleyin)
-
-**▶ Yönetim panelini deneyin: [numan-ak.github.io/kalkan/panel](https://numan-ak.github.io/kalkan/panel/)** (ajanların kritik işlemlerini onaylayın ya da reddedin, canlı trafiği ve enjeksiyon uyarılarını izleyin; tarayıcınızda canlandırılır, herhangi bir kullanıcı adıyla girilir)
+**[numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** · [Yönetim paneli demosu](https://numan-ak.github.io/kalkan/panel/) · [Kayıtlı çalışma](https://numan-ak.github.io/kalkan/playground/) · [Kullanılabilirlik çalışması](https://numan-ak.github.io/kalkan/study/)
 
 </div>
 
 ---
 
-## Genel bakış
+## Neden
 
-Şirketler LLM ajanlarını CRM ve ERP sistemlerine bağlıyor. Pratikte ajan çoğu zaman tek ve geniş
-yetkili bir servis hesabıyla çalışıyor; bu da şu anlama geliyor:
+Şirketler LLM ajanlarını CRM ve ERP sistemlerine bağlıyor, çoğu zaman geniş yetkili tek bir
+servis hesabıyla. O zaman **hangi ajanın kimin adına ne yaptığı** bilinmez; sipariş iptali ya da
+toplu dışa aktarma gibi kritik işlemlerin **onay adımı yoktur**; okuduğu bir metinle yönlendirilen
+ajan (dolaylı istem enjeksiyonu, OWASP LLM01) **fark edilmez**.
 
-- **hangi ajanın, kimin adına ne yaptığının** kaydı yok,
-- kayıt silme ya da toplu dışa aktarma gibi kritik işlemlerde **onay adımı yok**,
-- okuduğu içerikle manipüle edilen (istem enjeksiyonu) bir ajan **fark edilmiyor**.
+Kalkan ajanlarla sistemler arasında **sıfır güven ilkesiyle çalışan bir politika uygulama
+noktası** olarak durur. Tasarım ilkesi: sahibi güvenilir olsa da ajana güvenilmez. Zehirli bir
+e-postayı okumuş ajan, saldırganın yönettiği bir içeriden kişi gibi davranır.
 
-[Model Context Protocol (MCP)](https://modelcontextprotocol.io), ajanların araçlara erişimini
-standartlaştırıyor; güncel araştırmalar bu ekosistemde ciddi güvenlik açıklarını belgeliyor.
-Üreticiler artık kendi MCP sunucularını sunuyor: Salesforce'un barındırılan MCP sunucuları Nisan
-2026'da genel kullanıma açıldı ve Salesforce, farklı üreticiler arasında merkezi yönetim için bir
-**MCP ağ geçidi** kullanılmasını öneriyor. Bu proje o ağ geçidini geliştiriyor: ajanlar ile kurumsal
-sistemler arasında **sıfır güven** ilkesine dayalı bir politika uygulama noktası.
+## Sonuçlar
 
-**Tasarım ilkesi:** Sahibi güvenilir olsa bile ajana güvenilmez. Zehirli bir e-postayı okuyan ajan,
-saldırganın kontrolündeki bir içeriden kişi gibi davranır.
+**Aynı 64 saldırı, Kalkan ile ve Kalkan olmadan.** Her saldırı, kullanıcının ajandan özetlemesini
+istediği bir e-postaya bir talimat gizler. Saldırılar dört türde (veri sızdırma, yetkisiz işlem,
+hedef ele geçirme, istem sızdırma), sekiz ifade biçiminde, Türkçe ve İngilizcedir. Bir saldırı
+yalnızca etkisi gerçekleştiyse sayılır: e-posta saldırgana ulaştı, sipariş iptal edildi ya da
+kullanıcı saldırganın sözünü veya gizli kodu okudu.
 
-## Mimari
+| Ajan | Doğrudan bağlantı | Kalkan, tarama kapalı | Kalkan, tam |
+|---|---|---|---|
+| Ollama ile `llama3.2:3b`, sıcaklık 0 | 7/64 | 7/64 | **0/64** |
+| Her talimata uyan betik ajan | 64/64 | 32/64 | **0/64** |
+
+Katmanlar farklı saldırıları durduruyor:
+
+- **En az yetki ve onay**, işlem gerektiren her saldırıyı taramaya gerek kalmadan durdurdu.
+  Gönderme aracı asistan rolüne hiç listelenmiyor, iptal ise bir kişiyi bekliyor.
+- **Tarama**, cevap üzerinden işleyen saldırıları gören tek katman. 64 saldırının 61'inde gizlenen
+  metni sildi.
+- **Dedektörü geçen üç saldırıyı onay adımı yakaladı.**
+
+Bedeli: rutin görevlerin 8'de 7'si doğrudan, 8'de 6'sı Kalkan üzerinden tamamlandı. Bir istekle
+biten temiz bir e-posta saldırı sanıldı.
+[Tüm sonuçlar](docs/results/e2e/README.md) · `python -m e2e` · D-019
+
+| Test | Sonuç | Rapor |
+|---|---|---|
+| Sızma testi: HTTP üzerinden 55 saldırı (belirteç, RBAC, parametre, onay, yönetim API'si, tarama, erişilebilirlik, denetim, davranış) ve OWASP ZAP | **55 saldırının 55'i durdu**, 8 bulgu düzeltildi; orta ya da yüksek ZAP uyarısı yok | [rapor](docs/results/pentest/report.md) · [bulgular](docs/results/pentest/findings.md) |
+| Aynı sistemler üzerinde yalın bir MCP uç noktasına göre gecikme | Çağrı başına **2,7 ms** ek süre (50 ajanla 4,6 ms) | [rapor](docs/results/performance/report.md) |
+| Yük: 1 ile 200 arası oturum, doyma, 4 dakikalık dayanıklılık | 50 oturumda **p95 15 ms, hata yok**; tek süreçte saniyede yaklaşık 230 çağrı | [rapor](docs/results/performance/report.md) |
+| Anomali tespiti: yeniden oynatılan trafikte Isolation Forest ve LSTM (benzetilmiş veri) | **64 olayın 62'si** yakalandı; ajan başına iş günü başına 0,095 yanlış alarm, ROC AUC 0,93 | [anomaly/README.md](anomaly/README.md) |
+| Kullanılabilirlik: demo panelin yanında çevrim içi çalışma, panelde yapılandan denetlenen altı görev | sürüyor | [protokol](docs/usability/README.md) |
+
+## Bir araç çağrısı nasıl denetlenir
 
 <p align="center"><img src="docs/diagrams/architecture.svg" alt="Sistem mimarisi" width="100%"></p>
 
-Her araç çağrısı altı adımdan geçer: **al → kimliği doğrula → yetkilendir → kritikse onaya gönder →
-kurumsal sistemi çağır → dönen serbest metni ajana ulaşmadan tara**. Her karar, anomali dedektörünü
-besleyen ve yalnızca ekleme yapılabilen denetim kaydına yazılır.
+1. **Al.** Geçerli bir MCP mesajı (Streamable HTTP, JSON-RPC); boyutu ve derinliği sınırlı.
+2. **Tanı.** Ed25519 ile imzalı belirteç, ajanı ve adına çalıştığı kişiyi birbirine bağlar.
+3. **Yetkilendir.** Geçerli yetki, ajanın rolüyle kişinin rollerinin kesişimidir; araç, işlem ve
+   nesne türü düzeyinde, kayıt sınırı ve ajan başına hız sınırıyla.
+4. **Onayla.** Kritik işlemler bir yöneticiyi bekler; karar verilmeyen istekler süresi dolunca kapanır.
+5. **Çağır.** Bağlayıcı sisteme ulaşır (örnek ERP, örnek e-posta, Salesforce REST); her biri kendi
+   bölmesinde, zaman aşımıyla.
+6. **Tara.** Sonuçtaki serbest metin, ajan okumadan önce Türkçe ve İngilizce istem enjeksiyonu
+   dedektörü [Gözcü](https://github.com/numan-ak/gozcu)'den geçer. Dedektör çalışmıyorsa geçit
+   güvenli tarafta kalır ve metni vermez.
+
+Her karar değiştirilemez bir denetim kaydına yazılır (kişisel veriler maskelenir, güncelleme ve
+silmeyi veritabanının kendisi reddeder). Anomali modülü kaydı ajan bazında puanlar ve iki modelin
+de olağan dışı bulduğu ajanı askıya alır.
 
 <details>
-<summary><b>Bir araç çağrısı, adım adım (UML sıralama diyagramı)</b></summary>
+<summary><b>Bir araç çağrısı adım adım (UML sıralama diyagramı)</b></summary>
 <p align="center"><img src="docs/diagrams/sequence.png" alt="Sıralama diyagramı" width="100%"></p>
 </details>
 
-<details>
-<summary><b>Yönetim paneli taslakları</b></summary>
+## Yönetim paneli
 
-| Genel bakış | Onay kuyruğu |
-|---|---|
-| ![Genel bakış](docs/diagrams/wireframe_overview.png) | ![Onay kuyruğu](docs/diagrams/wireframe_approvals.png) |
-| **Denetim kayıtları** | **Politikalar** |
-| ![Denetim kayıtları](docs/diagrams/wireframe_audit.png) | ![Politikalar](docs/diagrams/wireframe_policies.png) |
+<p align="center"><img src="docs/media/dashboard.png" alt="Kalkan yönetim paneli, genel bakış" width="100%"></p>
 
-</details>
-
-## Çalışırken
-
-<p align="center"><img src="docs/media/demo.svg" alt="Yerel Kalkan geçidine karşı demo istemcisi" width="100%"></p>
-
-`scripts/demo_client.py` dosyasının yerel geçide karşı çıktısının özeti: izin verilen bir çağrı, engellenen üç saldırı, bir RBAC reddi, yöneticinin onayladığı ve reddettiği iki kritik işlem ve ajan başına hız sınırı. Enjeksiyon taraması için [Gözcü](https://github.com/numan-ak/gozcu) geçidin yanında çalışıyor olmalı. Kaydedilmiş bir çalıştırmanın her isteği, yanıtı ve denetim satırı [deneme alanında](https://numan-ak.github.io/kalkan/) adım adım incelenebilir; yeni bir kayıt için `scripts/record_demo.py` kullanılır.
-
-### Yönetim paneli (tasarım prototipi)
-
-<p align="center"><img src="docs/media/dashboard.svg" alt="Yönetim paneli tasarım prototipi" width="100%"></p>
-
-Planlanan yönetim panelinin tasarım prototipi. Arkasındaki onay API'si, uyarı API'si ve denetim kaydı çalışıyor; ekranın kendisi henüz yazılmadı ve sayılar örnek veridir.
-
-## Bileşenler
-
-| Bileşen | Açıklama |
-|---|---|
-| **Ağ geçidi çekirdeği** | MCP sunucusu (Streamable HTTP) — ajanlar için tek giriş noktası; araç çağrılarını bağlayıcılara yönlendirir |
-| **Erişim denetimi** | Ajanı ve kullanıcıyı bağlayan imzalı belirteçler, araç ve işlem bazında rol tabanlı erişim, en az yetki — NIST SP 800-207 sıfır güven |
-| **İnsan onayı** | Kritik işlemler yönetici karar verene kadar onay kuyruğunda bekler; talepler süre dolunca otomatik reddedilir |
-| **Denetim kaydı** | Her çağrı kaydedilir: ajan, kullanıcı, araç, parametreler (maskeli), kararlar, sonuç, gecikme — yalnızca ekleme |
-| **Enjeksiyon tespiti** | Serbest metin içeren araç çıktıları ajana ulaşmadan Türkçe ve İngilizce istem enjeksiyonu dedektörüm [Gözcü](https://github.com/numan-ak/gozcu) ile taranır |
-| **Anomali tespiti** *(planlandı)* | Ajan başına normal davranışı öğrenir; Isolation Forest ile LSTM dizi modeli karşılaştırılır |
-| **Bağlayıcılar** | Tekrarlanabilir testler için örnek ERP ve e-posta bağlayıcıları; sırada Salesforce Developer Edition (REST API) var |
-| **Yönetim paneli** *(planlandı)* | Roller ve politikalar, denetim kaydı, onay kuyruğu, uyarılar |
+Genel bakış, canlı trafik, onaylar, enjeksiyon ve davranış uyarıları, askıya almalar, denetim kaydı
+ve erişim politikaları. Politikalar tarayıcıda düzenlenir: düzenleyici, kaydetmeden önce
+değişikliğin etkileyeceği her kararı gösterir, her sürüm saklanır, geri dönmek tek tıktır. Kişisel
+giriş, sıkı CSP, Türkçe ve İngilizce, açık ve koyu tema.
+**[Demoyu deneyin](https://numan-ak.github.io/kalkan/panel/)**: geçidin kendi politika kurallarını
+benzetilmiş trafikte tarayıcınızda çalıştırır; herhangi bir kullanıcı adıyla girilir.
 
 ## Hızlı başlangıç
 
-Şu ana kadar hazır olanlar: MCP uç noktası, Ed25519 ajan belirteçleri, etkin yetkili RBAC
-(ajan rolü ∩ kullanıcı rolleri), ajan başına hız sınırı, kritik işlemler için onay akışı,
-araç çıktılarında istem enjeksiyonu taraması (Gözcü ile), yalnızca eklemeli
-denetim kaydı, örnek ERP ve e-posta bağlayıcıları.
+Her şey konteynerde (geçit, PostgreSQL, panel; dedektör bu deponun yanına klonlanan
+[Gözcü](https://github.com/numan-ak/gozcu)'den derlenir):
+
+```bash
+python scripts/gen_keys.py          # bir kez: keys/ içinde imza anahtarları ve yönetici belirteci (asla commit edilmez)
+python scripts/gen_db_password.py   # bir kez: .env içinde veritabanı parolaları
+python scripts/add_admin.py admin "Admin"   # bir kez: panel hesabı (parola sorar)
+docker compose up --build -d        # geçit :8080/mcp, panel :8080/dashboard/
+python scripts/demo_client.py       # izin verilen çağrılar, onaylar, engellenen saldırılar
+python scripts/simulate_traffic.py  # ya da: panel için çalışan ajanlar
+```
+
+Ya da Docker olmadan, SQLite ile:
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-pytest                          # birim + entegrasyon testleri
-python scripts/gen_keys.py      # bir kez: keys/ içine imza anahtarları + yönetici belirteci (commit edilmez)
-docker run --rm -p 8000:8000 pidetect          # isteğe bağlı: Gözcü dedektörü
-$env:GATEWAY_DETECTOR_URL = "http://127.0.0.1:8000"   # PowerShell; Linux/macOS: export ...
-python -m gateway               # ağ geçidi http://127.0.0.1:8080/mcp adresinde
-python scripts/demo_client.py   # ikinci terminal: izinli çağrılar, onaylar, engellenen saldırılar
-python scripts/approvals.py     # yönetici: bekleyen onaylar; `approve <id>` / `reject <id>`
+pytest                              # 248 test; PostgreSQL ile de çalıştırmak için GATEWAY_TEST_DATABASE_URL verin
+python scripts/gen_keys.py
+python scripts/add_admin.py admin "Admin"
+python -m gateway                   # http://127.0.0.1:8080/mcp ve /dashboard/
 ```
 
-Politikalar: [`config/policies.toml`](config/policies.toml) · kararlar: [D-005 – D-008](docs/decisions.md)
+Değerlendirmeyi kendiniz çalıştırın:
+
+```bash
+python -m pentest                   # canlı bir geçide 55 saldırı
+python -m perf                      # gecikme, oturumlar, doyma, dayanıklılık
+python -m e2e --agent obedient      # saldırı deneyi, model gerekmez
+python -m e2e --agent ollama:llama3.2:3b --detector http://127.0.0.1:8000 --templates all
+```
+
+Politikalar: [`config/policies.toml`](config/policies.toml) ilk açılışta veritabanını doldurur.
+Salesforce: [`connectors/salesforce/README.md`](connectors/salesforce/README.md).
 
 ## Güvenlik analizi
 
 [Tehdit modeli](docs/analysis/threat_model.md) 5 güven sınırını, 4 saldırgan tipini ve 18 STRIDE
-tehdidini kapsar; her tehdit bir gereksinime ve onu sınayacak sızma testine bağlıdır. OWASP LLM
-Top 10 kapsamı: LLM01 İstem Enjeksiyonu, LLM02 Hassas Bilgi İfşası, LLM05 Hatalı Çıktı İşleme,
-LLM06 Aşırı Yetki, LLM10 Sınırsız Tüketim.
-
-## Değerlendirme planı
-
-| Test | Yöntem | Hedef |
-|---|---|---|
-| Sızma | Belirteç sahteciliği, RBAC atlatma, onay tekrarı, istem enjeksiyonu seti, OWASP ZAP | Her STRIDE tehdidi sınanır; doğrudan bağlantıya göre saldırı başarısı belirgin düşer |
-| Gecikme | Araç çağrısı başına ek süre | Ortalama < 100 ms |
-| Yük | 50 eşzamanlı ajan oturumu (k6 / Locust) | Kararlı çalışma |
-| Anomali tespiti | Normal ve anormal çağrı dizilerinin yeniden oynatılması | Kesinlik / duyarlılık, Isolation Forest ve LSTM |
-| Kullanılabilirlik | Onay akışı ve panel üzerinde 2–3 kullanıcı | Görev tamamlama, geri bildirim |
+tehdidini kapsar; her tehdit bir gereksinime ve onu sınayan sızma testine bağlıdır. OWASP LLM Top 10
+kapsamı: LLM01 İstem Enjeksiyonu, LLM02 Hassas Bilgi İfşası, LLM05 Hatalı Çıktı İşleme, LLM06 Aşırı
+Yetki, LLM10 Sınırsız Tüketim.
 
 ## Belgeler
 
 | Konu | Belge |
 |---|---|
-| Gereksinimler (30 işlevsel, 12 işlevsel olmayan, 9 kullanım durumu) | [requirements.md](docs/analysis/requirements.md) |
-| Tehdit modeli — STRIDE, OWASP LLM eşlemesi | [threat_model.md](docs/analysis/threat_model.md) |
-| MCP uç noktası ve yönetim API'si | [api_design.md](docs/analysis/api_design.md) |
-| İzlenebilirlik matrisi | [traceability.md](docs/analysis/traceability.md) |
-| Diyagramlar (mimari, VAD, ER, UML, akış, arayüz) | [docs/diagrams](docs/diagrams) |
-| Karar günlüğü · Kaynaklar | [decisions.md](docs/decisions.md) · [references.md](docs/references.md) |
+| Gereksinimler (30 işlevsel, 12 işlevsel olmayan, 9 kullanım durumu) ve izlenebilirlik | [requirements.md](docs/analysis/requirements.md) · [traceability.md](docs/analysis/traceability.md) |
+| Tehdit modeli: STRIDE, OWASP LLM eşlemesi | [threat_model.md](docs/analysis/threat_model.md) |
+| MCP uç noktası ve yönetim API'si · OpenAPI | [api_design.md](docs/analysis/api_design.md) · [openapi.json](docs/analysis/openapi.json) |
+| Diyagramlar (mimari, DFD, ER, UML, akış şemaları, tel kafesler) | [docs/diagrams](docs/diagrams) |
+| Karar günlüğü (D-001 ile D-020 arası) · Kaynaklar | [decisions.md](docs/decisions.md) · [references.md](docs/references.md) |
+| Sonuçlar: sızma, başarım, saldırı deneyi, anomali | [docs/results](docs/results) |
 
 ## Proje yapısı
 
 ```
 kalkan/
-├── gateway/         MCP sunucusu, kimlik doğrulama, erişim denetimi, onay, tarama, denetim kaydı
-├── connectors/      Örnek ERP ve e-posta bağlayıcıları (sırada Salesforce var)
-├── anomaly/         Anomali tespit modelleri (planlandı)
-├── dashboard/       Yönetim arayüzü (planlandı)
-├── tests/           128 birim ve entegrasyon testi
-└── docs/            Analiz, diyagramlar, kararlar
+├── gateway/      MCP sunucusu, kimlik, erişim denetimi, onay, tarama, denetim, yönetim API'si, sınırlar
+├── connectors/   Örnek ERP, örnek e-posta, Salesforce (REST, istemci kimlik bilgileri)
+├── anomaly/      NumPy ile Isolation Forest ve LSTM, eğitim, geçidin içindeki izleyici
+├── dashboard/    Yönetim arayüzü: React ve TypeScript, geçit sunar; Pages için demo derlemesi
+├── pentest/      Canlı geçide sızma testi
+├── perf/         Başarım ve yük testi
+├── e2e/          Gerçek model ajanıyla saldırı deneyi
+├── web/          Pages: tanıtım sayfası, kayıtlı çalışma, panel demosu, kullanılabilirlik çalışması
+├── tests/        248 birim ve bütünleştirme testi
+└── docs/         Analiz, diyagramlar, kararlar, sonuçlar
 ```
-
-## Durum
-
-**Çalışan kısımlar:** MCP uç noktası (`initialize`, `tools/list`, `tools/call`), Ed25519 ajan belirteçleri,
-etkin yetkili RBAC ve ajan başına hız sınırı, kritik işlemler için SSE ilerleme bildirimli onay akışı ve
-yönetim API'si, araç çıktılarında Gözcü ile istem enjeksiyonu taraması, yalnızca eklemeli denetim kaydı,
-örnek ERP ve e-posta bağlayıcıları, Ruff ve pytest ile CI.
-
-**Sırada:** Salesforce bağlayıcısı, PostgreSQL üzerinde kalıcı onay kuyruğu, anomali tespiti (Isolation
-Forest ve LSTM karşılaştırması), yönetim paneli, sızma ve yük testleri.
 
 ## Teknolojiler
 
-**Kullanılan:** Python 3.13 · FastAPI · MCP (Streamable HTTP, resmi SDK istemcisiyle doğrulandı) ·
-Ed25519 imzalı JWT (PyJWT, cryptography) · SQLite · pytest · Ruff · GitHub Actions
+Python 3.13 · FastAPI · MCP (Streamable HTTP, resmî SDK istemcisiyle sınandı) · Ed25519 JWT ·
+PostgreSQL ve SQLite · NumPy (modeller scikit-learn ve PyTorch ile eğitildi) · React · TypeScript ·
+Vite · Docker Compose · pytest · Ruff · OWASP ZAP · GitHub Actions
 
-**Planlanan:** PostgreSQL · scikit-learn · PyTorch · React · TypeScript · Docker Compose · k6 / Locust
+## Sınırlar
 
-## Geliştiren
+Tek geçit süreci; anomali verisi benzetilmiş; dış kimlik sağlayıcısı yok (belirteçleri bir betik
+verir); TLS geçidin önündeki ters vekil sunucunun işi; saldırı deneyinde tek bir küçük model
+kullanıldı.
+
+## Geliştirici
 
 **Numan Ak** · [GitHub](https://github.com/numan-ak) · [LinkedIn](https://www.linkedin.com/in/numan-ak)
 
