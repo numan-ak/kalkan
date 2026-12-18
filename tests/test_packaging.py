@@ -45,3 +45,15 @@ def test_caddy_sends_hsts_and_streams_approvals():
     assert 'Strict-Transport-Security "max-age=31536000"' in caddyfile
     assert "reverse_proxy gateway:8080" in caddyfile and "flush_interval -1" in caddyfile
     assert "admin off" in caddyfile  # no admin API inside the container
+
+
+def test_dockerfile_instructions_carry_no_trailing_comments():
+    """Docker reads `# ...` after an instruction as part of it: ENV then fails with "can't find =".
+
+    Only whole-line comments are comments in a Dockerfile.
+    """
+    for number, line in enumerate((ROOT / "Dockerfile").read_text().splitlines(), 1):
+        code = line.strip()
+        if code and not code.startswith("#") and "#" in code:
+            shell = code.startswith(("RUN", "CMD", "HEALTHCHECK")) or "'#" in code
+            assert shell, f"Dockerfile:{number}: {line}"

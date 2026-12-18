@@ -7,11 +7,12 @@
 
 FROM python:3.13-slim
 
+# GATEWAY_AUDIT_DB: SQLite, used only when GATEWAY_DATABASE_URL is not set (compose sets it)
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     GATEWAY_HOST=0.0.0.0 \
     GATEWAY_PORT=8080 \
-    GATEWAY_AUDIT_DB=/data/audit.db   # SQLite when GATEWAY_DATABASE_URL is not set
+    GATEWAY_AUDIT_DB=/data/audit.db
 
 WORKDIR /app
 
