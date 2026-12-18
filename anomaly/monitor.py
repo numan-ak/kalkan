@@ -40,6 +40,7 @@ log = logging.getLogger("anomaly")
 DEFAULT_MODEL = "anomaly/model/kalkan_anomaly.npz"
 THRESHOLD = 0.998
 HIGH_RISK = 0.9995
+MAX_ACTORS_SHOWN = 200
 COOLDOWN_S = 600
 
 
@@ -77,6 +78,8 @@ class AnomalyMonitor:
         self._lock = threading.Lock()
         self.observed = 0
         self.score_ms_total = 0.0
+        # the latest score of every actor, for the dashboard's behaviour map; bounded, oldest dropped
+        self._latest: dict[str, dict] = {}
 
     # ------------------------------------------------------------------ scoring
     def observe(self, row: dict) -> None:
@@ -90,6 +93,7 @@ class AnomalyMonitor:
                 score = self._scorer.observe(event)
                 self.observed += 1
                 self.score_ms_total += (time.perf_counter() - started) * 1000
+                self._remember(event, score)
                 if score.combined < self.threshold:
                     return
                 suspended = self._report(row, event, score)
@@ -136,6 +140,22 @@ class AnomalyMonitor:
             _save(self.alerts, alert)
         return suspension
 
+    def _remember(self, event, score) -> None:
+        last = self._latest.pop(event.actor, None)
+        self._latest[event.actor] = {
+            "actor": event.actor, "agent": event.agent, "user": event.user, "at": event.t,
+            "forest": round(score.p_window, 6), "sequence": round(score.p_sequence, 6),
+            "combined": round(score.combined, 6), "unseen": bool(score.unseen),
+            "events": (last or {}).get("events", 0) + 1}
+        while len(self._latest) > MAX_ACTORS_SHOWN:
+            self._latest.pop(next(iter(self._latest)))
+
+    def actors(self) -> list[dict]:
+        """Every actor's latest score, most recent first: where each agent and person stands now."""
+        with self._lock:
+            out = [dict(a, suspended=k in self._suspended) for k, a in self._latest.items()]
+        return sorted(out, key=lambda a: a["at"], reverse=True)
+
     # ------------------------------------------------------------------ suspensions
     def is_suspended(self, agent: str, user: str | None) -> bool:
         return actor_of(agent, user) in self._suspended
@@ -181,7 +201,7 @@ class AnomalyMonitor:
                     "actors": meta.get("actors") or len(self.bundle.profiles)},
                 "observed": self.observed,
                 "mean_ms_per_event": round(self.score_ms_total / self.observed, 3) if self.observed else None,
-                "suspended": self.suspensions()}
+                "suspended": self.suspensions(), "actors": self.actors()}
 
     def reload(self) -> dict:
         """Activate a newly trained model (UC-09): state starts fresh, suspensions stay."""
@@ -192,6 +212,7 @@ class AnomalyMonitor:
             self.bundle = bundle
             self._scorer = Scorer(bundle)
             self._open.clear()
+            self._latest.clear()
         return self.status()
 
 

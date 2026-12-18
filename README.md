@@ -7,12 +7,14 @@
 ![CI](https://github.com/numan-ak/kalkan/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/protocol-MCP%202025--11--25-1B2A6B)
-![Tests](https://img.shields.io/badge/tests-269%20passing-0E9F6E)
+![Tests](https://img.shields.io/badge/tests-270%20passing-0E9F6E)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 
 **English** · [Türkçe](README.tr.md)
 
 **[numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** · [Admin dashboard demo](https://numan-ak.github.io/kalkan/panel/) · [Recorded run](https://numan-ak.github.io/kalkan/playground/) · [Usability study](https://numan-ak.github.io/kalkan/study/) · [90 second video (Turkish captions)](docs/media/kalkan-tanitim.mp4)
+
+<p align="center"><a href="https://numan-ak.github.io/kalkan/"><img src="docs/media/site.png" alt="Project site: the gateway as a 3D model" width="100%"></a></p>
 
 </div>
 
@@ -93,6 +95,7 @@ whose behaviour both models find abnormal.
 ## Admin dashboard
 
 <p align="center"><img src="docs/media/dashboard.png" alt="Kalkan admin dashboard, overview" width="100%"></p>
+<p align="center"><img src="docs/media/live.png" alt="Live traffic: each call drawn crossing the gateway's checks" width="100%"></p>
 
 Overview, live traffic with a topology of every call crossing the gateway's checks, approvals,
 injection alerts with the detector's reasons, behaviour alerts, suspensions, the audit log and
@@ -127,7 +130,7 @@ Or without Docker, on SQLite:
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-pytest                              # 269 tests; set GATEWAY_TEST_DATABASE_URL to run them on PostgreSQL too
+pytest                              # 270 tests; set GATEWAY_TEST_DATABASE_URL to run them on PostgreSQL too
 python scripts/gen_keys.py
 python scripts/add_admin.py admin "Admin"   # dashboard account (asks for a password)
 python -m gateway                   # http://127.0.0.1:8080/mcp and /dashboard/
@@ -177,7 +180,7 @@ kalkan/
 ├── e2e/          Attack experiment with a real model agent
 ├── deploy/       Caddyfile: TLS in front of the gateway
 ├── web/          Pages: landing page, recorded run, dashboard demo, usability study
-├── tests/        269 unit and integration tests
+├── tests/        270 unit and integration tests
 └── docs/         Analysis, diagrams, decisions, results
 ```
 

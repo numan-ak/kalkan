@@ -5,6 +5,7 @@ import type { Alert, AnomalyStatus, Suspension } from "../types";
 import { Empty, Skeleton, ago, useNow } from "../components/ui";
 import { Reasons, pct } from "../components/anomaly";
 import * as I from "../components/icons";
+import BehaviourMap from "../components/BehaviourMap";
 
 /** Behaviour analysis (FR-14 to FR-16, D-014): who is suspended, the model in use, how it decides. */
 export default function Anomaly({ api, alerts, onChange }: { api: Api; alerts: Alert[]; onChange: () => void }) {
@@ -53,6 +54,11 @@ export default function Anomaly({ api, alerts, onChange }: { api: Api; alerts: A
                 <Held key={x.actor} x={x} alert={alerts.find((a) => a.id === x.alert_id)} now={now} api={api} onDone={done} />
               ))}
             </div>
+          </section>
+
+          <section className="card" style={{ marginTop: 16 }}>
+            <h3>{t("an.map.title")}</h3><div className="sub">{t("an.map.lead")}</div>
+            {s ? <BehaviourMap actors={s.actors ?? []} threshold={s.threshold ?? 0.998} highRisk={s.high_risk ?? 0.9995} /> : <Skeleton h={300} />}
           </section>
 
           <div className="grid two" style={{ marginTop: 16 }}>

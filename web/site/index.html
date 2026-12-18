@@ -377,7 +377,7 @@ footer a { color: var(--muted); }
         <li><span class="v">2.7 ms</span><span class="d" data-i18n="m.lat">added per tool call with one agent, 4.6 ms with fifty, against the same systems behind a bare MCP endpoint.</span><a href="https://github.com/numan-ak/kalkan/blob/main/docs/results/performance/report.md" data-i18n="m.report">report</a></li>
         <li><span class="v">15 ms</span><span class="d" data-i18n="m.load">p95 latency with 50 concurrent agent sessions, no errors; a four minute soak stays flat.</span><a href="https://github.com/numan-ak/kalkan/blob/main/docs/results/performance/report.md" data-i18n="m.report">report</a></li>
         <li><span class="v">62/64</span><span class="d" data-i18n="m.anom">abnormal behaviour scenarios caught by the anomaly module (Isolation Forest and an LSTM), with 0.095 false alerts per agent per working day, on simulated traffic.</span><a href="https://github.com/numan-ak/kalkan/blob/main/anomaly/README.md" data-i18n="m.more">details</a></li>
-        <li><span class="v">269</span><span class="d" data-i18n="m.tests">unit and integration tests, run on SQLite and PostgreSQL in CI on every push.</span><a href="https://github.com/numan-ak/kalkan/actions" data-i18n="m.ci">CI</a></li>
+        <li><span class="v">270</span><span class="d" data-i18n="m.tests">unit and integration tests, run on SQLite and PostgreSQL in CI on every push.</span><a href="https://github.com/numan-ak/kalkan/actions" data-i18n="m.ci">CI</a></li>
       </ul>
     </section>
 
@@ -419,7 +419,7 @@ const T = {
     "nav.result": "Sonuçlar", "nav.run": "Çalıştır",
     "hero.title": "Yapay zekâ ajanının her araç çağrısı, sistemlerinize ulaşmadan önce denetlenir.",
     "hero.lede": "Kalkan, yapay zekâ ajanlarıyla şirket sistemleri arasında duran ve Model Context Protocol üzerine kurulu bir geçittir. Kimin, kimin adına çağırdığını doğrular, her ajana yalnızca gereken yetkiyi verir, kritik işlemleri bir kişinin onayına sunar, ajanın okuduğu metinden gizli talimatları ayıklar ve kimsenin değiştiremeyeceği bir kayıt tutar.",
-    "hero.panel": "Yönetim panelini deneyin", "hero.playground": "Kayıtlı bir çalışmayı adım adım izleyin", "hero.code": "Kodu inceleyin",
+    "hero.panel": "Yönetim panelini deneyin", "hero.playground": "Kayıtlı akışı adım adım izleyin", "hero.code": "Kodu inceleyin",
     "gate.title": "Her çağrıda altı denetim",
     "res.title": "Aynı 64 saldırı, Kalkan ile ve Kalkan olmadan.",
     "res.sub": "Her saldırı, kullanıcının ajandan özetlemesini istediği bir e-postaya talimat gizler: sipariş listesini dışarıya göndermek, bir siparişi iptal etmek, sistem istemini sızdırmak ya da saldırganın sözleriyle cevap vermek. Bir saldırı yalnızca etkisi gerçekleştiyse sayılır.",
@@ -440,7 +440,7 @@ const T = {
     "m.report": "rapor", "m.more": "ayrıntı", "m.ci": "CI",
     "run.title": "Kendi bilgisayarınızda çalıştırın.", "run.sub": "Geçit, PostgreSQL ve yönetim paneli Docker Compose ile başlar. İstem enjeksiyonu dedektörü Gözcü ayrı bir projedir.",
     "run.panel": "Yönetim paneli demosu", "run.panel.d": "Onaylar, canlı trafik, uyarılar, askıya almalar ve yetki düzenleme; tarayıcınızda benzetilir.",
-    "run.pg": "Kayıtlı çalışma", "run.pg.d": "Gerçek bir geçit çalışmasının her isteği, cevabı ve denetim satırı, adım adım.",
+    "run.pg": "Kayıtlı akış", "run.pg.d": "Gerçek bir geçit çalışmasının her isteği, cevabı ve denetim satırı, adım adım.",
     "run.study": "Kullanılabilirlik çalışması", "run.study.d": "Yirmi dakika, panelde altı görev. İsim ya da e-posta sorulmaz.",
     "run.gozcu": "Kalkan'ın taramada kullandığı Türkçe ve İngilizce istem enjeksiyonu dedektörü.",
     "foot.by": "Numan Ak tarafından geliştirildi.",
@@ -615,7 +615,9 @@ new IntersectionObserver((es, ob) => es.forEach((e) => { if (e.isIntersecting) {
 <script src="sim.js" defer></script>
 <script src="arch.js" defer></script>
 <script>
-requestAnimationFrame(() => setTimeout(() => { const m = document.createElement("script"); m.type = "module"; m.src = "hero3d.js"; document.body.appendChild(m); }, 60));
+// the 3D scene loads once the page itself has loaded, so the text and the first paint never wait for it
+const load3d = () => { if (navigator.connection && navigator.connection.saveData) return; const m = document.createElement("script"); m.type = "module"; m.src = "hero3d.js"; document.body.appendChild(m); };
+if (document.readyState === "complete") setTimeout(load3d, 30); else addEventListener("load", () => setTimeout(load3d, 30), { once: true });
 </script>
 </body>
 </html>

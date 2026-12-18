@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix
 
-Status as of 18.12.2026: all 30 functional requirements implemented and verified by tests; 269 tests pass (277 with PostgreSQL). The non-functional requirements are checked by the penetration, performance, end-to-end and usability tests below.
+Status as of 18.12.2026: all 30 functional requirements implemented and verified by tests; 270 tests pass (278 with PostgreSQL). The non-functional requirements are checked by the penetration, performance, end-to-end and usability tests below.
 
 Each requirement is traced to the use case it serves, the design artefact that realises it, and how it is verified. Requirement texts: [requirements.md](requirements.md); interfaces: [api_design.md](api_design.md).
 

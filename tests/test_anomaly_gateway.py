@@ -113,6 +113,24 @@ def test_suspension_can_be_switched_off(bundle):
     assert alerts.list("anomaly") and not monitor.suspensions()
 
 
+def test_the_status_shows_where_each_actor_stands(bundle):
+    monitor = AnomalyMonitor(bundle, AlertLog())
+    for i in range(3):
+        monitor.observe(_row(ts=f"2026-12-14T08:00:{i:02d}.000+00:00"))
+    for i in range(12):
+        monitor.observe(_row(ts=f"2026-12-14T08:01:{i:02d}.000+00:00", on_behalf_of="user:can.yildiz",
+                             tool="admin.list_users", params={}, decision="deny", outcome="unknown_tool"))
+    actors = {a["actor"]: a for a in monitor.status()["actors"]}
+    ayse = actors["agent:sales-assistant|user:ayse.demir"]
+    can = actors["agent:sales-assistant|user:can.yildiz"]
+    assert ayse["events"] == 3 and can["events"] >= 1
+    assert can["combined"] >= monitor.threshold > ayse["combined"]
+    assert can["suspended"] and not ayse["suspended"]
+    assert monitor.status()["actors"][0]["actor"] == can["actor"]  # most recent first
+    monitor._latest.clear()
+    assert monitor.status()["actors"] == []
+
+
 def test_a_broken_model_never_breaks_the_audit_log(bundle):
     monitor = AnomalyMonitor(bundle, AlertLog())
     monitor._scorer = None  # anything that raises

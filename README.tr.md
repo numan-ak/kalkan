@@ -7,12 +7,14 @@
 ![CI](https://github.com/numan-ak/kalkan/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/protocol-MCP%202025--11--25-1B2A6B)
-![Tests](https://img.shields.io/badge/tests-269%20passing-0E9F6E)
+![Tests](https://img.shields.io/badge/tests-270%20passing-0E9F6E)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 
 [English](README.md) · **Türkçe**
 
 **[numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** · [Yönetim paneli demosu](https://numan-ak.github.io/kalkan/panel/) · [Kayıtlı akış](https://numan-ak.github.io/kalkan/playground/) · [Kullanılabilirlik çalışması](https://numan-ak.github.io/kalkan/study/) · [90 saniyelik tanıtım videosu](docs/media/kalkan-tanitim.mp4)
+
+<p align="center"><a href="https://numan-ak.github.io/kalkan/"><img src="docs/media/site.png" alt="Proje sitesi: geçidin 3B modeli" width="100%"></a></p>
 
 </div>
 
@@ -93,6 +95,7 @@ de olağan dışı bulduğu ajanı askıya alır.
 ## Yönetim paneli
 
 <p align="center"><img src="docs/media/dashboard.png" alt="Kalkan yönetim paneli, genel bakış" width="100%"></p>
+<p align="center"><img src="docs/media/live.png" alt="Canlı akış: her çağrı geçidin denetimlerinden geçerken çiziliyor" width="100%"></p>
 
 Genel bakış, her çağrının geçidin denetimlerinden geçişini çizen topolojiyle canlı trafik, onaylar,
 dedektörün gerekçeleriyle enjeksiyon uyarıları, davranış uyarıları, askıya almalar, denetim kaydı
@@ -128,7 +131,7 @@ Ya da Docker olmadan, SQLite ile:
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-pytest                              # 269 test; PostgreSQL ile de çalıştırmak için GATEWAY_TEST_DATABASE_URL verin
+pytest                              # 270 test; PostgreSQL ile de çalıştırmak için GATEWAY_TEST_DATABASE_URL verin
 python scripts/gen_keys.py
 python scripts/add_admin.py admin "Admin"
 python -m gateway                   # http://127.0.0.1:8080/mcp ve /dashboard/
@@ -178,7 +181,7 @@ kalkan/
 ├── e2e/          Gerçek model ajanıyla saldırı deneyi
 ├── deploy/       Caddyfile: geçidin önünde TLS
 ├── web/          Pages: tanıtım sayfası, kayıtlı çalışma, panel demosu, kullanılabilirlik çalışması
-├── tests/        269 birim ve bütünleştirme testi
+├── tests/        270 birim ve bütünleştirme testi
 └── docs/         Analiz, diyagramlar, kararlar, sonuçlar
 ```
 

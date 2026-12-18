@@ -130,6 +130,21 @@ export interface AnomalyStatus {
   observed?: number;
   mean_ms_per_event?: number | null;
   suspended?: Suspension[];
+  actors?: ActorScore[];
+}
+
+/** One agent acting for one person, with the anomaly module's latest percentiles (0 to 1). */
+export interface ActorScore {
+  actor: string;
+  agent: string;
+  user: string | null;
+  at: number;
+  forest: number;
+  sequence: number;
+  combined: number;
+  unseen: boolean;
+  events: number;
+  suspended: boolean;
 }
 
 export interface Rule {

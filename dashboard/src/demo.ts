@@ -675,8 +675,29 @@ const MODEL = {
 
 function status(w: Sim): AnomalyStatus {
   const scored = w.records.filter((r) => r.agent.startsWith("agent:") && !["actor_suspended", "agent_suspended", "suspension_lifted"].includes(r.outcome));
+  // where each agent and person stands: the scores the scenario's alerts carry, and for everyone else an
+  // ordinary score that drifts a little with their traffic (the demo has no model of its own)
+  const by = new Map<string, { agent: string; user: string | null; at: number; events: number }>();
+  for (const r of scored) {
+    const k = `${r.agent}|${r.on_behalf_of ?? "-"}`, t = Date.parse(r.ts) / 1000, e = by.get(k);
+    by.set(k, { agent: r.agent, user: r.on_behalf_of, at: Math.max(e?.at ?? 0, t), events: (e?.events ?? 0) + 1 });
+  }
+  const sus = new Set(w.suspended.map((x) => x.actor));
+  const now = Date.now() / 1000;
+  const actors = [...by.entries()].map(([k, a]) => {
+    const al = w.alerts.filter((x) => x.kind === "anomaly" && x.details.actor === k).sort((x, y) => y.created_at - x.created_at)[0];
+    let forest: number, sequence: number;
+    if (al) { forest = Number(al.details.forest); sequence = Number(al.details.sequence); }
+    else {
+      let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) | 0;
+      const base = 0.35 + ((h >>> 0) % 1000) / 1000 * 0.55, wob = 0.04 * Math.sin(now / 40 + (h % 7));
+      forest = Math.min(0.985, Math.max(0.05, base + wob)); sequence = Math.min(0.985, Math.max(0.05, base * 0.9 + 0.05 - wob));
+    }
+    return { actor: k, agent: a.agent, user: a.user, at: a.at, forest, sequence, combined: (forest + sequence) / 2,
+      unseen: false, events: a.events, suspended: sus.has(k) };
+  }).sort((x, y) => y.at - x.at);
   return { enabled: true, threshold: 0.998, high_risk: 0.9995, suspend: true, model: MODEL, observed: scored.length,
-    mean_ms_per_event: 0.21, suspended: w.suspended.slice() };
+    mean_ms_per_event: 0.21, suspended: w.suspended.slice(), actors };
 }
 
 // ------------------------------------------------------------------------- user study (web/study)

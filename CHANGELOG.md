@@ -6,6 +6,8 @@ Dates are when the work was committed.
 - Gözcü's reasons in every injection alert: the segment that decided, its score against the threshold
   and the words behind it. Repeated reads of the same poisoned text fold into one alert with a count
   (D-022).
+- Dashboard: a behaviour map on the Behaviour page, every agent and person placed by the two anomaly
+  models' latest scores, with the alert and suspension zones.
 - Dashboard: live topology on the Live traffic page, each call drawn from its agent through the
   gateway's checks to its system or to the check that refused it.
 - The dashboard demo and the landing page run Gözcü's first stage in the browser; on the landing page
