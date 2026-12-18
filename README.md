@@ -7,7 +7,7 @@
 ![CI](https://github.com/numan-ak/kalkan/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/protocol-MCP%202025--11--25-1B2A6B)
-![Tests](https://img.shields.io/badge/tests-250%20passing-0E9F6E)
+![Tests](https://img.shields.io/badge/tests-263%20passing-0E9F6E)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 
 **English** · [Türkçe](README.tr.md)
@@ -122,7 +122,7 @@ Or without Docker, on SQLite:
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-pytest                              # 250 tests; set GATEWAY_TEST_DATABASE_URL to run them on PostgreSQL too
+pytest                              # 263 tests; set GATEWAY_TEST_DATABASE_URL to run them on PostgreSQL too
 python scripts/gen_keys.py
 python scripts/add_admin.py admin "Admin"   # dashboard account (asks for a password)
 python -m gateway                   # http://127.0.0.1:8080/mcp and /dashboard/
@@ -172,7 +172,7 @@ kalkan/
 ├── e2e/          Attack experiment with a real model agent
 ├── deploy/       Caddyfile: TLS in front of the gateway
 ├── web/          Pages: landing page, recorded run, dashboard demo, usability study
-├── tests/        250 unit and integration tests
+├── tests/        263 unit and integration tests
 └── docs/         Analysis, diagrams, decisions, results
 ```
 

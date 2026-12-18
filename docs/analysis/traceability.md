@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix
 
-Status as of 18.12.2026: all 30 functional requirements implemented and verified by tests; 250 tests pass (258 with PostgreSQL). The non-functional requirements are checked by the penetration, performance, end-to-end and usability tests below.
+Status as of 18.12.2026: all 30 functional requirements implemented and verified by tests; 263 tests pass (271 with PostgreSQL). The non-functional requirements are checked by the penetration, performance, end-to-end and usability tests below.
 
 Each requirement is traced to the use case it serves, the design artefact that realises it, and how it is verified. Requirement texts: [requirements.md](requirements.md); interfaces: [api_design.md](api_design.md).
 
@@ -46,7 +46,7 @@ Each requirement is traced to the use case it serves, the design artefact that r
 | NFR-01 | `python -m perf`: 2.7 ms mean overhead per call with one agent, 4.6 ms with 50 (D-018, `docs/results/performance`) |
 | NFR-02 | `python -m perf`: 50 concurrent sessions, p95 15 ms, no error; 4-minute soak stable (D-018) |
 | NFR-03 | Every MCP message is authenticated, notifications included (`test_notifications_also_need_a_token`); `python -m pentest`: 55 attacks, all stopped (D-017) |
-| NFR-04 | Keys, admin token and Salesforce secret only from environment / git-ignored `keys/` (`test_configured_only_from_environment`, `test_wrong_secret_fails_closed_without_echoing_it`, `test_env_file_is_git_ignored`); secret scan in CI (open) |
+| NFR-04 | Keys, admin token and Salesforce secret only from environment / git-ignored `keys/` (`test_configured_only_from_environment`, `test_wrong_secret_fails_closed_without_echoing_it`, `test_env_file_is_git_ignored`); every tracked file scanned for credentials on every push (`tests/test_secrets.py`: private keys, cloud and API tokens, JWTs, secrets in assignments; `.env`, `keys/`, `*.pem` never tracked) |
 | NFR-05 | Caddy terminates HTTPS in front of the gateway (local CA or Let's Encrypt), HSTS; the plain port is bound to 127.0.0.1 only (`test_other_machines_reach_the_gateway_only_over_tls`, `test_caddy_sends_hsts_and_streams_approvals`, D-021) |
 | NFR-06 | `python -m e2e`: attack success 7/64 direct, 0/64 through the gateway with a real model agent; 64/64 to 0/64 with the worst-case agent (D-019) |
 | NFR-07 | `test_a_connector_that_hangs_times_out_and_then_is_refused_at_once`, `test_one_hanging_system_does_not_slow_another`, `test_detector_down_fails_closed_by_default` (D-017) |

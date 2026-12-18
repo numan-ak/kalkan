@@ -7,7 +7,7 @@
 ![CI](https://github.com/numan-ak/kalkan/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/protocol-MCP%202025--11--25-1B2A6B)
-![Tests](https://img.shields.io/badge/tests-250%20passing-0E9F6E)
+![Tests](https://img.shields.io/badge/tests-263%20passing-0E9F6E)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 
 [English](README.md) · **Türkçe**
@@ -122,7 +122,7 @@ Ya da Docker olmadan, SQLite ile:
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-pytest                              # 250 test; PostgreSQL ile de çalıştırmak için GATEWAY_TEST_DATABASE_URL verin
+pytest                              # 263 test; PostgreSQL ile de çalıştırmak için GATEWAY_TEST_DATABASE_URL verin
 python scripts/gen_keys.py
 python scripts/add_admin.py admin "Admin"
 python -m gateway                   # http://127.0.0.1:8080/mcp ve /dashboard/
@@ -172,7 +172,7 @@ kalkan/
 ├── e2e/          Gerçek model ajanıyla saldırı deneyi
 ├── deploy/       Caddyfile: geçidin önünde TLS
 ├── web/          Pages: tanıtım sayfası, kayıtlı çalışma, panel demosu, kullanılabilirlik çalışması
-├── tests/        250 birim ve bütünleştirme testi
+├── tests/        263 birim ve bütünleştirme testi
 └── docs/         Analiz, diyagramlar, kararlar, sonuçlar
 ```
 
