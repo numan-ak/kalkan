@@ -27,6 +27,12 @@ def main() -> None:
     username = sys.argv[1]
     name = " ".join(sys.argv[2:]) or username
     path = Path(os.environ.get("GATEWAY_ADMINS_FILE", ROOT / "keys" / "admins.toml"))
+    if path.is_dir():
+        # Docker creates an empty folder when it is asked to mount a file that does not exist yet
+        if any(path.iterdir()):
+            sys.exit(f"{path} is a folder, not a file; move it away and run this again")
+        path.rmdir()
+        print(f"{path} was an empty folder (left by docker compose); it becomes the accounts file")
     password = getpass.getpass(f"password for {username} (at least {MIN_PASSWORD_LENGTH} characters): ")
     if password != getpass.getpass("again: "):
         sys.exit("the passwords differ; nothing written")
