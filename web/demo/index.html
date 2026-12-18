@@ -246,7 +246,7 @@ const TXT = {
       rate_limit: (s) => `Her ajanın bir çağrı bütçesi var. Hızlı bir seride ${s.burst}. çağrı HTTP 429 alır; her çağrı yine de kaydedilir.` } },
 };
 
-let lang = (navigator.language || "en").toLowerCase().startsWith("tr") ? "tr" : "en";
+let lang = "tr";
 try { lang = localStorage.getItem("kalkan.lang") || lang; } catch {}
 let rec, current = 0, playing = null;
 

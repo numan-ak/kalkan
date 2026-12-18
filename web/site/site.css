@@ -308,3 +308,10 @@ body { padding-top: 0 !important; }
   .sim-counts { grid-template-columns: 1fr 1fr; gap: 6px 18px; }
   .cells { grid-template-columns: repeat(32, 1fr); gap: 2px; }
 }
+/* phones: a hint that the diagram scrolls, and the panel button names what it does there */
+.swipe, .phone-only { display: none; }
+@media (max-width: 719px) {
+  .swipe { display: block; margin: 6px 0 0; font: 500 12px/1.5 var(--mono); color: var(--faint); }
+  .arch-scroll { -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
+  .wide-only { display: none; } .phone-only { display: inline; }
+}

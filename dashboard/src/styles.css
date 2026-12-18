@@ -522,7 +522,9 @@ polyline.draw { stroke-dasharray: 1 1; animation: sweep 1.2s ease-out both; }
   .top .hide-sm { display: none; }
   .page { padding: 18px 14px 50px; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kpi .value { font-size: 23px; }
+  .kpi .value { font-size: 26px; }
+  .kpi { padding-bottom: 32px; }
+  .kpi .spark { height: 24px; }
   .ap { grid-template-columns: 1fr; }
   .alert { grid-template-columns: 4px 1fr; }
   .alert .side-r { grid-column: 2; }

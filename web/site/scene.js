@@ -31,7 +31,7 @@ const CALLS = [
 ];
 
 function webgl() { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } }
-const api = { setMode() {}, sendEmail() {}, setWall() {}, ready: false };
+const api = { setMode() {}, sendEmail() {}, setWall() {}, setBand() {}, ready: false };
 window.KalkanScene = api;
 if (host && webgl()) start();
 
@@ -216,6 +216,8 @@ function start() {
 
   let wall = 1, wallT = 1;
   // the replay stays readable: the stage comes forward only while the wall is down
+  let band = null;
+  api.setBand = (b) => { band = b; };
   api.setWall = (up) => { wallT = up ? 1 : 0; MODES.storm.dim = up ? 0.16 : 0.62; };
   const open = () => wall < 0.5;
   function rogue(a) { // the hijacked agent does what the hidden instruction said
@@ -329,7 +331,9 @@ function start() {
     cam.dist += (mode.dist * (wide ? 1 : mode.phone || 1.55) - cam.dist) * k; cam.look.lerp(look.set(...mode.look), k);
     cam.shift += ((wide ? mode.shift : 0) - cam.shift) * k;
     // on a phone the words sit at the bottom of the screen, so the fort is lifted into the top part
-    cam.rise += ((!wide && mode.dim > 0.9 ? mode.lift || 0.2 : 0) - cam.rise) * k; cam.dim += (mode.dim - cam.dim) * k;
+    // band: the free strip above the words (page.js); the fort's visual middle sits about 6% of the height above the look point
+    const want = !wide && mode.dim > 0.9 ? (band ? (H / 2 - ((band.top + band.bottom) / 2 + 0.06 * H)) / H : mode.lift || 0.2) : 0;
+    cam.rise += (want - cam.rise) * k; cam.dim += (mode.dim - cam.dim) * k;
     host.style.opacity = cam.dim.toFixed(3);
     camera.position.set(cam.look.x + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist, cam.look.y + Math.sin(cam.pitch) * cam.dist, cam.look.z + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist);
     camera.lookAt(cam.look);

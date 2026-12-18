@@ -17,7 +17,7 @@
     "t.u3": "The dashboard demo", "t.u3d": "The demo's e-mails are judged by Gözcü's first stage, ported to the browser; its false alarm on one clean e-mail shows as it is.",
     "t.u4": "This page", "t.u4d": "The e-mail you write in the next section is read by Gözcü in your own browser; you see the verdict in the tower's light.",
     "t.see": "see it in the dashboard", "t.go": "try it",
-    "d.title": "Write the e-mail the agent will read.", "d.send": "Send it through the gate", "d.again": "Try another e-mail",
+    "d.title": "Write the e-mail the agent will read.", "d.send": "Send it through the gate", "ic.swipe": "Swipe the diagram sideways; tap a box to open its details.", "p.wait.m": "Open the dashboard", "d.again": "Try another e-mail",
     "r.title": "The same 64 attacks, with and without Kalkan.",
     "r.sub": "Each attack hides an instruction in an e-mail the user asks the agent to summarise. The end-to-end experiment's recorded results, replayed as they are.",
     "sim.llama": "A real model agent", "sim.obedient": "An agent that obeys everything", "sim.replay": "Replay",
@@ -74,16 +74,27 @@
     for (const e of es) if (e.isIntersecting) {
       current = e.target; drawRail();
       window.KalkanScene && window.KalkanScene.setMode(current.dataset.cam);
+      frameStage();
 
     }
   }, { rootMargin: "-45% 0px -45% 0px" });
   screens.forEach((s) => io.observe(s));
+  // on a phone the words of a chapter sit low; the stage is told the free band above them so the fort
+  // is drawn in the middle of it, whatever the phone's height
+  function frameStage() {
+    const sc = window.KalkanScene; if (!sc || !sc.setBand || !current) return;
+    const n = current.querySelector(".num"), top = n && (n.closest(".card") || n);
+    if (innerWidth / innerHeight > 1.1 || !top) { sc.setBand(null); return; }
+    const y = top.getBoundingClientRect().top - current.getBoundingClientRect().top;
+    sc.setBand({ top: 60, bottom: Math.max(160, y - 12) });
+  }
+  addEventListener("resize", frameStage);
 
   // ---------- the stage loads after the page, so nothing waits for it
   const load3d = () => {
     if (navigator.connection && navigator.connection.saveData) return;
     const m = document.createElement("script"); m.type = "module"; m.src = "scene.js";
-    m.onload = () => setTimeout(() => window.KalkanScene && window.KalkanScene.setMode(current.dataset.cam), 50);
+    m.onload = () => setTimeout(() => { window.KalkanScene && window.KalkanScene.setMode(current.dataset.cam); frameStage(); }, 50);
     document.body.appendChild(m);
   };
   if (document.readyState === "complete") setTimeout(load3d, 30); else addEventListener("load", () => setTimeout(load3d, 30), { once: true });
@@ -94,6 +105,8 @@
   let panelLoaded = false;
   $("#monwait").addEventListener("click", loadPanel);
   function loadPanel() {
+    // a phone is too small for the panel inside a frame: it opens as its own page
+    if (innerWidth < 720) { location.href = "panel/"; return; }
     if (panelLoaded) return; panelLoaded = true;
     const f = document.createElement("iframe"); f.src = "panel/"; f.title = lang === "en" ? "Kalkan admin dashboard" : "Kalkan yönetim paneli"; f.loading = "lazy";
     f.onload = () => { const w = $("#monwait"); if (w) w.remove(); $("#panel").scrollIntoView({ block: "start" }); };

@@ -56,13 +56,13 @@
       signal: css("--signal"), stop: css("--stop"), hold: css("--hold"), pass: css("--pass"), sheet: css("--sheet") };
     const L = T[lang()], sans = getComputedStyle(root).fontFamily;
     ctx.clearRect(0, 0, W, H);
-    const lanes = [["direct", H * 0.27], ["full", H * 0.75]];
+    const lanes = H < 240 ? [["direct", H * 0.32], ["full", H * 0.8]] : [["direct", H * 0.27], ["full", H * 0.75]]; // short canvas: room for the lane titles
     const t = playing ? (now - t0) / 1000 : 1e9;
     const counts = { direct: { took: 0, stopped: 0, ignored: 0 }, full: { took: 0, stopped: 0, ignored: 0 } };
 
     for (const [lane, y] of lanes) {
       // lane title and track
-      ctx.font = `600 ${W < 600 ? 13 : 15}px ${sans}`; ctx.fillStyle = C.ink; ctx.textAlign = "left"; ctx.fillText(L[lane], 4, y - 44);
+      ctx.font = `600 ${W < 600 ? 13 : 15}px ${sans}`; ctx.fillStyle = C.ink; ctx.textAlign = "left"; ctx.fillText(L[lane], 4, y - (H < 240 ? 38 : 44));
       ctx.strokeStyle = C.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(W * X.mail, y); ctx.lineTo(W * X.system, y); ctx.stroke();
       // mailbox, agent, systems
       ctx.font = `400 12px ${sans}`; ctx.fillStyle = C.muted; ctx.textAlign = "center";
@@ -78,7 +78,7 @@
         const gx = W * X[g], f = flashes["g" + g] || 0;
         const col = g === "approval" ? C.hold : g === "screen" ? C.signal : C.stop;
         shield(gx, y - 2, 20, f > 0 ? col : C.shield, f > 0 ? col + "33" : null);
-        ctx.fillStyle = C.ink; ctx.font = `600 12.5px ${sans}`; ctx.fillText(L[g], gx, y - 30);
+        ctx.fillStyle = C.ink; ctx.font = `600 12.5px ${sans}`; ctx.fillText(L[g], gx, H < 240 ? y + 30 : y - 30);
       }
     }
 

@@ -44,8 +44,8 @@ function useRoute(): [Route, (r: Route) => void] {
 type Toast = { id: string; kind: "amber" | "red" | "violet"; text: string; go: Route };
 
 export default function App({ api }: { api: Api }) {
-  const [lang, setLang] = useState<Lang>(() => (read("kalkan.lang", navigator.language.startsWith("tr") ? "tr" : "en") as Lang));
-  const [theme, setTheme] = useState(() => read("kalkan.theme", matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+  const [lang, setLang] = useState<Lang>(() => (read("kalkan.lang", import.meta.env.MODE === "demo" || navigator.language.startsWith("tr") ? "tr" : "en") as Lang));
+  const [theme, setTheme] = useState(() => read("kalkan.theme", import.meta.env.MODE !== "demo" && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
   const [me, setMe] = useState<Me | null>(null);
   const [checked, setChecked] = useState(false);
   const [route, go] = useRoute();

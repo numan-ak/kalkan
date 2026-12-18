@@ -8,10 +8,14 @@ const face = (family: string, weight: number, file: string) => ["latin", "latin-
   `@font-face{font-family:"${family}";font-weight:${weight};font-display:swap;src:url(../fonts/${file}-${r}-${weight}-normal.woff2) format("woff2")${r === "latin" ? "" : ";unicode-range:U+0100-02AF"}}`).join("\n");
 const FACES = [face("Manrope", 400, "manrope"), face("Manrope", 500, "manrope"), face("Manrope", 600, "manrope"), face("Manrope", 700, "manrope"),
   face("Shoulders", 800, "big-shoulders-display"), face("Plex Mono", 400, "ibm-plex-mono"), face("Plex Mono", 500, "ibm-plex-mono")].join("\n");
+// the site's bar is fixed at the top (52px): the panel's own sticky bar and side menu start below it
+const BAR = ".top{top:52px}.side{top:52px;height:calc(100vh - 52px)}"
+  + "@media (max-width:860px){.side{bottom:0;height:auto}.scrim{top:52px}}\n";
+
 const siteNav = (): Plugin => ({
   name: "kalkan-site-nav",
   transformIndexHtml: (html) => html
-    .replace("</head>", "    <style>@view-transition { navigation: auto; }\n" + FACES + "</style>\n  </head>")
+    .replace("</head>", "    <style>@view-transition { navigation: auto; }\n" + FACES + BAR + "</style>\n  </head>")
     .replace("<body>", '<body>\n    <script src="../nav.js" data-page="panel" data-root="../"></script>'),
 });
 
