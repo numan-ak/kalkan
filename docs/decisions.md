@@ -413,5 +413,12 @@ Changes to the original plan and the reasons behind them.
   application); nginx (rejected: certificates by hand; Caddy obtains and renews them); mutual TLS
   for agents (rejected for now: the agent is already bound by a signed token; listed as future
   work).
+- **Checked live** (Docker Desktop, Windows, 18.12.2026): the whole Compose stack came up behind
+  Caddy; `https://localhost:8443/health` answered through Caddy (`Via: 1.1 Caddy`) with
+  `Strict-Transport-Security` and the gateway's own headers, the certificate verified against the
+  copied root. The first run found two faults the static tests had missed, both fixed: a trailing
+  comment in the Dockerfile's `ENV` broke the image build, and Docker created `keys/admins.toml` as
+  a folder when the file did not exist yet. Caddy also advertised HTTP/3 on a port that is not
+  published; it now speaks HTTP/1.1 and HTTP/2 only.
 - **Limits:** the local CA is for a workstation or a lab; HTTP/3 and certificate pinning are not
   configured.

@@ -45,6 +45,7 @@ def test_caddy_sends_hsts_and_streams_approvals():
     assert 'Strict-Transport-Security "max-age=31536000"' in caddyfile
     assert "reverse_proxy gateway:8080" in caddyfile and "flush_interval -1" in caddyfile
     assert "admin off" in caddyfile  # no admin API inside the container
+    assert "protocols h1 h2" in caddyfile  # no HTTP/3 advertised on a port that is not published
 
 
 def test_dockerfile_instructions_carry_no_trailing_comments():

@@ -7,6 +7,10 @@
 #                domain that points at this machine (ports 80 and 443 reachable)
 {
 	admin off
+	servers {
+		# HTTP/3 would need UDP published as well; without it Caddy would advertise a port nobody reaches
+		protocols h1 h2
+	}
 }
 
 {$KALKAN_SITE:localhost} {
