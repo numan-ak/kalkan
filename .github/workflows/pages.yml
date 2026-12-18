@@ -1,4 +1,4 @@
-name: Deploy the playground, the dashboard demo and the user study to GitHub Pages
+name: Deploy the site, the recorded run, the dashboard demo and the user study to GitHub Pages
 
 on:
   push:
@@ -19,12 +19,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Assemble the site (static page + recorded run from scripts/record_demo.py)
+      - name: Assemble the site
         run: |
           mkdir site
-          cp web/demo/index.html web/demo/recording.json site/
-          cp -r web/panel site/panel      # the admin dashboard, demo build (in-browser simulation)
-          cp -r web/study site/study      # the online user study, next to the dashboard demo (same origin)
+          cp -r web/site/. site/                # landing page
+          mkdir site/playground
+          cp web/demo/index.html web/demo/recording.json site/playground/   # recorded gateway run
+          cp -r web/panel site/panel            # the admin dashboard, demo build (in-browser simulation)
+          cp -r web/study site/study            # the online user study, next to the dashboard demo (same origin)
           touch site/.nojekyll
       - uses: actions/upload-pages-artifact@v5
         with:
