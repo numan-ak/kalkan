@@ -112,7 +112,7 @@ function start() {
   torches.forEach((t) => { t.material.map = glowTex; t.material.needsUpdate = true; });
   // the sky: a sun by day, a moon by night, far behind the wall
   const sun = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffc27a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  sun.scale.setScalar(7); sun.position.set(-4, 5, -14); world.add(sun);
+  sun.scale.setScalar(3.2); sun.position.set(6.5, 5, -14); world.add(sun);
   const moon = new THREE.Mesh(new THREE.CircleGeometry(0.75, 48), new THREE.MeshBasicMaterial({ color: 0xf3ede2, transparent: true }));
   moon.position.set(5.5, 5.4, -14); world.add(moon);
   const moonGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xb9c6ff, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -271,6 +271,7 @@ function start() {
   const gateTags = GX.map((x) => tag("s-gate", () => new THREE.Vector3(x, 1.5, 0)));
   const towerTag = tag("s-tower", () => new THREE.Vector3(TX, TOP + 0.5, TZ));
   const agentTags = AGENTS.map((_, i) => tag("s-agent", () => aPos(i).clone().add(new THREE.Vector3(-0.25, 0, 0))));
+  tags.forEach((t) => { if (t.d.classList.contains("s-agent")) t.hide = true; });
   const sysTags = SYSTEMS.map((_, i) => tag("s-sys", () => sPos(i).clone().add(new THREE.Vector3(0.3, 0, 0))));
   const paintLabels = () => {
     const T = L[lang()];
@@ -292,7 +293,7 @@ function start() {
   const MODES = {
     hero:  { yaw: 0.42, pitch: 0.17, dist: 20, look: [0.4, 0.3, -0.6], shift: 0.25, dim: 1 },
     tower: { yaw: -0.62, pitch: 0.06, dist: 17, look: [GX[3], 1.25, -1.6], shift: 0.3, dim: 1 },
-    try:   { yaw: -0.42, pitch: 0.2, dist: 15, look: [0.4, 0.3, -0.7], shift: 0.06, dim: 1 },
+    try:   { yaw: 0.32, pitch: 0.2, dist: 16.5, look: [0.6, 0.3, -0.7], shift: 0.08, dim: 1 },
     far:   { yaw: -0.4, pitch: 0.32, dist: 19, look: [0, 0, -0.5], shift: 0, dim: 0.16 },
     storm: { yaw: 0.25, pitch: 0.3, dist: 18, look: [0, 0.2, -0.6], shift: 0, dim: 0.62 },
   };
@@ -352,7 +353,7 @@ function start() {
     night += ((isNight() ? 1 : 0) - night) * (still ? 1 : Math.min(1, dt * 1.2));
     hemi.intensity = 0.8 + 0.7 * (1 - night); key.intensity = 1.1 + 0.9 * (1 - night); key.color.copy(dayKey).lerp(nightKey, night);
     rim.intensity = 0.4 + 0.6 * night;
-    sun.position.y = -3 + 8.5 * (1 - night); sun.material.opacity = 1 - night;
+    sun.position.y = -3 + 8.5 * (1 - night); sun.material.opacity = 0.75 * (1 - night);
     moon.position.y = -3 + 8.4 * night; moon.material.opacity = night; moonGlow.material.opacity = 0.5 * night;
     torches.forEach((t, i) => { t.material.opacity = night * (0.75 + 0.25 * Math.sin(now / 90 + i * 2.1)); t.scale.setScalar(0.45 + 0.08 * Math.sin(now / 130 + i)); });
     wall += (wallT - wall) * (still ? 1 : Math.min(1, dt * 1.8)); fort.position.y = -2.7 * (1 - wall);
@@ -387,13 +388,13 @@ function start() {
     sysMeshes.forEach((b, i) => (b.rotation.y += dt * (0.25 + i * 0.05)));
     starMesh.rotation.z += dt * 0.15;
     renderer.render(scene, camera);
-    if (cam.dim > 0.5) for (const t of tags) {
+    if (cam.dim > 0.95) for (const t of tags) {
       v.copy(t.get()); world.localToWorld(v); v.project(camera);
       const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
       t.d.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) ${t.off}`;
-      t.d.style.opacity = v.z < 1 && x > -40 && x < W + 40 && (t.d !== scoreTag || scoreTag.dataset.on) ? "" : "0";
+      t.d.style.opacity = v.z < 1 && x > 8 && x < W - 8 && !t.hide && (t.d !== scoreTag || scoreTag.dataset.on) ? "" : "0";
     }
-    labels.style.opacity = cam.dim > 0.5 ? "1" : "0";
+    labels.style.opacity = cam.dim > 0.95 ? "1" : "0";
   }
   if (still) [0, 4, 9, 7].forEach((kk, i) => { const p = spawn(CALLS[kk]); p.phase = "ch"; p.t = [0.9, 0.05, 0.3, 0.6][i]; });
   host.classList.add("live"); api.ready = true;

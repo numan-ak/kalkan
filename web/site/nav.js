@@ -58,7 +58,12 @@
     '.kn .kn-gh{padding:6px 4px;color:var(--kn-muted)} .kn .kn-gh:hover{color:var(--kn-ink)}',
     '.kn a:focus-visible,.kn button:focus-visible{outline:2px solid var(--kn-shield);outline-offset:2px}',
     'body{padding-top:var(--kn-h)} html{scroll-padding-top:calc(var(--kn-h) + 12px)}',
+    '.kn .kn-menu{display:none;align-items:center;gap:6px;border:1px solid var(--kn-rule);background:transparent;color:var(--kn-ink);border-radius:7px;height:32px;padding:0 10px;font:600 13.5px/1 "KN Sans",system-ui,sans-serif;cursor:pointer}',
+    '.kn .kn-menu svg{width:12px;height:12px;transition:transform .2s}',
+    '.kn.open .kn-menu svg{transform:rotate(180deg)}',
     '@media (max-width:760px){.kn .kn-mark span{display:none}.kn .kn-gh{display:none}.kn li a{padding:10px 9px}}',
+    '@media (max-width:640px){.kn .kn-menu{display:inline-flex}.kn ul{display:none;position:fixed;top:calc(var(--kn-h) - 1px);left:0;right:0;flex-direction:column;gap:0;padding:6px 10px 10px;background:var(--kn-bg);border-bottom:1px solid var(--kn-rule);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}',
+    '.kn.open ul{display:flex}.kn li a{padding:13px 10px;font-size:15px}.kn .kn-ind{left:10px;right:auto;width:22px;bottom:4px}}',
     /* the panel is a full height app with a sticky sidebar: give it the room under the bar */
     'html.kn-panel body{box-sizing:border-box;height:100%}',
     'html.kn-panel .side{top:var(--kn-h)!important;height:calc(100vh - var(--kn-h))!important}',
@@ -88,6 +93,7 @@
   }).join("");
   bar.innerHTML =
     '<a class="kn-mark" href="' + root + '">' + shield + "<span>Kalkan</span></a>" +
+    '<button class="kn-menu" type="button" aria-expanded="false"><span class="kn-cur"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>' +
     "<ul>" + items + "</ul>" +
     '<div class="kn-tail">' +
     (controls.indexOf("lang") >= 0 ? '<button class="kn-btn" type="button" data-act="lang"></button>' : "") +
@@ -102,6 +108,7 @@
     var t = T[lang()];
     bar.setAttribute("aria-label", t.nav);
     bar.querySelectorAll("a[data-k]").forEach(function (a) { a.querySelector(".kn-t").textContent = t[a.dataset.k]; });
+    bar.querySelector(".kn-cur").textContent = t[page];
     var lb = bar.querySelector('[data-act="lang"]');
     if (lb) { lb.textContent = lang() === "tr" ? "EN" : "TR"; lb.setAttribute("aria-label", t.lang); }
     var tb = bar.querySelector('[data-act="theme"]');
@@ -113,6 +120,9 @@
   mq.addEventListener("change", paint);
 
   bar.addEventListener("click", function (e) {
+    var m = e.target.closest(".kn-menu");
+    if (m) { var o = bar.classList.toggle("open"); m.setAttribute("aria-expanded", String(o)); return; }
+    if (e.target.closest("a[data-k]")) bar.classList.remove("open");
     var b = e.target.closest("[data-act]");
     if (!b) return;
     if (b.dataset.act === "lang") {
