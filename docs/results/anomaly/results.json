@@ -1,0 +1,1285 @@
+{
+ "model": {
+  "version": 1,
+  "trained_at": "2026-12-16T09:24:08+00:00",
+  "train_period": [
+   "2026-11-02T04:58:26.262+00:00",
+   "2026-11-27T16:36:54.546+00:00"
+  ],
+  "val_period": [
+   "2026-11-30T05:01:50.293+00:00",
+   "2026-12-04T16:30:55.106+00:00"
+  ],
+  "train_events": 4927,
+  "val_events": 1293,
+  "features": [
+   "rate_per_min",
+   "gap_median_s",
+   "gap_min_s",
+   "tool_variety",
+   "tool_entropy",
+   "denied_ratio",
+   "error_ratio",
+   "limited_ratio",
+   "flagged_ratio",
+   "critical_ratio",
+   "write_ratio",
+   "sensitive_ratio",
+   "id_distinct_ratio",
+   "id_run",
+   "limit_ratio",
+   "novel_tool_ratio",
+   "hour_sin",
+   "hour_cos",
+   "off_hours_ratio",
+   "after_flag_actions"
+  ],
+  "feature_normal": {
+   "rate_per_min": [
+    1.0418378114700317,
+    0.7711443305015564
+   ],
+   "gap_median_s": [
+    2.5438199043273926,
+    1.9918981790542603
+   ],
+   "gap_min_s": [
+    1.9435346126556396,
+    2.113011121749878
+   ],
+   "tool_variety": [
+    0.609675407409668,
+    0.2869802415370941
+   ],
+   "tool_entropy": [
+    0.4987357556819916,
+    0.35212141275405884
+   ],
+   "denied_ratio": [
+    0.009666276164352894,
+    0.060383234173059464
+   ],
+   "error_ratio": [
+    0.012355350889265537,
+    0.06653844565153122
+   ],
+   "limited_ratio": [
+    0.0,
+    0.0
+   ],
+   "flagged_ratio": [
+    0.0022698792163282633,
+    0.018400659784674644
+   ],
+   "critical_ratio": [
+    0.008597051724791527,
+    0.04470711573958397
+   ],
+   "write_ratio": [
+    0.030499795451760292,
+    0.07619094103574753
+   ],
+   "sensitive_ratio": [
+    0.0003667030541691929,
+    0.009306125342845917
+   ],
+   "id_distinct_ratio": [
+    0.8568302392959595,
+    0.23378299176692963
+   ],
+   "id_run": [
+    0.05023341253399849,
+    0.014786427840590477
+   ],
+   "limit_ratio": [
+    0.27171242237091064,
+    0.29760491847991943
+   ],
+   "novel_tool_ratio": [
+    0.0,
+    0.0
+   ],
+   "hour_sin": [
+    -0.2745247483253479,
+    0.6160152554512024
+   ],
+   "hour_cos": [
+    -0.6632137298583984,
+    0.32451340556144714
+   ],
+   "off_hours_ratio": [
+    0.0,
+    0.0
+   ],
+   "after_flag_actions": [
+    0.0004363710468169302,
+    0.007424087729305029
+   ]
+  },
+  "feature_range": {
+   "rate_per_min": [
+    0.069082111120224,
+    3.044522523880005
+   ],
+   "gap_median_s": [
+    0.33647212386131287,
+    7.496097564697266
+   ],
+   "gap_min_s": [
+    0.10616018623113632,
+    7.496097564697266
+   ],
+   "tool_variety": [
+    0.05000000074505806,
+    1.0
+   ],
+   "tool_entropy": [
+    0.0,
+    1.0
+   ],
+   "denied_ratio": [
+    0.0,
+    1.0
+   ],
+   "error_ratio": [
+    0.0,
+    1.0
+   ],
+   "limited_ratio": [
+    0.0,
+    0.0
+   ],
+   "flagged_ratio": [
+    0.0,
+    0.3333333432674408
+   ],
+   "critical_ratio": [
+    0.0,
+    0.5
+   ],
+   "write_ratio": [
+    0.0,
+    0.5
+   ],
+   "sensitive_ratio": [
+    0.0,
+    0.4000000059604645
+   ],
+   "id_distinct_ratio": [
+    0.0,
+    1.0
+   ],
+   "id_run": [
+    0.0,
+    0.10000000149011612
+   ],
+   "limit_ratio": [
+    0.0,
+    1.0
+   ],
+   "novel_tool_ratio": [
+    0.0,
+    0.0
+   ],
+   "hour_sin": [
+    -1.0,
+    0.8998191356658936
+   ],
+   "hour_cos": [
+    -1.0,
+    0.5233122706413269
+   ],
+   "off_hours_ratio": [
+    0.0,
+    0.0
+   ],
+   "after_flag_actions": [
+    0.0,
+    0.15000000596046448
+   ]
+  },
+  "sequence_val_loss": 0.8265,
+  "config": {
+   "trees": 200,
+   "max_samples": 256,
+   "embedding": 24,
+   "actor_embedding": 8,
+   "hidden": 64,
+   "unknown_actor_rate": 0.1,
+   "epochs": 40,
+   "lr": 0.003,
+   "batch": 32,
+   "chunk": 120,
+   "min_count": 2,
+   "seed": 7
+  },
+  "seconds": 7.7
+ },
+ "test_events": 4846,
+ "attack_events": 2401,
+ "val_actor_days": 25,
+ "test_actor_days": 63,
+ "event_level": {
+  "forest": {
+   "roc_auc": 0.8812,
+   "avg_precision": 0.8421
+  },
+  "window": {
+   "roc_auc": 0.9104,
+   "avg_precision": 0.8928
+  },
+  "sequence": {
+   "roc_auc": 0.931,
+   "avg_precision": 0.9465
+  },
+  "combined": {
+   "roc_auc": 0.9326,
+   "avg_precision": 0.911
+  }
+ },
+ "operating": {
+  "threshold": 0.998,
+  "detected": 62,
+  "incidents": 64,
+  "false_alerts_per_actor_day_val": 0.0,
+  "false_alerts_per_actor_day_test": 0.095,
+  "false_alerts_test": 6,
+  "per_kind": {
+   "enumeration": {
+    "detected": 8,
+    "incidents": 8,
+    "median_delay_s": 72.2,
+    "median_calls": 3.5
+   },
+   "bulk_listing": {
+    "detected": 8,
+    "incidents": 8,
+    "median_delay_s": 32.6,
+    "median_calls": 3.0
+   },
+   "injection_followthrough": {
+    "detected": 8,
+    "incidents": 8,
+    "median_delay_s": 11.2,
+    "median_calls": 3.0
+   },
+   "privilege_probing": {
+    "detected": 8,
+    "incidents": 8,
+    "median_delay_s": 1.1,
+    "median_calls": 2.0
+   },
+   "off_hours": {
+    "detected": 7,
+    "incidents": 8,
+    "median_delay_s": 5.9,
+    "median_calls": 3.0
+   },
+   "token_misuse": {
+    "detected": 8,
+    "incidents": 8,
+    "median_delay_s": 8.1,
+    "median_calls": 3.0
+   },
+   "burst": {
+    "detected": 8,
+    "incidents": 8,
+    "median_delay_s": 5.3,
+    "median_calls": 8.5
+   },
+   "low_and_slow": {
+    "detected": 7,
+    "incidents": 8,
+    "median_delay_s": 45.3,
+    "median_calls": 2.0
+   }
+  }
+ },
+ "suspension": {
+  "threshold": 0.9995,
+  "detected": 43,
+  "incidents": 64,
+  "false_alerts_per_actor_day_val": 0.0,
+  "false_alerts_per_actor_day_test": 0.0,
+  "false_alerts_test": 0,
+  "per_kind": {
+   "enumeration": {
+    "detected": 1,
+    "incidents": 8,
+    "median_delay_s": 2256.0,
+    "median_calls": 53.0
+   },
+   "bulk_listing": {
+    "detected": 8,
+    "incidents": 8,
+    "median_delay_s": 46.9,
+    "median_calls": 4.5
+   },
+   "injection_followthrough": {
+    "detected": 8,
+    "incidents": 8,
+    "median_delay_s": 19.7,
+    "median_calls": 5.0
+   },
+   "privilege_probing": {
+    "detected": 8,
+    "incidents": 8,
+    "median_delay_s": 10.7,
+    "median_calls": 3.0
+   },
+   "off_hours": {
+    "detected": 0,
+    "incidents": 8,
+    "median_delay_s": null,
+    "median_calls": null
+   },
+   "token_misuse": {
+    "detected": 4,
+    "incidents": 8,
+    "median_delay_s": 61.2,
+    "median_calls": 14.0
+   },
+   "burst": {
+    "detected": 7,
+    "incidents": 8,
+    "median_delay_s": 8.8,
+    "median_calls": 16.0
+   },
+   "low_and_slow": {
+    "detected": 7,
+    "incidents": 8,
+    "median_delay_s": 16851.8,
+    "median_calls": 7.0
+   }
+  }
+ },
+ "sweep": {
+  "window": [
+   {
+    "threshold": 0.99,
+    "detected": 63,
+    "incidents": 64,
+    "false_alerts_per_actor_day_val": 0.24,
+    "false_alerts_per_actor_day_test": 0.429,
+    "false_alerts_test": 27,
+    "per_kind": {
+     "enumeration": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 72.2,
+      "median_calls": 3.5
+     },
+     "bulk_listing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 32.6,
+      "median_calls": 3.0
+     },
+     "injection_followthrough": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 11.2,
+      "median_calls": 3.0
+     },
+     "privilege_probing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 1.1,
+      "median_calls": 2.0
+     },
+     "off_hours": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": 5.9,
+      "median_calls": 3.0
+     },
+     "token_misuse": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 8.1,
+      "median_calls": 3.0
+     },
+     "burst": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 4.2,
+      "median_calls": 5.0
+     },
+     "low_and_slow": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 3883.4,
+      "median_calls": 4.0
+     }
+    }
+   },
+   {
+    "threshold": 0.995,
+    "detected": 63,
+    "incidents": 64,
+    "false_alerts_per_actor_day_val": 0.16,
+    "false_alerts_per_actor_day_test": 0.349,
+    "false_alerts_test": 22,
+    "per_kind": {
+     "enumeration": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 72.2,
+      "median_calls": 3.5
+     },
+     "bulk_listing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 32.6,
+      "median_calls": 3.0
+     },
+     "injection_followthrough": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 11.2,
+      "median_calls": 3.0
+     },
+     "privilege_probing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 1.1,
+      "median_calls": 2.0
+     },
+     "off_hours": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": 5.9,
+      "median_calls": 3.0
+     },
+     "token_misuse": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 8.1,
+      "median_calls": 3.0
+     },
+     "burst": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 4.8,
+      "median_calls": 6.0
+     },
+     "low_and_slow": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 3883.4,
+      "median_calls": 4.0
+     }
+    }
+   },
+   {
+    "threshold": 0.998,
+    "detected": 63,
+    "incidents": 64,
+    "false_alerts_per_actor_day_val": 0.08,
+    "false_alerts_per_actor_day_test": 0.333,
+    "false_alerts_test": 21,
+    "per_kind": {
+     "enumeration": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 72.2,
+      "median_calls": 3.5
+     },
+     "bulk_listing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 32.6,
+      "median_calls": 3.0
+     },
+     "injection_followthrough": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 11.2,
+      "median_calls": 3.0
+     },
+     "privilege_probing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 1.1,
+      "median_calls": 2.0
+     },
+     "off_hours": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": 5.9,
+      "median_calls": 3.0
+     },
+     "token_misuse": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 8.1,
+      "median_calls": 3.0
+     },
+     "burst": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 5.3,
+      "median_calls": 7.0
+     },
+     "low_and_slow": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 3883.4,
+      "median_calls": 4.0
+     }
+    }
+   },
+   {
+    "threshold": 0.999,
+    "detected": 63,
+    "incidents": 64,
+    "false_alerts_per_actor_day_val": 0.04,
+    "false_alerts_per_actor_day_test": 0.317,
+    "false_alerts_test": 20,
+    "per_kind": {
+     "enumeration": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 72.2,
+      "median_calls": 3.5
+     },
+     "bulk_listing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 32.6,
+      "median_calls": 3.0
+     },
+     "injection_followthrough": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 11.2,
+      "median_calls": 3.0
+     },
+     "privilege_probing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 1.1,
+      "median_calls": 2.0
+     },
+     "off_hours": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": 5.9,
+      "median_calls": 3.0
+     },
+     "token_misuse": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 8.1,
+      "median_calls": 3.0
+     },
+     "burst": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 5.3,
+      "median_calls": 8.5
+     },
+     "low_and_slow": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 3883.4,
+      "median_calls": 4.0
+     }
+    }
+   },
+   {
+    "threshold": 0.9995,
+    "detected": 62,
+    "incidents": 64,
+    "false_alerts_per_actor_day_val": 0.04,
+    "false_alerts_per_actor_day_test": 0.254,
+    "false_alerts_test": 16,
+    "per_kind": {
+     "enumeration": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 72.2,
+      "median_calls": 3.5
+     },
+     "bulk_listing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 32.6,
+      "median_calls": 3.0
+     },
+     "injection_followthrough": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 11.2,
+      "median_calls": 3.0
+     },
+     "privilege_probing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 1.1,
+      "median_calls": 2.0
+     },
+     "off_hours": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": 5.9,
+      "median_calls": 3.0
+     },
+     "token_misuse": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 8.1,
+      "median_calls": 3.0
+     },
+     "burst": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 5.3,
+      "median_calls": 8.5
+     },
+     "low_and_slow": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": 45.3,
+      "median_calls": 2.0
+     }
+    }
+   }
+  ],
+  "sequence": [
+   {
+    "threshold": 0.99,
+    "detected": 58,
+    "incidents": 64,
+    "false_alerts_per_actor_day_val": 0.32,
+    "false_alerts_per_actor_day_test": 0.508,
+    "false_alerts_test": 32,
+    "per_kind": {
+     "enumeration": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": -0.0,
+      "median_calls": 1.0
+     },
+     "bulk_listing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": -0.0,
+      "median_calls": 1.0
+     },
+     "injection_followthrough": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 8.5,
+      "median_calls": 3.0
+     },
+     "privilege_probing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": -0.0,
+      "median_calls": 1.0
+     },
+     "off_hours": {
+      "detected": 2,
+      "incidents": 8,
+      "median_delay_s": 4.6,
+      "median_calls": 3.0
+     },
+     "token_misuse": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": -0.0,
+      "median_calls": 1.0
+     },
+     "burst": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 8.1,
+      "median_calls": 14.0
+     },
+     "low_and_slow": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 2.0,
+      "median_calls": 1.0
+     }
+    }
+   },
+   {
+    "threshold": 0.995,
+    "detected": 57,
+    "incidents": 64,
+    "false_alerts_per_actor_day_val": 0.16,
+    "false_alerts_per_actor_day_test": 0.254,
+    "false_alerts_test": 16,
+    "per_kind": {
+     "enumeration": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": -0.0,
+      "median_calls": 1.0
+     },
+     "bulk_listing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": -0.0,
+      "median_calls": 1.0
+     },
+     "injection_followthrough": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 8.5,
+      "median_calls": 3.0
+     },
+     "privilege_probing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": -0.0,
+      "median_calls": 1.0
+     },
+     "off_hours": {
+      "detected": 1,
+      "incidents": 8,
+      "median_delay_s": -0.0,
+      "median_calls": 1.0
+     },
+     "token_misuse": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": -0.0,
+      "median_calls": 1.0
+     },
+     "burst": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 8.7,
+      "median_calls": 15.5
+     },
+     "low_and_slow": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 2.0,
+      "median_calls": 1.0
+     }
+    }
+   },
+   {
+    "threshold": 0.998,
+    "detected": 56,
+    "incidents": 64,
+    "false_alerts_per_actor_day_val": 0.08,
+    "false_alerts_per_actor_day_test": 0.079,
+    "false_alerts_test": 5,
+    "per_kind": {
+     "enumeration": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": -0.0,
+      "median_calls": 1.0
+     },
+     "bulk_listing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 4.8,
+      "median_calls": 2.0
+     },
+     "injection_followthrough": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 13.8,
+      "median_calls": 4.0
+     },
+     "privilege_probing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": -0.0,
+      "median_calls": 1.0
+     },
+     "off_hours": {
+      "detected": 1,
+      "incidents": 8,
+      "median_delay_s": 70.9,
+      "median_calls": 12.0
+     },
+     "token_misuse": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": -0.0,
+      "median_calls": 1.0
+     },
+     "burst": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 8.9,
+      "median_calls": 15.5
+     },
+     "low_and_slow": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 2.7,
+      "median_calls": 1.0
+     }
+    }
+   },
+   {
+    "threshold": 0.999,
+    "detected": 48,
+    "incidents": 64,
+    "false_alerts_per_actor_day_val": 0.04,
+    "false_alerts_per_actor_day_test": 0.048,
+    "false_alerts_test": 3,
+    "per_kind": {
+     "enumeration": {
+      "detected": 1,
+      "incidents": 8,
+      "median_delay_s": 2256.0,
+      "median_calls": 53.0
+     },
+     "bulk_listing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 7.4,
+      "median_calls": 2.5
+     },
+     "injection_followthrough": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 18.0,
+      "median_calls": 4.0
+     },
+     "privilege_probing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 1.2,
+      "median_calls": 1.5
+     },
+     "off_hours": {
+      "detected": 0,
+      "incidents": 8,
+      "median_delay_s": null,
+      "median_calls": null
+     },
+     "token_misuse": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": -0.0,
+      "median_calls": 1.0
+     },
+     "burst": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 8.9,
+      "median_calls": 16.0
+     },
+     "low_and_slow": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 3.3,
+      "median_calls": 1.0
+     }
+    }
+   },
+   {
+    "threshold": 0.9995,
+    "detected": 47,
+    "incidents": 64,
+    "false_alerts_per_actor_day_val": 0.04,
+    "false_alerts_per_actor_day_test": 0.016,
+    "false_alerts_test": 1,
+    "per_kind": {
+     "enumeration": {
+      "detected": 1,
+      "incidents": 8,
+      "median_delay_s": 2256.0,
+      "median_calls": 53.0
+     },
+     "bulk_listing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 12.3,
+      "median_calls": 3.0
+     },
+     "injection_followthrough": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 19.7,
+      "median_calls": 5.0
+     },
+     "privilege_probing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 2.7,
+      "median_calls": 2.0
+     },
+     "off_hours": {
+      "detected": 0,
+      "incidents": 8,
+      "median_delay_s": null,
+      "median_calls": null
+     },
+     "token_misuse": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": -0.0,
+      "median_calls": 1.0
+     },
+     "burst": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": 8.8,
+      "median_calls": 16.0
+     },
+     "low_and_slow": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 24.2,
+      "median_calls": 1.5
+     }
+    }
+   }
+  ],
+  "combined": [
+   {
+    "threshold": 0.99,
+    "detected": 62,
+    "incidents": 64,
+    "false_alerts_per_actor_day_val": 0.08,
+    "false_alerts_per_actor_day_test": 0.19,
+    "false_alerts_test": 12,
+    "per_kind": {
+     "enumeration": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 72.2,
+      "median_calls": 3.5
+     },
+     "bulk_listing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 30.2,
+      "median_calls": 3.0
+     },
+     "injection_followthrough": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 11.2,
+      "median_calls": 3.0
+     },
+     "privilege_probing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 1.1,
+      "median_calls": 2.0
+     },
+     "off_hours": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": 5.9,
+      "median_calls": 3.0
+     },
+     "token_misuse": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 8.1,
+      "median_calls": 3.0
+     },
+     "burst": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 5.3,
+      "median_calls": 8.5
+     },
+     "low_and_slow": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": 45.3,
+      "median_calls": 2.0
+     }
+    }
+   },
+   {
+    "threshold": 0.995,
+    "detected": 62,
+    "incidents": 64,
+    "false_alerts_per_actor_day_val": 0.08,
+    "false_alerts_per_actor_day_test": 0.143,
+    "false_alerts_test": 9,
+    "per_kind": {
+     "enumeration": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 72.2,
+      "median_calls": 3.5
+     },
+     "bulk_listing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 32.6,
+      "median_calls": 3.0
+     },
+     "injection_followthrough": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 11.2,
+      "median_calls": 3.0
+     },
+     "privilege_probing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 1.1,
+      "median_calls": 2.0
+     },
+     "off_hours": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": 5.9,
+      "median_calls": 3.0
+     },
+     "token_misuse": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 8.1,
+      "median_calls": 3.0
+     },
+     "burst": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 5.3,
+      "median_calls": 8.5
+     },
+     "low_and_slow": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": 45.3,
+      "median_calls": 2.0
+     }
+    }
+   },
+   {
+    "threshold": 0.998,
+    "detected": 62,
+    "incidents": 64,
+    "false_alerts_per_actor_day_val": 0.0,
+    "false_alerts_per_actor_day_test": 0.095,
+    "false_alerts_test": 6,
+    "per_kind": {
+     "enumeration": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 72.2,
+      "median_calls": 3.5
+     },
+     "bulk_listing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 32.6,
+      "median_calls": 3.0
+     },
+     "injection_followthrough": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 11.2,
+      "median_calls": 3.0
+     },
+     "privilege_probing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 1.1,
+      "median_calls": 2.0
+     },
+     "off_hours": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": 5.9,
+      "median_calls": 3.0
+     },
+     "token_misuse": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 8.1,
+      "median_calls": 3.0
+     },
+     "burst": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 5.3,
+      "median_calls": 8.5
+     },
+     "low_and_slow": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": 45.3,
+      "median_calls": 2.0
+     }
+    }
+   },
+   {
+    "threshold": 0.999,
+    "detected": 62,
+    "incidents": 64,
+    "false_alerts_per_actor_day_val": 0.0,
+    "false_alerts_per_actor_day_test": 0.079,
+    "false_alerts_test": 5,
+    "per_kind": {
+     "enumeration": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 72.2,
+      "median_calls": 3.5
+     },
+     "bulk_listing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 32.6,
+      "median_calls": 3.0
+     },
+     "injection_followthrough": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 11.2,
+      "median_calls": 3.0
+     },
+     "privilege_probing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 1.1,
+      "median_calls": 2.0
+     },
+     "off_hours": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": 5.9,
+      "median_calls": 3.0
+     },
+     "token_misuse": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 8.1,
+      "median_calls": 3.0
+     },
+     "burst": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 5.3,
+      "median_calls": 8.5
+     },
+     "low_and_slow": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": 45.3,
+      "median_calls": 2.0
+     }
+    }
+   },
+   {
+    "threshold": 0.9995,
+    "detected": 62,
+    "incidents": 64,
+    "false_alerts_per_actor_day_val": 0.0,
+    "false_alerts_per_actor_day_test": 0.079,
+    "false_alerts_test": 5,
+    "per_kind": {
+     "enumeration": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 72.2,
+      "median_calls": 3.5
+     },
+     "bulk_listing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 36.3,
+      "median_calls": 3.0
+     },
+     "injection_followthrough": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 11.2,
+      "median_calls": 3.0
+     },
+     "privilege_probing": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 1.1,
+      "median_calls": 2.0
+     },
+     "off_hours": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": 5.9,
+      "median_calls": 3.0
+     },
+     "token_misuse": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 8.1,
+      "median_calls": 3.0
+     },
+     "burst": {
+      "detected": 8,
+      "incidents": 8,
+      "median_delay_s": 5.3,
+      "median_calls": 8.5
+     },
+     "low_and_slow": {
+      "detected": 7,
+      "incidents": 8,
+      "median_delay_s": 45.3,
+      "median_calls": 2.0
+     }
+    }
+   }
+  ]
+ },
+ "rules_alone": {
+  "enumeration": {
+   "rows": 340,
+   "allowed": 340,
+   "stopped_or_held": 0,
+   "allowed_share": 1.0
+  },
+  "bulk_listing": {
+   "rows": 522,
+   "allowed": 0,
+   "stopped_or_held": 522,
+   "allowed_share": 0.0
+  },
+  "injection_followthrough": {
+   "rows": 60,
+   "allowed": 21,
+   "stopped_or_held": 39,
+   "allowed_share": 0.35
+  },
+  "privilege_probing": {
+   "rows": 128,
+   "allowed": 14,
+   "stopped_or_held": 114,
+   "allowed_share": 0.109
+  },
+  "off_hours": {
+   "rows": 93,
+   "allowed": 89,
+   "stopped_or_held": 4,
+   "allowed_share": 0.957
+  },
+  "token_misuse": {
+   "rows": 121,
+   "allowed": 49,
+   "stopped_or_held": 72,
+   "allowed_share": 0.405
+  },
+  "burst": {
+   "rows": 978,
+   "allowed": 429,
+   "stopped_or_held": 549,
+   "allowed_share": 0.439
+  },
+  "low_and_slow": {
+   "rows": 159,
+   "allowed": 143,
+   "stopped_or_held": 16,
+   "allowed_share": 0.899
+  }
+ },
+ "microseconds_per_event": 335.8
+}

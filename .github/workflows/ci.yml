@@ -8,13 +8,31 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      # the storage tests run on SQLite and on PostgreSQL (D-016)
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: kalkan_test
+          POSTGRES_USER: kalkan
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U kalkan" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      GATEWAY_TEST_DATABASE_URL: postgresql://kalkan:ci-only@localhost:5432/kalkan_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install -r requirements.txt ruff==0.17.6
+      # scikit-learn lets the test compare the NumPy Isolation Forest with the original; the LSTM
+      # test needs PyTorch and is skipped here (anomaly/README.md)
+      - run: pip install -r requirements.txt scikit-learn==1.9.1 ruff==0.17.6
       - name: Lint (PEP 8, NFR-11)
         run: ruff check .
       - name: Tests
         run: pytest -q
+      - name: Penetration test (pentest/README.md), on an emptied database
+        run: |
+          python -c "import os; from gateway.db import Database; d = Database(os.environ['GATEWAY_TEST_DATABASE_URL']); d._script('DROP SCHEMA public CASCADE'); d._script('CREATE SCHEMA public')"
+          python -m pentest --database-url "$GATEWAY_TEST_DATABASE_URL" --out /tmp/pentest

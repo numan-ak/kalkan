@@ -1,0 +1,341 @@
+{
+ "operating_threshold": 0.998,
+ "seeds": [
+  {
+   "seed": 2026,
+   "train_days": 28,
+   "train_events": 4927,
+   "roc_auc": {
+    "forest": 0.8766,
+    "window": 0.9046,
+    "sequence": 0.9322,
+    "combined": 0.9326
+   },
+   "detected": 0.96875,
+   "false_per_actor_day": 0.079,
+   "suspension_detected": 0.765625,
+   "suspension_false_per_actor_day": 0.0,
+   "per_kind": {
+    "enumeration": 1.0,
+    "bulk_listing": 1.0,
+    "injection_followthrough": 1.0,
+    "privilege_probing": 1.0,
+    "off_hours": 0.875,
+    "token_misuse": 1.0,
+    "burst": 1.0,
+    "low_and_slow": 0.875
+   },
+   "us_per_event": 250.5
+  },
+  {
+   "seed": 3026,
+   "train_days": 28,
+   "train_events": 4877,
+   "roc_auc": {
+    "forest": 0.8737,
+    "window": 0.9019,
+    "sequence": 0.9224,
+    "combined": 0.9195
+   },
+   "detected": 0.9375,
+   "false_per_actor_day": 0.081,
+   "suspension_detected": 0.703125,
+   "suspension_false_per_actor_day": 0.0,
+   "per_kind": {
+    "enumeration": 0.875,
+    "bulk_listing": 1.0,
+    "injection_followthrough": 1.0,
+    "privilege_probing": 1.0,
+    "off_hours": 0.75,
+    "token_misuse": 1.0,
+    "burst": 1.0,
+    "low_and_slow": 0.875
+   },
+   "us_per_event": 196.9
+  },
+  {
+   "seed": 4026,
+   "train_days": 28,
+   "train_events": 4736,
+   "roc_auc": {
+    "forest": 0.9029,
+    "window": 0.9147,
+    "sequence": 0.9222,
+    "combined": 0.9316
+   },
+   "detected": 0.90625,
+   "false_per_actor_day": 0.194,
+   "suspension_detected": 0.671875,
+   "suspension_false_per_actor_day": 0.0,
+   "per_kind": {
+    "enumeration": 1.0,
+    "bulk_listing": 1.0,
+    "injection_followthrough": 1.0,
+    "privilege_probing": 1.0,
+    "off_hours": 0.875,
+    "token_misuse": 1.0,
+    "burst": 1.0,
+    "low_and_slow": 0.375
+   },
+   "us_per_event": 214.1
+  },
+  {
+   "seed": 5026,
+   "train_days": 28,
+   "train_events": 4744,
+   "roc_auc": {
+    "forest": 0.9079,
+    "window": 0.9308,
+    "sequence": 0.9401,
+    "combined": 0.947
+   },
+   "detected": 0.96875,
+   "false_per_actor_day": 0.097,
+   "suspension_detected": 0.421875,
+   "suspension_false_per_actor_day": 0.0,
+   "per_kind": {
+    "enumeration": 1.0,
+    "bulk_listing": 1.0,
+    "injection_followthrough": 1.0,
+    "privilege_probing": 1.0,
+    "off_hours": 0.875,
+    "token_misuse": 1.0,
+    "burst": 1.0,
+    "low_and_slow": 0.875
+   },
+   "us_per_event": 235.1
+  },
+  {
+   "seed": 6026,
+   "train_days": 28,
+   "train_events": 4900,
+   "roc_auc": {
+    "forest": 0.8905,
+    "window": 0.9311,
+    "sequence": 0.9326,
+    "combined": 0.9421
+   },
+   "detected": 0.953125,
+   "false_per_actor_day": 0.079,
+   "suspension_detected": 0.25,
+   "suspension_false_per_actor_day": 0.0,
+   "per_kind": {
+    "enumeration": 1.0,
+    "bulk_listing": 1.0,
+    "injection_followthrough": 1.0,
+    "privilege_probing": 1.0,
+    "off_hours": 0.75,
+    "token_misuse": 1.0,
+    "burst": 1.0,
+    "low_and_slow": 0.875
+   },
+   "us_per_event": 222.1
+  }
+ ],
+ "summary": {
+  "detected": {
+   "mean": 0.9469,
+   "std": 0.0261,
+   "min": 0.9062,
+   "max": 0.9688
+  },
+  "false_per_actor_day": {
+   "mean": 0.106,
+   "std": 0.0498,
+   "min": 0.079,
+   "max": 0.194
+  },
+  "suspension_detected": {
+   "mean": 0.5625,
+   "std": 0.2182,
+   "min": 0.25,
+   "max": 0.7656
+  },
+  "suspension_false_per_actor_day": {
+   "mean": 0.0,
+   "std": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "roc_auc_forest": {
+   "mean": 0.8903,
+   "std": 0.0153,
+   "min": 0.8737,
+   "max": 0.9079
+  },
+  "roc_auc_window": {
+   "mean": 0.9166,
+   "std": 0.0139,
+   "min": 0.9019,
+   "max": 0.9311
+  },
+  "roc_auc_sequence": {
+   "mean": 0.9299,
+   "std": 0.0076,
+   "min": 0.9222,
+   "max": 0.9401
+  },
+  "roc_auc_combined": {
+   "mean": 0.9346,
+   "std": 0.0106,
+   "min": 0.9195,
+   "max": 0.947
+  },
+  "per_kind": {
+   "enumeration": {
+    "mean": 0.975,
+    "std": 0.0559,
+    "min": 0.875,
+    "max": 1.0
+   },
+   "bulk_listing": {
+    "mean": 1.0,
+    "std": 0.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "injection_followthrough": {
+    "mean": 1.0,
+    "std": 0.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "privilege_probing": {
+    "mean": 1.0,
+    "std": 0.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "off_hours": {
+    "mean": 0.825,
+    "std": 0.0685,
+    "min": 0.75,
+    "max": 0.875
+   },
+   "token_misuse": {
+    "mean": 1.0,
+    "std": 0.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "burst": {
+    "mean": 1.0,
+    "std": 0.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "low_and_slow": {
+    "mean": 0.775,
+    "std": 0.2236,
+    "min": 0.375,
+    "max": 0.875
+   }
+  }
+ },
+ "learning_curve": [
+  {
+   "seed": 2026,
+   "train_days": 7,
+   "train_events": 1178,
+   "roc_auc": {
+    "forest": 0.8772,
+    "window": 0.9022,
+    "sequence": 0.924,
+    "combined": 0.9276
+   },
+   "detected": 0.96875,
+   "false_per_actor_day": 0.159,
+   "suspension_detected": 0.671875,
+   "suspension_false_per_actor_day": 0.0,
+   "per_kind": {
+    "enumeration": 1.0,
+    "bulk_listing": 1.0,
+    "injection_followthrough": 1.0,
+    "privilege_probing": 1.0,
+    "off_hours": 0.875,
+    "token_misuse": 1.0,
+    "burst": 1.0,
+    "low_and_slow": 0.875
+   },
+   "us_per_event": 197.3
+  },
+  {
+   "seed": 2026,
+   "train_days": 14,
+   "train_events": 2423,
+   "roc_auc": {
+    "forest": 0.8777,
+    "window": 0.9047,
+    "sequence": 0.9223,
+    "combined": 0.9294
+   },
+   "detected": 0.96875,
+   "false_per_actor_day": 0.159,
+   "suspension_detected": 0.6875,
+   "suspension_false_per_actor_day": 0.0,
+   "per_kind": {
+    "enumeration": 1.0,
+    "bulk_listing": 1.0,
+    "injection_followthrough": 1.0,
+    "privilege_probing": 1.0,
+    "off_hours": 0.875,
+    "token_misuse": 1.0,
+    "burst": 1.0,
+    "low_and_slow": 0.875
+   },
+   "us_per_event": 213.8
+  },
+  {
+   "seed": 2026,
+   "train_days": 28,
+   "train_events": 4927,
+   "roc_auc": {
+    "forest": 0.8766,
+    "window": 0.9046,
+    "sequence": 0.9322,
+    "combined": 0.9326
+   },
+   "detected": 0.96875,
+   "false_per_actor_day": 0.079,
+   "suspension_detected": 0.765625,
+   "suspension_false_per_actor_day": 0.0,
+   "per_kind": {
+    "enumeration": 1.0,
+    "bulk_listing": 1.0,
+    "injection_followthrough": 1.0,
+    "privilege_probing": 1.0,
+    "off_hours": 0.875,
+    "token_misuse": 1.0,
+    "burst": 1.0,
+    "low_and_slow": 0.875
+   },
+   "us_per_event": 193.7
+  },
+  {
+   "seed": 2026,
+   "train_days": 56,
+   "train_events": 9630,
+   "roc_auc": {
+    "forest": 0.886,
+    "window": 0.905,
+    "sequence": 0.9386,
+    "combined": 0.9267
+   },
+   "detected": 0.90625,
+   "false_per_actor_day": 0.063,
+   "suspension_detected": 0.734375,
+   "suspension_false_per_actor_day": 0.0,
+   "per_kind": {
+    "enumeration": 1.0,
+    "bulk_listing": 1.0,
+    "injection_followthrough": 1.0,
+    "privilege_probing": 1.0,
+    "off_hours": 0.375,
+    "token_misuse": 1.0,
+    "burst": 1.0,
+    "low_and_slow": 0.875
+   },
+   "us_per_event": 298.2
+  }
+ ]
+}
