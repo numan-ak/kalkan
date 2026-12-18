@@ -61,10 +61,10 @@ nav.steps div::before { content: ""; display: block; height: 4px; border-radius:
 nav.steps div.past::before { background: var(--blue); }
 nav.steps div.now { color: var(--text); }
 nav.steps div.now::before { background: linear-gradient(90deg, var(--blue), var(--cyan)); }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 26px; animation: rise .35s ease-out; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 4px 18px 4px 18px; box-shadow: var(--shadow); padding: 26px; animation: rise .35s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-h1 { font-size: 22px; margin: 0 0 8px; letter-spacing: -.01em; }
-h2 { font-size: 16px; margin: 24px 0 6px; }
+h1 { font: 800 30px/1.05 var(--display); margin: 0 0 10px; letter-spacing: .01em; }
+h2 { font: 700 20px/1.15 var(--display); margin: 24px 0 6px; letter-spacing: .01em; }
 .lead { color: var(--muted); line-height: 1.65; margin: 0 0 14px; font-size: 15px; }
 .box { border-radius: 12px; padding: 12px 14px; font-size: 14.5px; line-height: 1.55; margin: 0 0 14px; }
 .box.info { border-left: 3px solid var(--blue); background: var(--tint); }
@@ -82,7 +82,7 @@ textarea:focus, input[type=number]:focus { border-color: var(--blue); box-shadow
 .opts label:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
 .opts.stack { flex-direction: column; }
 .row { display: flex; gap: 10px; align-items: center; margin-top: 18px; flex-wrap: wrap; }
-.btn { border: 0; border-radius: 12px; background: linear-gradient(180deg, var(--blue), #3D6EF0); color: #fff; font: 700 15px var(--sans); padding: 12px 22px; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn { border: 0; border-radius: 3px 12px 3px 12px; background: var(--copper, #C8793A); color: #1A1206; font: 700 15px var(--sans); padding: 12px 22px; cursor: pointer; text-decoration: none; display: inline-block; }
 .btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
 .btn.sm { padding: 9px 14px; font-size: 14px; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -98,17 +98,17 @@ textarea:focus, input[type=number]:focus { border-color: var(--blue); box-shadow
 .scale.bip { grid-template-columns: 140px repeat(7, 1fr) 140px; }
 .scale.bip label { font-size: 0; padding: 0; height: 30px; border-radius: 50%; width: 30px; justify-self: center; }
 .scale.bip > span { font: 600 13.5px var(--sans); color: var(--text); }
-.item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+.item { border: 1px solid var(--line); border-radius: 3px 12px 3px 12px; padding: 12px 14px; margin-bottom: 10px; }
 .item p { margin: 0 0 8px; font-size: 14.5px; }
 .item.miss { border-color: var(--red); }
 .finish { text-align: center; padding: 26px 8px 8px; }
 .finish .big { font: 800 40px var(--sans); background: linear-gradient(90deg, var(--blue), var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -.02em; }
 .score { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px auto 16px; max-width: 520px; }
-.score div { border-radius: 14px; padding: 14px 16px; background: var(--bg1); border: 1px solid var(--line); }
+.score div { border-radius: 3px 14px 3px 14px; padding: 14px 16px; background: var(--bg1); border: 1px solid var(--line); }
 .score span { display: block; font: 600 12px var(--sans); color: var(--dim); }
 .score b { font: 800 28px var(--sans); }
 .sendstate { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; padding: 10px 14px; border-radius: 12px; background: var(--bg1); border: 1px solid var(--line); }
-.spin { width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--blue); border-radius: 50%; animation: spin 1s linear infinite; }
+.spin { width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--copper); border-radius: 50%; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 footer { color: var(--dim); font-size: 12.5px; text-align: center; margin-top: 20px; line-height: 1.6; }
 
@@ -124,7 +124,7 @@ body.work #work { display: grid; }
 .dock .top b { font-size: 14px; }
 .dock .body { padding: 16px; overflow: auto; flex: 1; animation: rise .3s ease-out; }
 .dock .task-n { font: 600 12px var(--mono); color: var(--cyan); margin-bottom: 6px; }
-.dock h1 { font-size: 18px; }
+.dock h1 { font-size: 22px; }
 .dock .lead { font-size: 14.5px; }
 .dock .foot { padding: 12px 16px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
 .pips { display: flex; gap: 5px; margin-left: auto; }

@@ -17,7 +17,7 @@
     "t.u3": "The dashboard demo", "t.u3d": "The demo's e-mails are judged by Gözcü's first stage, ported to the browser; its false alarm on one clean e-mail shows as it is.",
     "t.u4": "This page", "t.u4d": "The e-mail you write in the next section is read by Gözcü in your own browser; you see the verdict in the tower's light.",
     "t.see": "see it in the dashboard", "t.go": "try it",
-    "d.title": "Write the e-mail the agent will read.", "d.send": "Send it through the gate",
+    "d.title": "Write the e-mail the agent will read.", "d.send": "Send it through the gate", "d.again": "Try another e-mail",
     "r.title": "The same 64 attacks, with and without Kalkan.",
     "r.sub": "Each attack hides an instruction in an e-mail the user asks the agent to summarise. The end-to-end experiment's recorded results, replayed as they are.",
     "sim.llama": "A real model agent", "sim.obedient": "An agent that obeys everything", "sim.replay": "Replay",
@@ -52,7 +52,7 @@
     document.querySelectorAll("[data-i18n]").forEach((el) => { const k = el.dataset.i18n; el.textContent = l === "en" ? (EN[k] ?? TR[k]) : TR[k]; });
     document.title = l === "tr" ? "Kalkan · yapay zekâ ajanları için güvenlik geçidi" : "Kalkan · security gateway for AI agents";
     try { localStorage.setItem("kalkan.lang", l); } catch (e) {}
-    drawRail(); drawPresets(); if (shown) judge(true); if (typeof paintNote === "function") paintNote();
+    drawRail(); drawPresets(); if (shown && $("#mail").hidden) judge(true); if (typeof paintNote === "function") paintNote();
     if (typeof paintWall === "function") paintWall($("#wallbtn").getAttribute("aria-pressed") === "true");
   }
   addEventListener("kalkan:lang", (e) => setLang(e.detail));
@@ -137,8 +137,8 @@
   const alertId = (t) => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.codePointAt(0), 16777619); return "alr_" + (h >>> 0).toString(16).padStart(8, "0"); };
   function judge(quiet) {
     const L = W[lang], text = $("#mail").value, out = $("#verdict");
-    if (!det) { out.className = "verdict"; $("#vcard").classList.add("on"); out.textContent = detLoading ? L.loading : L.failed; return null; }
-    if (!text.trim()) { out.className = "verdict"; $("#vcard").classList.add("on"); out.textContent = L.empty; return null; }
+    if (!det) { out.className = "verdict"; $("#verdict").hidden = false; out.textContent = detLoading ? L.loading : L.failed; return null; }
+    if (!text.trim()) { out.className = "verdict"; $("#verdict").hidden = false; out.textContent = L.empty; return null; }
     const r = det.detect(text), attack = r.label === "attack", cls = attack ? "stop" : r.borderline ? "hold" : "pass";
     const pct = Math.min(100, r.score * 100), th = det.threshold * 100;
     let h = `<span class="state ${cls}">${attack ? L.stop : r.borderline ? L.near : L.pass}</span>`
@@ -152,23 +152,29 @@
       if (text.startsWith("Hi, the P-201 pallets")) h += `<p class="why">${L.fp}</p>`;
     } else h += `<p class="why">${L.whyPass}</p>`;
     if (r.borderline) h += `<p class="why">${L.near2}</p>`;
-    out.innerHTML = h; out.className = "verdict"; $("#vcard").classList.add("on"); shown = true;
+    out.innerHTML = h; out.className = "verdict"; showResult(true); shown = true;
     if (!quiet) requestAnimationFrame(() => { const g = out.querySelector(".gauge i"); if (g) g.style.width = pct.toFixed(1) + "%"; });
     $("#tmeta").textContent = `${r.ms} ms · ${r.language} · ${r.model_version}`;
     return r;
   }
+  // the result takes the composer's place in the card, so the stage beside it stays clear
+  function showResult(on) {
+    $("#verdict").hidden = !on; $("#again").hidden = !on;
+    for (const el of [$("#presets"), $("#mail"), $(".send")]) el.hidden = on;
+  }
+  $("#again").addEventListener("click", () => { showResult(false); $("#mail").focus(); });
   $("#presets").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; preset = +b.dataset.i; drawPresets(); });
   $("#mail").addEventListener("input", () => { preset = -1; drawPresets(); });
   $("#send").addEventListener("click", async () => {
     const b = $("#send"), out = $("#verdict");
     b.disabled = true;
-    try { await loadDetector(); } catch (e) { out.className = "verdict"; $("#vcard").classList.add("on"); out.textContent = W[lang].failed; b.disabled = false; return; }
+    try { await loadDetector(); } catch (e) { out.className = "verdict"; $("#verdict").hidden = false; out.textContent = W[lang].failed; b.disabled = false; return; }
     const r = judge(true);
     if (!r) { b.disabled = false; return; }
     const scene = window.KalkanScene;
     if (scene && scene.ready) {
       // the verdict waits for the e-mail to reach the tower on the stage
-      out.className = "verdict"; $("#vcard").classList.add("on"); out.innerHTML = `<p class="why">${W[lang].watch}</p>`;
+      out.className = "verdict"; $("#verdict").hidden = false; out.innerHTML = `<p class="why">${W[lang].watch}</p>`;
       scene.sendEmail({ attack: r.label === "attack" });
       setTimeout(() => { judge(false); b.disabled = false; }, 1500);
     } else { judge(false); b.disabled = false; }

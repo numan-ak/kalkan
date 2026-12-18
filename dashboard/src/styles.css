@@ -22,7 +22,7 @@
   --copper: #D08A4E;
   --glow: 0 0 0 1px rgba(208, 138, 78, .35), 0 10px 40px -12px rgba(208, 138, 78, .25);
   --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 12px 32px -18px rgba(0, 0, 0, .8);
-  --radius: 14px;
+  --radius: 18px;
   --sans: Manrope, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --display: "Shoulders", "Arial Narrow", Impact, sans-serif;
   --mono: "Plex Mono", "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace;
@@ -134,15 +134,15 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 .two { grid-template-columns: 2fr 1fr; }
 .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .card {
-  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 4px var(--radius) 4px var(--radius); box-shadow: var(--shadow);
   padding: 18px; min-width: 0; position: relative;
 }
-.card h3 { margin: 0 0 2px; font-size: 14.5px; }
+.card h3 { margin: 0 0 2px; font: 700 17px/1.15 var(--display); letter-spacing: .2px; }
 .card .sub { color: var(--dim); font-size: 12.5px; margin-bottom: 14px; }
 .card.hl { box-shadow: var(--glow); border-color: color-mix(in srgb, var(--blue) 40%, var(--line)); }
 .kpi { padding: 16px 16px 14px; overflow: hidden; }
 .kpi .label { color: var(--muted); font-size: 12.5px; display: flex; align-items: center; gap: 7px; }
-.kpi .value { font-size: 28px; font-weight: 700; letter-spacing: -.6px; margin-top: 4px; }
+.kpi .value { font: 800 34px/1.05 var(--display); letter-spacing: .2px; margin-top: 4px; font-variant-numeric: tabular-nums; }
 .kpi .value small { font-size: 14px; color: var(--dim); font-weight: 500; margin-left: 3px; }
 .kpi .trend { font-size: 12px; color: var(--dim); }
 .kpi .spark { position: absolute; right: 0; bottom: 0; left: 0; height: 34px; opacity: .55; pointer-events: none; }
@@ -561,3 +561,8 @@ polyline.draw { stroke-dasharray: 1 1; animation: sweep 1.2s ease-out both; }
 .nav.on::before { background: var(--copper) !important; }
 .brand b { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: .03em; }
 .login h1, .login h2 { font-family: var(--display); font-weight: 800; letter-spacing: .01em; }
+
+/* shared corner language with the site: square where the wall meets the ground */
+.btn { border-radius: 3px 10px 3px 10px; }
+.alert, .evidence, .code, .diff, .score-card { border-top-left-radius: 4px; border-bottom-right-radius: 4px; }
+.kpi .value small { font-family: var(--sans); }

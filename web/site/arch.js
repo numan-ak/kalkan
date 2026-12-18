@@ -34,7 +34,7 @@
       kalkan: "Kalkan",
       name: { agent: "AI agent", endpoint: "MCP endpoint", auth: "Identity", rbac: "Rights", approval: "Approval", connector: "Connectors", screen: "Screening",
               audit: "Audit log", anomaly: "Anomaly module", dashboard: "Dashboard", systems: "ERP · Salesforce · Mail", gozcu: "Gözcü", admin: "Administrator" },
-      sub: { agent: "MCP client", endpoint: "JSON-RPC 2.0", auth: "Ed25519 token", rbac: "agent ∩ user", approval: "a person", connector: "bulkheads", screen: "tool output",
+      sub: { agent: "MCP client", endpoint: "JSON-RPC", auth: "Ed25519", rbac: "agent ∩ user", approval: "a person", connector: "bulkheads", screen: "tool output",
              audit: "append only", anomaly: "IF + LSTM", dashboard: "React", systems: "enterprise systems", gozcu: "injection detector", admin: "decides" },
       text: {
         agent: "Any MCP client. It carries a token signed with Ed25519 that names the agent and the person it acts for; without one nothing happens.",
@@ -63,7 +63,7 @@
       kalkan: "Kalkan",
       name: { agent: "Yapay zekâ ajanı", endpoint: "MCP uç noktası", auth: "Kimlik", rbac: "Yetki", approval: "Onay", connector: "Bağlayıcılar", screen: "Tarama",
               audit: "Denetim kaydı", anomaly: "Anomali modülü", dashboard: "Yönetim paneli", systems: "ERP · Salesforce · Posta", gozcu: "Gözcü", admin: "Yönetici" },
-      sub: { agent: "MCP istemcisi", endpoint: "JSON-RPC 2.0", auth: "Ed25519 belirteci", rbac: "ajan ∩ kullanıcı", approval: "bir kişi", connector: "bölmeler", screen: "araç çıktısı",
+      sub: { agent: "MCP istemcisi", endpoint: "JSON-RPC", auth: "Ed25519", rbac: "ajan ∩ kişi", approval: "bir kişi", connector: "bölmeler", screen: "araç çıktısı",
              audit: "yalnızca ekleme", anomaly: "IF + LSTM", dashboard: "React", systems: "şirket sistemleri", gozcu: "enjeksiyon dedektörü", admin: "karar verir" },
       text: {
         agent: "Herhangi bir MCP istemcisi. Ajanı ve adına çalıştığı kişiyi belirten, Ed25519 ile imzalı bir belirteç taşır; belirteç yoksa hiçbir şey olmaz.",

@@ -360,8 +360,10 @@ function start() {
     if (storm && !still && now > nextStorm) { nextStorm = now + 700 + Math.random() * 500;
       const k = Math.random() < 0.7 ? { a: Math.floor(Math.random() * 3), tool: "mail.read_message", s: 2, end: "clean" } : CALLS[Math.floor(Math.random() * CALLS.length)];
       spawn({ ...k }); }
-    gates.forEach((g, i) => { g.flash = Math.max(0, g.flash - dt * 1.3); const f = g.flash;
-      g.mem.color.copy(C.lapis).lerp(g.flashColor, f); g.mem.opacity = 0.06 + f * 0.5; g.mat.emissiveIntensity = 0.18 + f * 0.45; g.mat.emissive.copy(C.lapis).lerp(g.flashColor, f); });
+    // a gate that acts lights its opening, briefly; the stone only warms a little
+    gates.forEach((g, i) => { g.flash = Math.max(0, g.flash - dt * 2.4); const f = g.flash * g.flash;
+      g.mem.color.copy(C.lapis).lerp(g.flashColor, Math.min(1, g.flash * 1.5)); g.mem.opacity = 0.06 + f * 0.55;
+      g.mat.emissiveIntensity = 0.18 + f * 0.22; g.mat.emissive.copy(C.lapis).lerp(g.flashColor, f * 0.5); });
     // the beam sweeps the road near its gate, and locks on an answer as it comes past
     const steering = host.dataset.mode === "tower" && now - steerAt < 2500;
     if (steering) beamTarget.copy(steer);
