@@ -310,7 +310,8 @@ def create_app(
                     "injection", agent=identity.agent, on_behalf_of=identity.user, tool=name,
                     request_id=None if request_id is None else str(request_id),
                     action="sanitized" if screener.mode == "sanitize" else "blocked",
-                    details={"path": finding.path, "score": finding.score, "excerpt": finding.excerpt},
+                    details={"path": finding.path, "score": finding.score, "excerpt": finding.excerpt,
+                             **({"evidence": finding.evidence} if finding.evidence else {})},
                 ).id
 
             screening = screener.screen(spec, output, raise_alert)

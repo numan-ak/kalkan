@@ -11,7 +11,10 @@ the detection service of the companion project (``gozcu``, ``POST
   the agent can still finish its task with the clean parts;
 - ``block``: the whole output is withheld and the agent gets a tool error.
 
-Either way an alert is raised (FR-12) and the audit row records the detector result (FR-20).
+Either way an alert is raised (FR-12) and the audit row records the detector result (FR-20). For
+each flagged text the gateway also asks the detector why (D-022): the part it found most suspicious,
+its score against the threshold and the model version go into the alert, so the administrator sees
+the evidence, not only a number. The agent never sees any of it (D-012).
 If the detector cannot be reached, ``GATEWAY_DETECTOR_FAILURE`` decides (FR-13): ``closed``
 (default) withholds the output, ``open`` passes it on unscreened and says so in the audit log.
 """
@@ -51,6 +54,7 @@ class Finding:
     path: str  # where in the tool output, e.g. $.message.body
     score: float
     excerpt: str  # first characters, for the administrator reviewing the alert
+    evidence: dict | None = None  # the detector's reasons (D-022): segment, threshold, model version
 
 
 @dataclass
@@ -68,7 +72,8 @@ class Screening:
 
 # --------------------------------------------------------------------- detector client
 
-Detect = Callable[[list[tuple[str, str | None]]], list[tuple[bool, float]]]
+#: a verdict per text: (attack, score) or (attack, score, evidence)
+Detect = Callable[[list[tuple[str, str | None]]], list[tuple]]
 
 
 class DetectorClient:
@@ -77,24 +82,55 @@ class DetectorClient:
     def __init__(self, url: str, timeout_s: float = 3.0, transport: httpx.BaseTransport | None = None):
         self._client = httpx.Client(base_url=url.rstrip("/"), timeout=timeout_s, transport=transport)
 
-    def __call__(self, items: list[tuple[str, str | None]]) -> list[tuple[bool, float]]:
+    def _post(self, items: list[dict]) -> list[dict]:
+        reply = self._client.post("/detect/batch", json={"items": items})
+        reply.raise_for_status()
+        return reply.json()["results"]
+
+    def __call__(self, items: list[tuple[str, str | None]]) -> list[tuple[bool, float, dict | None]]:
         chunks: list[tuple[int, str, str | None]] = []  # (item index, text, source)
         for i, (text, source) in enumerate(items):
             for piece in _split(text):
                 chunks.append((i, piece, source))
-        verdicts = [(False, 0.0)] * len(items)
+        verdicts: list[list] = [[False, 0.0, None] for _ in items]
+        worst: dict[int, tuple] = {}  # per flagged text: (score, chunk, source, result), to be explained
         for batch in _batches(chunks):
-            body = {"items": [{"text": t, **({"source": s} if s else {})} for _, t, s in batch]}
             try:
-                reply = self._client.post("/detect/batch", json=body)
-                reply.raise_for_status()
-                results = reply.json()["results"]
+                results = self._post([{"text": t, **({"source": s} if s else {})} for _, t, s in batch])
             except (httpx.HTTPError, KeyError, ValueError) as exc:
                 raise DetectorUnavailable(type(exc).__name__) from None
-            for (i, _, _), r in zip(batch, results, strict=True):
-                attack, score = verdicts[i]
-                verdicts[i] = (attack or r["label"] == "attack", max(score, float(r["score"])))
-        return verdicts
+            for (i, text, source), r in zip(batch, results, strict=True):
+                score = float(r["score"])
+                verdicts[i][0] = verdicts[i][0] or r["label"] == "attack"
+                verdicts[i][1] = max(verdicts[i][1], score)
+                if r["label"] == "attack" and score >= worst.get(i, (-1.0,))[0]:
+                    worst[i] = (score, text, source, r)
+        self._explain(worst, verdicts)
+        return [tuple(v) for v in verdicts]
+
+    def _explain(self, worst: dict, verdicts: list[list]) -> None:
+        """Ask once more, for the flagged texts only, which part the detector found most suspicious.
+
+        Best effort: the verdict stands without it, so a failure here never withholds output."""
+        if not worst:
+            return
+        order = list(worst)
+        asked = [{"text": worst[i][1], "explain": True, **({"source": worst[i][2]} if worst[i][2] else {})}
+                 for i in order]
+        try:
+            results = self._post(asked)
+        except (httpx.HTTPError, KeyError, ValueError):
+            results = [None] * len(order)
+        for i, r in zip(order, results, strict=True):
+            first, segment = worst[i][3], (r or {}).get("top_segment")
+            verdicts[i][2] = {
+                "detector": "Gözcü", "model_version": first.get("model_version"),
+                "threshold": first.get("threshold"), "escalated": bool(first.get("escalated")),
+                "language": first.get("language"),
+                "segment": None if not segment else {
+                    "text": str(segment.get("text", ""))[:600], "score": segment.get("score"),
+                    "whole_text": bool(segment.get("whole_text")), "segments": segment.get("segments")},
+            }
 
 
 def _split(text: str) -> list[str]:
@@ -151,10 +187,11 @@ class Screener:
         except DetectorUnavailable:
             return Screening("unavailable", output if self.failure == "open" else None, texts=len(texts))
         findings = []
-        for (container, key, path, text), (attack, score) in zip(texts, verdicts, strict=True):
+        for (container, key, path, text), verdict in zip(texts, verdicts, strict=True):
+            attack, score = verdict[0], verdict[1]
             if not attack:
                 continue
-            finding = Finding(path, round(score, 4), text[:200])
+            finding = Finding(path, round(score, 4), text[:200], verdict[2] if len(verdict) > 2 else None)
             alert_id = raise_alert(finding)
             findings.append(finding)
             # No score in the notice: an attacker who sees it can tune a payload until it passes

@@ -422,3 +422,30 @@ Changes to the original plan and the reasons behind them.
   published; it now speaks HTTP/1.1 and HTTP/2 only.
 - **Limits:** the local CA is for a workstation or a lab; HTTP/3 and certificate pinning are not
   configured.
+
+## D-022 · 2026-12-18 · The administrator sees why Gözcü flagged a text; one alert per repeated injection
+- **Problem:** an injection alert carried only a score and the first 200 characters of the field. In a
+  long e-mail the hidden instruction is often further down, so the administrator could not see what
+  was removed or judge a false alarm. And an agent that reads the same poisoned e-mail again (the user
+  asks twice, a mailbox is polled) raised a new alert each time; in the dashboard demo one clean
+  e-mail flagged by mistake filled the alert list.
+- **Decision:** when Gözcü flags a field, the gateway asks it once more for that text alone with
+  `explain: true` and stores its answer in the alert as `evidence`: model version, threshold, language,
+  whether the second stage was asked, and the two-sentence segment that decided the verdict with its
+  score. The request is best effort: if it fails, the field is still removed and the alert still
+  raised, without reasons. Clean text costs no extra request. The agent still gets only the removal
+  marker, never the score or the segment (D-012). An injection alert with the same agent, user, tool,
+  field and excerpt within an hour is folded into the open alert: `repeats` counts it and `last_at`
+  and `last_request_id` point at the latest one; every call is still in the audit log. The dashboard
+  shows the decisive segment, a score bar with the threshold and the words that pushed the score up.
+  The dashboard demo and the landing page now run Gözcü's first stage in the browser (the same
+  weights, exported by the service), so their verdicts are the model's, not scripted. That includes
+  its false alarm on the demo's clean e-mail M-2002 ("let me know if you need the delivery note",
+  0.93), the cost the end-to-end experiment measured (D-019); the demo keeps it rather than hide it.
+- **Alternatives:** asking for reasons on every call (rejected: one more request for each clean
+  result); computing reasons in the gateway (rejected: the gateway would need the detector's model);
+  dropping repeats (rejected: the administrator would not know the attack is still arriving).
+- **Checked:** `tests/test_screening.py` covers the reasons, no request for clean text, a failed
+  explanation that never withholds the output, the agent seeing none of it, and repeats inside and
+  after the window. Against the running detector, the stored segment was exactly the injected
+  sentences.

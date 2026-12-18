@@ -7,7 +7,7 @@
 ![CI](https://github.com/numan-ak/kalkan/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/protocol-MCP%202025--11--25-1B2A6B)
-![Tests](https://img.shields.io/badge/tests-263%20passing-0E9F6E)
+![Tests](https://img.shields.io/badge/tests-269%20passing-0E9F6E)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 
 [English](README.md) · **Türkçe**
@@ -76,7 +76,10 @@ biten temiz bir e-posta saldırı sanıldı.
    bölmesinde, zaman aşımıyla.
 6. **Tara.** Sonuçtaki serbest metin, ajan okumadan önce Türkçe ve İngilizce istem enjeksiyonu
    dedektörü [Gözcü](https://github.com/numan-ak/gozcu)'den geçer. Dedektör çalışmıyorsa geçit
-   güvenli tarafta kalır ve metni vermez.
+   güvenli tarafta kalır ve metni vermez. İşaretlenen alan değiştirilir; yöneticinin uyarısı kararı
+   veren iki cümleyi ve skoru yükselten kelimeleri gösterir, ajan ikisini de görmez.
+   [Proje sitesinde deneyin](https://numan-ak.github.io/kalkan/#try): dedektörün ilk aşaması
+   tarayıcınızda çalışır.
 
 Her karar değiştirilemez bir denetim kaydına yazılır (kişisel veriler maskelenir, güncelleme ve
 silmeyi veritabanının kendisi reddeder). Anomali modülü kaydı ajan bazında puanlar ve iki modelin
@@ -91,12 +94,15 @@ de olağan dışı bulduğu ajanı askıya alır.
 
 <p align="center"><img src="docs/media/dashboard.png" alt="Kalkan yönetim paneli, genel bakış" width="100%"></p>
 
-Genel bakış, canlı trafik, onaylar, enjeksiyon ve davranış uyarıları, askıya almalar, denetim kaydı
+Genel bakış, her çağrının geçidin denetimlerinden geçişini çizen topolojiyle canlı trafik, onaylar,
+dedektörün gerekçeleriyle enjeksiyon uyarıları, davranış uyarıları, askıya almalar, denetim kaydı
 ve erişim politikaları. Politikalar tarayıcıda düzenlenir: düzenleyici, kaydetmeden önce
 değişikliğin etkileyeceği her kararı gösterir, her sürüm saklanır, geri dönmek tek tıktır. Kişisel
 giriş, sıkı CSP, Türkçe ve İngilizce, açık ve koyu tema.
 **[Demoyu deneyin](https://numan-ak.github.io/kalkan/panel/)**: geçidin kendi politika kurallarını
-benzetilmiş trafikte tarayıcınızda çalıştırır; herhangi bir kullanıcı adıyla girilir.
+benzetilmiş trafikte tarayıcınızda çalıştırır, e-postaları Gözcü'nün ilk aşaması değerlendirir;
+herhangi bir kullanıcı adıyla girilir. Uyarılar arasında dedektörün temiz bir e-postada verdiği
+gerçek bir yanlış alarm da var.
 
 ## Hızlı başlangıç
 
@@ -122,7 +128,7 @@ Ya da Docker olmadan, SQLite ile:
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-pytest                              # 263 test; PostgreSQL ile de çalıştırmak için GATEWAY_TEST_DATABASE_URL verin
+pytest                              # 269 test; PostgreSQL ile de çalıştırmak için GATEWAY_TEST_DATABASE_URL verin
 python scripts/gen_keys.py
 python scripts/add_admin.py admin "Admin"
 python -m gateway                   # http://127.0.0.1:8080/mcp ve /dashboard/
@@ -172,7 +178,7 @@ kalkan/
 ├── e2e/          Gerçek model ajanıyla saldırı deneyi
 ├── deploy/       Caddyfile: geçidin önünde TLS
 ├── web/          Pages: tanıtım sayfası, kayıtlı çalışma, panel demosu, kullanılabilirlik çalışması
-├── tests/        263 birim ve bütünleştirme testi
+├── tests/        269 birim ve bütünleştirme testi
 └── docs/         Analiz, diyagramlar, kararlar, sonuçlar
 ```
 

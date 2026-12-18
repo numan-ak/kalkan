@@ -6,7 +6,10 @@ rows the gateway wrote to ``web/demo/recording.json``. The playground replays th
 
     python scripts/gen_keys.py
     GATEWAY_AUDIT_DB=demo_audit.db GATEWAY_DETECTOR_URL=http://127.0.0.1:8000 python -m gateway
-    python scripts/record_demo.py --audit-db demo_audit.db --detector "Gözcü 0.3 (TF-IDF + SVM stage)"
+    python scripts/record_demo.py --audit-db demo_audit.db --detector "Gözcü 0.5 (first stage)"
+
+Start the gateway with GATEWAY_ANOMALY_SUSPEND=off so the anomaly module reports instead of suspending the
+session after the denied bulk export; the later scenarios then run as written.
 """
 
 import argparse

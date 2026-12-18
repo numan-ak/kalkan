@@ -1,6 +1,6 @@
 [project]
 name = "mcp-agent-gateway"
-version = "0.4.0.dev0"
+version = "0.4.0"
 description = "Zero-trust MCP gateway between AI agents and enterprise systems"
 readme = "README.md"
 license = "MIT"

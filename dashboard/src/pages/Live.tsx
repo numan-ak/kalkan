@@ -4,6 +4,7 @@ import { useT } from "../i18n";
 import type { AuditRecord } from "../types";
 import { DecisionChip, Drawer, Empty, RecordDetail, Who, reasonText } from "../components/ui";
 import * as I from "../components/icons";
+import Topology from "../components/Topology";
 
 const KEEP = 200;
 const FILTERS = ["all", "allow", "deny", "critical"] as const;
@@ -59,6 +60,7 @@ export default function Live({ api }: { api: Api }) {
           <button className="btn" onClick={() => setPaused(!paused)}>{paused ? <><I.Play size={15} />{t("live.resume")}</> : <><I.Pause size={15} />{t("live.pause")}</>}</button>
         </div>
       </div>
+      <div className="card topo-card"><Topology rows={rows} fresh={fresh} paused={paused} /></div>
       <div className="card" style={{ padding: "14px 6px 6px" }}>
         {shown.length ? (
           <div className="scroll-x">

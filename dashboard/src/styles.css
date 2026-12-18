@@ -269,6 +269,23 @@ textarea.input { height: auto; padding: 9px 11px; resize: vertical; }
 .ameta { display: flex; gap: 16px; color: var(--muted); font-size: 13px; margin: 8px 0 0; flex-wrap: wrap; }
 .ameta span { display: inline-flex; align-items: center; gap: 5px; }
 .ameta b { color: var(--text); font-weight: 600; }
+.evidence { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: color-mix(in srgb, var(--panel2) 70%, transparent); }
+.ev-head { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); }
+.ev-head .tag { margin-left: auto; }
+.ev-label { font-size: 12px; color: var(--dim); margin: 10px 0 6px; }
+.alert .excerpt.ev-seg { margin: 0; border-left: 3px solid var(--red); }
+.ev-meter { margin-top: 10px; }
+.ev-track { position: relative; height: 8px; border-radius: 4px; background: var(--line); }
+.ev-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--amber), var(--red)); }
+.ev-th { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); border-radius: 1px; }
+.ev-legend { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; font-family: var(--mono); }
+.ev-words { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; font-size: 12px; color: var(--dim); }
+.ev-words span { margin-right: 4px; }
+.ev-words code { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+.ev-note { font-size: 12.5px; color: var(--amber); margin-top: 8px; }
+.ev-more { margin-top: 10px; background: none; border: 0; padding: 0; color: var(--blue); font-size: 12.5px; cursor: pointer; }
+.ev-more:hover { text-decoration: underline; }
+.alert .excerpt.ev-context { margin-top: 8px; opacity: .85; }
 .afoot { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; color: var(--dim); font-size: 12.5px; margin-top: 10px; }
 .afoot span { display: inline-flex; align-items: center; gap: 6px; }
 .alink { color: var(--blue); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-weight: 600; }
@@ -491,3 +508,10 @@ textarea.input { height: auto; padding: 9px 11px; resize: vertical; }
   .table.responsive td { border: 0; padding: 0; }
   .table.responsive td.hide-sm { display: none; }
 }
+
+/* live topology */
+.topo-card { margin-bottom: 16px; padding: 14px 16px 12px; }
+.topo canvas { display: block; width: 100%; height: 250px; font-family: var(--sans); }
+.topo-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+.topo-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+@media (max-width: 640px) { .topo canvas { height: 210px; } }

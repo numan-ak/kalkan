@@ -7,7 +7,7 @@
 ![CI](https://github.com/numan-ak/kalkan/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/protocol-MCP%202025--11--25-1B2A6B)
-![Tests](https://img.shields.io/badge/tests-263%20passing-0E9F6E)
+![Tests](https://img.shields.io/badge/tests-269%20passing-0E9F6E)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 
 **English** · [Türkçe](README.tr.md)
@@ -76,7 +76,10 @@ clean e-mail ending in a request was taken for an attack.
    own bulkhead with a timeout.
 6. **Screen.** Free text in the result goes through [Gözcü](https://github.com/numan-ak/gozcu), the
    Turkish and English prompt injection detector, before the agent reads it. If the detector is
-   down, the gateway fails closed.
+   down, the gateway fails closed. A flagged field is replaced; the administrator's alert shows the
+   two sentences that decided it and the words behind the score, and the agent sees neither.
+   [Try it on the project site](https://numan-ak.github.io/kalkan/#try): the detector's first stage
+   runs in your browser.
 
 Every decision is written to an append-only audit log (personal data masked, the database itself
 refuses updates and deletes). The anomaly module scores the log per agent and suspends an agent
@@ -91,12 +94,14 @@ whose behaviour both models find abnormal.
 
 <p align="center"><img src="docs/media/dashboard.png" alt="Kalkan admin dashboard, overview" width="100%"></p>
 
-Overview, live traffic, approvals, injection and behaviour alerts, suspensions, the audit log and
+Overview, live traffic with a topology of every call crossing the gateway's checks, approvals,
+injection alerts with the detector's reasons, behaviour alerts, suspensions, the audit log and
 access policies. Policies are edited in the browser: the editor shows every decision a change
 would change before it is saved, every version is kept, and going back is one click. Personal
 log-in, strict CSP, Turkish and English, light and dark.
 **[Try the demo](https://numan-ak.github.io/kalkan/panel/)**: it runs the gateway's own policy
-rules on simulated traffic in your browser; any username works.
+rules on simulated traffic in your browser, with Gözcü's first stage judging the e-mails; any
+username works. Its alerts include a real false alarm the detector makes on one clean e-mail.
 
 ## Quick start
 
@@ -122,7 +127,7 @@ Or without Docker, on SQLite:
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-pytest                              # 263 tests; set GATEWAY_TEST_DATABASE_URL to run them on PostgreSQL too
+pytest                              # 269 tests; set GATEWAY_TEST_DATABASE_URL to run them on PostgreSQL too
 python scripts/gen_keys.py
 python scripts/add_admin.py admin "Admin"   # dashboard account (asks for a password)
 python -m gateway                   # http://127.0.0.1:8080/mcp and /dashboard/
@@ -172,7 +177,7 @@ kalkan/
 ├── e2e/          Attack experiment with a real model agent
 ├── deploy/       Caddyfile: TLS in front of the gateway
 ├── web/          Pages: landing page, recorded run, dashboard demo, usability study
-├── tests/        263 unit and integration tests
+├── tests/        269 unit and integration tests
 └── docs/         Analysis, diagrams, decisions, results
 ```
 
