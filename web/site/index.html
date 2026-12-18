@@ -25,7 +25,6 @@
 <div class="stage" id="stage" aria-hidden="true"></div>
 
 <nav class="rail" aria-label="Bölümler" id="rail"></nav>
-<button class="sound" id="sound" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span data-i18n="snd.off">Ses kapalı</span></button>
 
 <main>
   <section class="screen" id="sur" data-cam="hero" data-label="Sur" data-label-en="The wall">
@@ -124,7 +123,7 @@
       <p class="lede wide" data-i18n="p.lede">Yönetim paneli burada canlı çalışıyor: veriler tarayıcınızda benzetiliyor, kurallar geçidin kendisinden. Herhangi bir kullanıcı adı ve en az dört karakterlik bir parolayla girin.</p>
       <div class="monitor">
         <div class="bar"><i></i><i></i><i></i><span>kalkan / panel</span><a href="panel/" data-i18n="p.full">Tam ekran aç</a></div>
-        <div class="wait" id="monwait" data-i18n="p.wait">Panel yükleniyor…</div>
+        <button class="wait" id="monwait" type="button"><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span data-i18n="p.wait">Paneli burada başlatın</span></button>
       </div>
       <div class="side-links"><a href="playground/" data-i18n="p.pg">Kayıtlı akış</a><span data-i18n="p.pgd">gerçek geçidin ürettiği her istek, cevap ve denetim satırı</span></div>
     </div>

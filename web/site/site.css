@@ -259,14 +259,7 @@ footer { margin-top: min(26px, 2.6svh); padding-top: 16px; border-top: 1px solid
 .hint::before { content: ""; width: 8px; height: 8px; margin-top: 5px; transform: rotate(45deg); background: var(--signal); flex: none; }
 .s-tag.s-score { font: 500 13px var(--mono); color: var(--signal); background: var(--glass); border: 1px solid var(--signal); padding: 3px 8px; border-radius: 3px; transition: opacity .2s; }
 .s-tag.s-score.bad { color: var(--stop); border-color: var(--stop); }
-/* sound, off until asked for */
-.sound { position: fixed; left: 16px; bottom: 16px; z-index: 30; display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--rule); background: var(--glass); color: var(--faint); font: 500 12.5px var(--mono); padding: 7px 11px; border-radius: 999px; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.sound svg { width: 16px; height: 16px; }
-.sound .w { opacity: .25; }
-.sound[aria-pressed="true"] { color: var(--ink); border-color: var(--copper); }
-.sound[aria-pressed="true"] .w { opacity: 1; }
-.sound.in-bar { position: static; height: 30px; padding: 0 10px; border-radius: 7px; font-size: 12px; }
-@media (max-width: 900px) { .sound span { display: none; } }
+
 
 /* presentation mode (P): chapters snap one by one, the bar and the rail step aside, notes for the speaker */
 html.present { scroll-snap-type: y mandatory; }
@@ -288,3 +281,12 @@ html.present body { padding-top: 0 !important; }
   .hint { position: static; margin-top: 12px; max-width: none; }
   #sur .btns { margin-top: 16px; } #sur .btn { padding: 11px 16px; font-size: 14.5px; }
 }
+/* every chapter carries its own room for the bar, so a jump lands the chapter exactly on the screen */
+html { scroll-padding-top: 0 !important; }
+body { padding-top: 0 !important; }
+
+.monitor .wait { width: 100%; border: 0; cursor: pointer; gap: 14px; place-content: center; justify-items: center; font: 600 15px var(--sans); color: var(--ink);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--copper) 16%, transparent), transparent 60%), var(--sheet2); }
+.monitor .wait .play { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--copper); color: #1A1206; transition: transform .2s; }
+.monitor .wait .play svg { width: 26px; height: 26px; margin-left: 3px; }
+.monitor .wait:hover .play { transform: scale(1.08); }

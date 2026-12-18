@@ -26,7 +26,7 @@
     "arch.title": "Inside Kalkan.",
     "p.title": "The screen of the person who decides.",
     "p.lede": "The admin dashboard, running live here: the data is simulated in your browser, the rules are the gateway's own. Any username and a password of at least four characters will do.",
-    "p.full": "Open full screen", "p.wait": "Loading the dashboard…", "p.pg": "Recorded run", "p.pgd": "every request, reply and audit row a real gateway produced",
+    "p.full": "Open full screen", "p.wait": "Start the dashboard here", "p.pg": "Recorded run", "p.pgd": "every request, reply and audit row a real gateway produced",
     "m.title": "Measured, not assumed.",
     "m.e2e": "of 64 attacks on a real model agent took effect: 7 connected directly, none through Kalkan. The cost: one of eight routine tasks hit a false alarm.",
     "m.pen": "attacks on the gateway itself stopped: forged tokens, privilege escalation, approval replay, malformed input, audit outage.",
@@ -38,7 +38,7 @@
     "run.gozcu": "Kalkan's watchtower: the Turkish and English prompt injection detector.",
     "run.code": "Source code", "run.code.d": "Gateway, dashboard, anomaly module, tests and reports; MIT licence.",
     "t.hint": "Steer the tower's light with your mouse or finger: the answer it falls on shows its Gözcü score.",
-    "w.down": "Take the wall down", "w.up": "Raise the wall", "snd.off": "Sound off", "snd.on": "Sound on",
+    "w.down": "Take the wall down", "w.up": "Raise the wall",
     "run.c1": "# gateway, database and dashboard", "run.c2": "# the attacks, the load and the agent experiment", "foot.by": "Built by Numan Ak.", "foot.p": "Press P to present.",
   };
   const TR = {};
@@ -53,7 +53,7 @@
     document.title = l === "tr" ? "Kalkan · yapay zekâ ajanları için güvenlik geçidi" : "Kalkan · security gateway for AI agents";
     try { localStorage.setItem("kalkan.lang", l); } catch (e) {}
     drawRail(); drawPresets(); if (shown) judge(true); if (typeof paintNote === "function") paintNote();
-    if (typeof paintSound === "function") { paintSound(); paintWall($("#wallbtn").getAttribute("aria-pressed") === "true"); }
+    if (typeof paintWall === "function") paintWall($("#wallbtn").getAttribute("aria-pressed") === "true");
   }
   addEventListener("kalkan:lang", (e) => setLang(e.detail));
   addEventListener("kalkan:theme", (e) => { html.dataset.theme = e.detail; });
@@ -64,11 +64,17 @@
   function drawRail() {
     $("#rail").innerHTML = screens.map((s, i) => `<a href="#${s.id}" aria-current="${s === current}"><span>${String(i + 1).padStart(2, "0")} ${lang === "en" ? s.dataset.labelEn : s.dataset.label}</span><i></i></a>`).join("");
   }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]'); if (!a) return;
+    const t = document.getElementById(a.getAttribute("href").slice(1)); if (!t || !t.classList.contains("screen")) return;
+    e.preventDefault(); t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    history.replaceState(null, "", "#" + t.id);
+  });
   const io = new IntersectionObserver((es) => {
     for (const e of es) if (e.isIntersecting) {
       current = e.target; drawRail();
       window.KalkanScene && window.KalkanScene.setMode(current.dataset.cam);
-      if (current.id === "panel" || current.id === "olcum") loadPanel();
+
     }
   }, { rootMargin: "-45% 0px -45% 0px" });
   screens.forEach((s) => io.observe(s));
@@ -83,11 +89,14 @@
   if (document.readyState === "complete") setTimeout(load3d, 30); else addEventListener("load", () => setTimeout(load3d, 30), { once: true });
 
   // ---------- the dashboard in its monitor
+  // the dashboard starts when the visitor asks: it takes the keyboard focus for its sign-in, and a page
+  // that moved on its own to follow that focus would lose the chapter the visitor was reading
   let panelLoaded = false;
+  $("#monwait").addEventListener("click", loadPanel);
   function loadPanel() {
     if (panelLoaded) return; panelLoaded = true;
     const f = document.createElement("iframe"); f.src = "panel/"; f.title = lang === "en" ? "Kalkan admin dashboard" : "Kalkan yönetim paneli"; f.loading = "lazy";
-    f.onload = () => { const w = $("#monwait"); if (w) w.remove(); };
+    f.onload = () => { const w = $("#monwait"); if (w) w.remove(); $("#panel").scrollIntoView({ block: "start" }); };
     $("#monwait").before(f); f.style.display = "block";
   }
 
@@ -175,37 +184,6 @@
     window.KalkanScene && window.KalkanScene.setWall(!down); paintWall(down); });
   addEventListener("kalkan:wall", () => paintWall(false));
 
-  // sound: synthesised in the page, nothing to download, off until the visitor turns it on
-  let ac = null, soundOn = false; const lastPlayed = {};
-  TR["snd.on"] = "Ses açık";
-  const sbtn = $("#sound");
-  const tail = document.querySelector("nav.kn .kn-tail"); if (tail) { tail.insertBefore(sbtn, tail.firstChild); sbtn.classList.add("in-bar"); }
-  const paintSound = () => { sbtn.setAttribute("aria-pressed", String(soundOn)); const k = soundOn ? "snd.on" : "snd.off";
-    sbtn.querySelector("span").dataset.i18n = k; sbtn.querySelector("span").textContent = lang === "en" ? EN[k] : TR[k]; };
-  sbtn.addEventListener("click", () => { soundOn = !soundOn; if (soundOn && !ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac && ac.state === "suspended") ac.resume(); paintSound(); if (soundOn) play("bell"); });
-  function tone(f, t0, dur, type, gain, f2) {
-    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0);
-    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
-    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.05);
-  }
-  function noise(t0, dur, freq, gain) {
-    const b = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-    const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = b; f.type = "lowpass"; f.frequency.value = freq; g.gain.value = gain;
-    n.connect(f).connect(g).connect(ac.destination); n.start(t0);
-  }
-  function play(kind) {
-    if (!soundOn || !ac) return; const now = ac.currentTime;
-    if (lastPlayed[kind] && now - lastPlayed[kind] < 0.35) return; lastPlayed[kind] = now;
-    if (kind === "stop") { noise(now, 0.28, 380, 0.5); tone(90, now, 0.3, "sine", 0.18, 45); }         // a gate slams
-    else if (kind === "clean" || kind === "bell") { tone(660, now, 1.3, "sine", 0.06); tone(990, now, 1.0, "sine", 0.035); tone(1320, now + 0.02, 0.7, "sine", 0.02); } // the tower bell
-    else if (kind === "ok") { noise(now, 0.06, 2200, 0.25); tone(240, now, 0.09, "square", 0.04); } // a stamp
-    else if (kind === "hold") { tone(520, now, 0.18, "triangle", 0.04); tone(390, now + 0.16, 0.22, "triangle", 0.04); }
-    else if (kind === "leak") { tone(220, now, 0.5, "sawtooth", 0.03, 110); }
-  }
-  addEventListener("kalkan:sfx", (e) => play(e.detail));
-
   // presentation mode for the jury: P, then the arrows or the space bar move a chapter at a time, with notes
   const NOTES = {
     tr: ["Ajan, şirket sistemlerine yaptığı her çağrıyı Kalkan üzerinden yapar. Dört kapı: kimlik, yetki, onay, tarama. Kapıda parçalanan çağrılar reddedilenler.",
@@ -243,5 +221,4 @@
 
   drawPresets();
   setLang(lang);
-  paintSound();
 })();

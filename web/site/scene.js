@@ -32,7 +32,6 @@ const CALLS = [
 
 function webgl() { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } }
 const api = { setMode() {}, sendEmail() {}, setWall() {}, ready: false };
-const sfx = (kind) => dispatchEvent(new CustomEvent("kalkan:sfx", { detail: kind }));
 window.KalkanScene = api;
 if (host && webgl()) start();
 
@@ -198,7 +197,7 @@ function start() {
       if (!p.screened && u <= screenU) {
         p.screened = true; beamLock = null;
         if (c.end === "clean") {
-          flashGate(3, C.stop); burst(p.mesh.position, C.stop, 30); tint(p, C.signal); p.glow.scale.setScalar(0.3); sfx("clean");
+          flashGate(3, C.stop); burst(p.mesh.position, C.stop, 30); tint(p, C.signal); p.glow.scale.setScalar(0.3);
           beamFlash = 1; beamColor.copy(C.stop);
           c.mail ? say(`<b>${L[lang()].mail}</b> <span>${L[lang()].clean}</span>`, "clean") : sayCall(c, L[lang()].clean, "clean");
         } else {
@@ -234,23 +233,23 @@ function start() {
       if (p.wait > 0) {
         p.wait -= dt; p.glow.scale.setScalar(0.45 + 0.3 * (0.5 + 0.5 * Math.sin(performance.now() / 120)));
         if (p.wait <= 0) {
-          if (c.ok) { tint(p, C.pass); flashGate(2, C.pass); sayCall(c, L[lang()].ok, "pass"); sfx("ok"); }
-          else { flashGate(2, C.stop); burst(p.mesh.position, C.stop); sayCall(c, L[lang()].no, "stop"); sfx("stop"); done(p); }
+          if (c.ok) { tint(p, C.pass); flashGate(2, C.pass); sayCall(c, L[lang()].ok, "pass"); }
+          else { flashGate(2, C.stop); burst(p.mesh.position, C.stop); sayCall(c, L[lang()].no, "stop"); done(p); }
         }
         return;
       }
       p.t += dt * SPEED.ch; p.mesh.position.set(xAt(Math.min(p.t, stopU)), 0, 0);
       if (stopAt >= 0 && p.t >= stopU && !p.reached) {
         p.reached = true;
-        if (c.end === "stop") { flashGate(stopAt, C.stop); burst(p.mesh.position, C.stop); sayCall(c, L[lang()].stop, "stop"); sfx("stop"); done(p); }
-        else { tint(p, C.hold); flashGate(2, C.hold); p.wait = 1.6; sayCall(c, L[lang()].hold, "hold"); sfx("hold"); p.t = stopU + 0.0001; }
+        if (c.end === "stop") { flashGate(stopAt, C.stop); burst(p.mesh.position, C.stop); sayCall(c, L[lang()].stop, "stop"); done(p); }
+        else { tint(p, C.hold); flashGate(2, C.hold); p.wait = 1.6; sayCall(c, L[lang()].hold, "hold"); p.t = stopU + 0.0001; }
         return;
       }
       if (p.t >= 1) { p.phase = "out"; p.t = 0; if (c.end !== "hold") tint(p, C.pass); }
     } else if (p.phase === "out") {
       p.t += dt * SPEED.out; p.mesh.position.copy(curveOut[c.s].getPoint(Math.min(1, p.t)));
       if (p.t >= 1 && c.end === "rogue") {
-        sysMeshes[c.s].scale.setScalar(1.6); burst(p.mesh.position, C.stop, 40); sfx("leak");
+        sysMeshes[c.s].scale.setScalar(1.6); burst(p.mesh.position, C.stop, 40);
         say(`<b>${AGENTS[c.a]}</b> <code>${c.tool}</code> <span>${lang() === "tr" ? "müşteri listesi dışarı gönderildi" : "customer list sent out"}</span>`, "stop");
         done(p); return;
       }

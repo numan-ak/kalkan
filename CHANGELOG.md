@@ -8,7 +8,7 @@ Dates are when the work was committed.
   Gözcü's watchtower, whose light reads every answer on its way back to the agent. The dashboard, the
   recorded run and the study follow the same palette and type. Day and night follow the theme switch;
   the wall can be taken down behind the attack replay to show what gets through without it; the
-  visitor steers the tower's light to read Gözcü's score; optional synthesised sound; a presentation
+  visitor steers the tower's light to read Gözcü's score; a presentation
   mode (P) with speaker notes; the dashboard's sign-in screen shows the wall and the tower.
 - Gözcü's reasons in every injection alert: the segment that decided, its score against the threshold
   and the words behind it. Repeated reads of the same poisoned text fold into one alert with a count
