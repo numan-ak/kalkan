@@ -1,0 +1,6 @@
+# Training and evaluating the anomaly models (python -m anomaly.train / anomaly.evaluate).
+# The gateway itself only needs NumPy (requirements.txt): the trained models are scored in NumPy.
+-r requirements.txt
+scikit-learn==1.9.1
+torch==2.15.0          # CPU is enough: training takes about ten seconds
+matplotlib==3.11.2     # figures in docs/results/anomaly
