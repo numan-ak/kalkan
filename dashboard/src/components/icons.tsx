@@ -10,13 +10,13 @@ export const Shield = ({ size = 34, ...p }: P) => (
   <svg width={size} height={size} viewBox="0 0 40 40" {...p}>
     <defs>
       <linearGradient id="kg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#5B8CFF" />
-        <stop offset="1" stopColor="#38BDF8" />
+        <stop offset="0" stopColor="#2A3A85" />
+        <stop offset="1" stopColor="#4A66D6" />
       </linearGradient>
     </defs>
-    <path d="M20 3 6 8.5v9.2c0 8.8 6 15.8 14 17.8 8-2 14-9 14-17.8V8.5L20 3z" fill="url(#kg)" />
+    <path d="M20 3 6 8.5v9.2c0 8.8 6 15.8 14 17.8 8-2 14-9 14-17.8V8.5L20 3z" fill="url(#kg)" stroke="#D08A4E" strokeWidth="1.6" />
     <path d="M20 7.4 10 11.3v6.5c0 6.5 4.3 11.6 10 13.2V7.4z" fill="#fff" opacity=".16" />
-    <path d="m13.5 19.5 4.5 4.5 8.5-9" stroke="#fff" strokeWidth="2.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="m13.5 19.5 4.5 4.5 8.5-9" stroke="#35C9BE" strokeWidth="2.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 

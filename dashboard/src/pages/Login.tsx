@@ -41,7 +41,7 @@ function Traffic() {
       ctx.setLineDash([]);
       // shield wall
       const grad = ctx.createLinearGradient(cx - 3, 0, cx + 3, 0);
-      grad.addColorStop(0, "rgba(91,140,255,0)"); grad.addColorStop(0.5, col("--blue")); grad.addColorStop(1, "rgba(56,189,248,0)");
+      grad.addColorStop(0, "rgba(208,138,78,0)"); grad.addColorStop(0.5, col("--copper")); grad.addColorStop(1, "rgba(208,138,78,0)");
       ctx.fillStyle = grad; ctx.fillRect(cx - 3, top - 10, 6, bottom - top + 20);
       for (let i = ps.length - 1; i >= 0; i--) {
         const p = ps[i];

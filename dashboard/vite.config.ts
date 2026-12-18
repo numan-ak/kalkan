@@ -4,10 +4,14 @@ import type { Plugin } from "vite";
 
 // In the demo build the panel sits on the project site next to the overview, the recorded run and the
 // user study; the site's shared navigator (web/site/nav.js) links them and carries page transitions.
+const face = (family: string, weight: number, file: string) => ["latin", "latin-ext"].map((r) =>
+  `@font-face{font-family:"${family}";font-weight:${weight};font-display:swap;src:url(../fonts/${file}-${r}-${weight}-normal.woff2) format("woff2")${r === "latin" ? "" : ";unicode-range:U+0100-02AF"}}`).join("\n");
+const FACES = [face("Manrope", 400, "manrope"), face("Manrope", 500, "manrope"), face("Manrope", 600, "manrope"), face("Manrope", 700, "manrope"),
+  face("Shoulders", 800, "big-shoulders-display"), face("Plex Mono", 400, "ibm-plex-mono"), face("Plex Mono", 500, "ibm-plex-mono")].join("\n");
 const siteNav = (): Plugin => ({
   name: "kalkan-site-nav",
   transformIndexHtml: (html) => html
-    .replace("</head>", "    <style>@view-transition { navigation: auto; }</style>\n  </head>")
+    .replace("</head>", "    <style>@view-transition { navigation: auto; }\n" + FACES + "</style>\n  </head>")
     .replace("<body>", '<body>\n    <script src="../nav.js" data-page="panel" data-root="../"></script>'),
 });
 

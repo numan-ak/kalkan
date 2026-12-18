@@ -1,52 +1,55 @@
-/* Kalkan dashboard. Same identity as the Kalkan playground: deep navy, signal blue and cyan,
-   green for allowed, amber for held, red for denied. Light theme mirrors it on paper white. */
+/* Kalkan dashboard, in the project's identity: lapis and copper, a tiled city gate at night, ivory by
+   day. Turquoise is Gözcü's light (screened and cleaned), jade allowed, brass held, coral refused. */
 
 :root {
-  --bg0: #070B16;
-  --bg1: #0B1226;
-  --panel: #0F1833;
-  --panel2: #0C142B;
-  --raise: #142047;
-  --line: #213058;
-  --line2: #2B3D6E;
-  --text: #EAF0FF;
-  --muted: #93A2CC;
-  --dim: #5F6D98;
-  --blue: #5B8CFF;
-  --blue2: #3D6EF0;
-  --cyan: #38BDF8;
-  --green: #34D399;
-  --amber: #FBBF24;
-  --red: #F87171;
-  --violet: #A78BFA;
-  --glow: 0 0 0 1px rgba(91, 140, 255, .25), 0 10px 40px -12px rgba(56, 189, 248, .25);
+  --bg0: #0A0F24;
+  --bg1: #0C1330;
+  --panel: #121A3B;
+  --panel2: #0E1530;
+  --raise: #18224A;
+  --line: #26305A;
+  --line2: #34407A;
+  --text: #F3EDE2;
+  --muted: #BDB6A8;
+  --dim: #8D8798;
+  --blue: #6683EC;
+  --blue2: #4A66D6;
+  --cyan: #35C9BE;
+  --green: #4FC796;
+  --amber: #E8B475;
+  --red: #EF6450;
+  --violet: #B29CF5;
+  --copper: #D08A4E;
+  --glow: 0 0 0 1px rgba(208, 138, 78, .35), 0 10px 40px -12px rgba(208, 138, 78, .25);
   --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 12px 32px -18px rgba(0, 0, 0, .8);
   --radius: 14px;
-  --sans: Inter, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace;
+  --sans: Manrope, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Shoulders", "Arial Narrow", Impact, sans-serif;
+  --mono: "Plex Mono", "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace;
   color-scheme: dark;
 }
 
 :root[data-theme="light"] {
-  --bg0: #F4F6FB;
-  --bg1: #EBF0FA;
-  --panel: #FFFFFF;
-  --panel2: #F6F8FD;
-  --raise: #EEF2FC;
-  --line: #DCE3F3;
-  --line2: #C9D3EC;
-  --text: #0E1633;
-  --muted: #4B5B86;
-  --dim: #8592B7;
-  --blue: #3B6CF0;
-  --blue2: #2A57D6;
-  --cyan: #0E9BD8;
-  --green: #0E9F6E;
-  --amber: #C98A04;
-  --red: #DC4747;
-  --violet: #7C5CE6;
-  --glow: 0 0 0 1px rgba(59, 108, 240, .18), 0 10px 30px -14px rgba(14, 155, 216, .25);
-  --shadow: 0 1px 2px rgba(14, 22, 51, .05), 0 10px 30px -20px rgba(14, 22, 51, .25);
+  --bg0: #F3EDE2;
+  --bg1: #ECE4D4;
+  --panel: #FBF8F1;
+  --panel2: #F4EEE2;
+  --raise: #EFE7D8;
+  --line: #DDD2BF;
+  --line2: #C9BDA5;
+  --text: #121735;
+  --muted: #4B4F69;
+  --dim: #7A7689;
+  --blue: #2A3A85;
+  --blue2: #1B2A6B;
+  --cyan: #11867D;
+  --green: #2B8A5B;
+  --amber: #A8641F;
+  --red: #C2412D;
+  --violet: #6B4FC8;
+  --copper: #B4632A;
+  --glow: 0 0 0 1px rgba(180, 99, 42, .25), 0 10px 30px -14px rgba(180, 99, 42, .2);
+  --shadow: 0 1px 2px rgba(18, 23, 53, .05), 0 10px 30px -20px rgba(18, 23, 53, .25);
   color-scheme: light;
 }
 
@@ -551,3 +554,10 @@ polyline.draw { stroke-dasharray: 1 1; animation: sweep 1.2s ease-out both; }
 .bmap { position: relative; margin-top: 8px; }
 .bmap canvas { display: block; width: 100%; height: 320px; font-family: var(--sans); cursor: crosshair; }
 .bmap .chart-tip { transform: translate(-50%, -100%); pointer-events: none; }
+
+/* the project's voice: page titles in the wall's face, the current place in copper */
+.head h1 { font-family: var(--display); font-weight: 800; font-size: 40px; letter-spacing: .01em; line-height: 1; }
+.card h3, section.card h3 { letter-spacing: .005em; }
+.nav.on::before { background: var(--copper) !important; }
+.brand b { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: .03em; }
+.login h1, .login h2 { font-family: var(--display); font-weight: 800; letter-spacing: .01em; }

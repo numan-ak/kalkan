@@ -3,6 +3,10 @@
 Dates are when the work was committed.
 
 ## 0.4.0 · 2026-12-18
+- A new identity for the whole project, apart from Gözcü's: lapis and copper, a tiled city gate at night,
+  ivory by day. The site is one page of eight full-screen chapters over a 3D city wall with four gates and
+  Gözcü's watchtower, whose light reads every answer on its way back to the agent. The dashboard, the
+  recorded run and the study follow the same palette and type.
 - Gözcü's reasons in every injection alert: the segment that decided, its score against the threshold
   and the words behind it. Repeated reads of the same poisoned text fold into one alert with a count
   (D-022).
