@@ -7,7 +7,7 @@
 ![CI](https://github.com/numan-ak/kalkan/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/protocol-MCP%202025--11--25-1B2A6B)
-![Tests](https://img.shields.io/badge/tests-248%20passing-0E9F6E)
+![Tests](https://img.shields.io/badge/tests-250%20passing-0E9F6E)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 
 **English** · [Türkçe](README.tr.md)
@@ -60,6 +60,7 @@ clean e-mail ending in a request was taken for an attack.
 | Latency against a bare MCP endpoint over the same systems | **2.7 ms** added per call (4.6 ms with 50 agents) | [report](docs/results/performance/report.md) |
 | Load: 1 to 200 sessions, saturation, 4-minute soak | 50 sessions **p95 15 ms, no errors**; about 230 calls/s on one process | [report](docs/results/performance/report.md) |
 | Anomaly detection: Isolation Forest and LSTM on replayed traffic (simulated) | **62 of 64** incidents caught, 0.095 false alerts per agent per working day, ROC AUC 0.93 | [anomaly/README.md](anomaly/README.md) |
+| TLS: Caddy in front of the gateway, local CA or Let's Encrypt, HSTS; plain port on loopback only | checked in CI (`tests/test_packaging.py`) | [D-021](docs/decisions.md) |
 | Usability: online study next to the dashboard demo, six tasks checked from what the participant did | running | [protocol](docs/usability/README.md) |
 
 ## How a tool call is checked
@@ -99,24 +100,29 @@ rules on simulated traffic in your browser; any username works.
 
 ## Quick start
 
-Everything in containers (gateway, PostgreSQL, dashboard; the detector is built from
-[Gözcü](https://github.com/numan-ak/gozcu) cloned next to this repository):
+Everything in containers (gateway, PostgreSQL, dashboard and Caddy for TLS; the detector is built
+from [Gözcü](https://github.com/numan-ak/gozcu) cloned next to this repository):
 
 ```bash
 python scripts/gen_keys.py          # once: signing keys and admin token in keys/ (never committed)
 python scripts/gen_db_password.py   # once: database passwords in .env
 python scripts/add_admin.py admin "Admin"   # once: a dashboard account (asks for a password)
-docker compose up --build -d        # gateway on :8080/mcp, dashboard on :8080/dashboard/
+docker compose up --build -d        # HTTPS through Caddy: https://localhost:8443/mcp and /dashboard/
 python scripts/demo_client.py       # allowed calls, approvals, blocked attacks
 python scripts/simulate_traffic.py  # or: agents at work for the dashboard
 ```
+
+Caddy serves HTTPS with its own local CA; trust it once with
+`docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt keys/caddy-root.crt`. For a real
+domain set `KALKAN_SITE`, `KALKAN_TLS` (an e-mail for Let's Encrypt) and `KALKAN_BIND` in `.env`. Plain
+HTTP on `127.0.0.1:8080` is for scripts on the same machine only.
 
 Or without Docker, on SQLite:
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-pytest                              # 248 tests; set GATEWAY_TEST_DATABASE_URL to run them on PostgreSQL too
+pytest                              # 250 tests; set GATEWAY_TEST_DATABASE_URL to run them on PostgreSQL too
 python scripts/gen_keys.py
 python scripts/add_admin.py admin "Admin"   # dashboard account (asks for a password)
 python -m gateway                   # http://127.0.0.1:8080/mcp and /dashboard/
@@ -150,7 +156,7 @@ Disclosure, LLM05 Improper Output Handling, LLM06 Excessive Agency, LLM10 Unboun
 | Threat model: STRIDE, OWASP LLM mapping | [threat_model.md](docs/analysis/threat_model.md) |
 | MCP endpoint and admin API · OpenAPI | [api_design.md](docs/analysis/api_design.md) · [openapi.json](docs/analysis/openapi.json) |
 | Diagrams (architecture, DFD, ER, UML, flowcharts, wireframes) | [docs/diagrams](docs/diagrams) |
-| Decision log (D-001 to D-020) · References | [decisions.md](docs/decisions.md) · [references.md](docs/references.md) |
+| Decision log (D-001 to D-021) · References | [decisions.md](docs/decisions.md) · [references.md](docs/references.md) |
 | Results: penetration, performance, attack experiment, anomaly | [docs/results](docs/results) |
 
 ## Project structure
@@ -164,8 +170,9 @@ kalkan/
 ├── pentest/      Penetration test against a live gateway
 ├── perf/         Performance and load test
 ├── e2e/          Attack experiment with a real model agent
+├── deploy/       Caddyfile: TLS in front of the gateway
 ├── web/          Pages: landing page, recorded run, dashboard demo, usability study
-├── tests/        248 unit and integration tests
+├── tests/        250 unit and integration tests
 └── docs/         Analysis, diagrams, decisions, results
 ```
 
@@ -178,8 +185,7 @@ TypeScript · Vite · Docker Compose · pytest · Ruff · OWASP ZAP · GitHub Ac
 ## Limits
 
 Single gateway process; the anomaly data is simulated; there is no external identity provider
-(tokens are issued by a script); TLS belongs to a reverse proxy in front of the gateway; the attack
-experiment used one small model.
+(tokens are issued by a script); the attack experiment used one small model.
 
 ## Author
 

@@ -56,7 +56,7 @@ poisoned email behaves like an insider controlled by the attacker.
 | Audit log | **T**ampering / **R**epudiation | Entries edited or deleted to hide actions | Append-only table; no update / delete in the application; DB user without UPDATE / DELETE rights | FR-21, NFR-08 | Attempt update / delete through API and DB role |
 | Audit log | **I**nformation disclosure | Personal data stored in clear in the log | Mask sensitive parameter values | FR-22 | Inspect stored parameters |
 | Secrets | **I**nformation disclosure | Salesforce credentials or signing keys leaked | Environment variables only; never in the repository; secret scanning in CI | NFR-04 | Repository scan |
-| All links | **T**ampering / **I**nfo. disclosure | Traffic intercepted (A3) | HTTPS for all external communication | NFR-05 | TLS configuration check |
+| All links | **T**ampering / **I**nfo. disclosure | Traffic intercepted (A3) | HTTPS for all external communication (Caddy in front of the gateway, D-021) | NFR-05 | `tests/test_packaging.py`: plain port on loopback only, HSTS |
 | Dashboard | **S**poofing / **E**levation | Weak admin login, session theft, CSRF, XSS | Individual admin accounts, secure cookies, CSRF protection, output encoding | FR-26 | OWASP ZAP scan; manual checks |
 | Anomaly module | **E**levation | Slow, low-volume misuse below rule limits | Behavioural models (Isolation Forest, LSTM) per agent; alerts; suspend agent | FR-14–FR-16, UC-06 | Replay of normal vs abnormal call sequences |
 

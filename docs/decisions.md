@@ -396,3 +396,22 @@ Changes to the original plan and the reasons behind them.
   a form (rejected: cannot see what the participant did in the dashboard); recording the screen
   (rejected: heavier consent, nothing the events do not already show).
 - **Limits:** no think-aloud online; simulated traffic; convenience sample.
+
+## D-021 · 2026-12-18 · TLS through Caddy in front of the gateway
+- **Problem:** NFR-05 asks for encrypted transport, and the gateway spoke plain HTTP. Bearer tokens,
+  dashboard sessions and tool results would cross the network readable. The open item since D-017.
+- **Decision:** a `caddy` service in Docker Compose terminates HTTPS and proxies to `gateway:8080` on
+  the Compose network (`deploy/Caddyfile`). By default it serves `https://localhost:8443` with a
+  certificate from Caddy's own local CA, which is trusted once by copying its root certificate out
+  of the container. For a real domain, `KALKAN_SITE`, `KALKAN_TLS` (an e-mail for Let's Encrypt) and
+  `KALKAN_BIND` switch it to a public certificate without editing a file. Caddy adds HSTS, hides
+  its version, passes Server-Sent Events through unbuffered (`flush_interval -1`, approvals), and
+  runs without its admin API. The gateway's plain HTTP port stays published on 127.0.0.1 only, so
+  scripts on the same machine keep working and nothing else reaches it unencrypted.
+  `tests/test_packaging.py` holds both properties.
+- **Alternatives:** TLS in uvicorn itself (rejected: certificate renewal and HSTS by hand inside the
+  application); nginx (rejected: certificates by hand; Caddy obtains and renews them); mutual TLS
+  for agents (rejected for now: the agent is already bound by a signed token; listed as future
+  work).
+- **Limits:** the local CA is for a workstation or a lab; HTTP/3 and certificate pinning are not
+  configured.

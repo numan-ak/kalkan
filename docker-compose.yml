@@ -2,9 +2,16 @@
 #
 #   python scripts/gen_keys.py          # once: keys/ (git-ignored)
 #   python scripts/add_admin.py numan   # once: a dashboard account
-#   docker compose up --build -d        # detector + gateway; dashboard on http://127.0.0.1:8080/dashboard/
+#   docker compose up --build -d        # detector, database, gateway and Caddy
 #   python scripts/demo_client.py       # on the host, as before
 #   docker compose down                 # stop (the database volume stays)
+#
+# Clients on other machines reach the gateway only through Caddy, over HTTPS (NFR-05, D-021):
+# https://localhost:8443/mcp and https://localhost:8443/dashboard/ with Caddy's local CA. Trust it
+# once with `docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt keys/caddy-root.crt`
+# (browsers: import it; Python: SSL_CERT_FILE=keys/caddy-root.crt). For a real domain set
+# KALKAN_SITE and KALKAN_TLS (an e-mail for Let's Encrypt) in .env and KALKAN_BIND=0.0.0.0.
+# Plain HTTP on 127.0.0.1:8080 stays for scripts on this machine; nothing else can reach it.
 #
 # The gateway keeps its audit log, alerts, approvals and policy versions in PostgreSQL (D-016). The
 # `migrate` step creates the tables as their owner; the gateway connects as `kalkan_app`, a role that
@@ -15,7 +22,7 @@
 # (../gozcu; run `python -m service.export` there once before the first build).
 # Salesforce is optional: fill in the SF_* lines of .env (template .env.example).
 
-name: mcp-agent-gateway
+name: kalkan
 
 services:
   detector:
@@ -42,7 +49,7 @@ services:
 
   migrate:                             # runs once, then exits; safe to run again
     build: .
-    image: mcp-agent-gateway
+    image: kalkan
     command: ["python", "-m", "gateway.migrate"]
     depends_on:
       db:
@@ -54,7 +61,7 @@ services:
 
   gateway:
     build: .
-    image: mcp-agent-gateway
+    image: kalkan
     depends_on:
       detector:
         condition: service_healthy     # the detector's own HEALTHCHECK: model loaded
@@ -75,8 +82,24 @@ services:
       - ./keys/admin_token:/run/keys/admin_token:ro
       - ./keys/admins.toml:/run/keys/admins.toml:ro   # dashboard accounts (scripts/add_admin.py)
     ports:
-      - "127.0.0.1:8080:8080"          # reachable from this machine only
+      - "127.0.0.1:8080:8080"          # plain HTTP, this machine only (scripts); others come through Caddy
+    restart: unless-stopped
+
+  caddy:                               # TLS termination in front of the gateway (D-021)
+    image: caddy:2-alpine
+    depends_on:
+      - gateway
+    environment:
+      KALKAN_SITE: ${KALKAN_SITE:-localhost}
+      KALKAN_TLS: ${KALKAN_TLS:-internal}
+    ports:
+      - "${KALKAN_BIND:-127.0.0.1}:${KALKAN_HTTPS_PORT:-8443}:443"
+      - "${KALKAN_BIND:-127.0.0.1}:${KALKAN_HTTP_PORT:-8081}:80"   # redirects to HTTPS; Let's Encrypt needs 80
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data                    # certificates and the local CA, kept across restarts
     restart: unless-stopped
 
 volumes:
   db:
+  caddy:

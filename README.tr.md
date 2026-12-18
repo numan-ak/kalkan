@@ -7,7 +7,7 @@
 ![CI](https://github.com/numan-ak/kalkan/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/protocol-MCP%202025--11--25-1B2A6B)
-![Tests](https://img.shields.io/badge/tests-248%20passing-0E9F6E)
+![Tests](https://img.shields.io/badge/tests-250%20passing-0E9F6E)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 
 [English](README.md) · **Türkçe**
@@ -60,6 +60,7 @@ biten temiz bir e-posta saldırı sanıldı.
 | Aynı sistemler üzerinde yalın bir MCP uç noktasına göre gecikme | Çağrı başına **2,7 ms** ek süre (50 ajanla 4,6 ms) | [rapor](docs/results/performance/report.md) |
 | Yük: 1 ile 200 arası oturum, doyma, 4 dakikalık dayanıklılık | 50 oturumda **p95 15 ms, hata yok**; tek süreçte saniyede yaklaşık 230 çağrı | [rapor](docs/results/performance/report.md) |
 | Anomali tespiti: yeniden oynatılan trafikte Isolation Forest ve LSTM (benzetilmiş veri) | **64 olayın 62'si** yakalandı; ajan başına iş günü başına 0,095 yanlış alarm, ROC AUC 0,93 | [anomaly/README.md](anomaly/README.md) |
+| TLS: geçidin önünde Caddy, yerel sertifika yetkilisi ya da Let's Encrypt, HSTS; düz port yalnızca yerelde | CI'da denetleniyor (`tests/test_packaging.py`) | [D-021](docs/decisions.md) |
 | Kullanılabilirlik: demo panelin yanında çevrim içi çalışma, panelde yapılandan denetlenen altı görev | sürüyor | [protokol](docs/usability/README.md) |
 
 ## Bir araç çağrısı nasıl denetlenir
@@ -99,24 +100,29 @@ benzetilmiş trafikte tarayıcınızda çalıştırır; herhangi bir kullanıcı
 
 ## Hızlı başlangıç
 
-Her şey konteynerde (geçit, PostgreSQL, panel; dedektör bu deponun yanına klonlanan
+Her şey konteynerde (geçit, PostgreSQL, panel ve TLS için Caddy; dedektör bu deponun yanına klonlanan
 [Gözcü](https://github.com/numan-ak/gozcu)'den derlenir):
 
 ```bash
 python scripts/gen_keys.py          # bir kez: keys/ içinde imza anahtarları ve yönetici belirteci (asla commit edilmez)
 python scripts/gen_db_password.py   # bir kez: .env içinde veritabanı parolaları
 python scripts/add_admin.py admin "Admin"   # bir kez: panel hesabı (parola sorar)
-docker compose up --build -d        # geçit :8080/mcp, panel :8080/dashboard/
+docker compose up --build -d        # Caddy ile HTTPS: https://localhost:8443/mcp ve /dashboard/
 python scripts/demo_client.py       # izin verilen çağrılar, onaylar, engellenen saldırılar
 python scripts/simulate_traffic.py  # ya da: panel için çalışan ajanlar
 ```
+
+Caddy HTTPS'i kendi yerel sertifika yetkilisiyle sunar; bir kez güvenmek için
+`docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt keys/caddy-root.crt`. Gerçek bir alan adı
+için `.env` dosyasında `KALKAN_SITE`, `KALKAN_TLS` (Let's Encrypt için e-posta) ve `KALKAN_BIND` verilir.
+`127.0.0.1:8080` üzerindeki düz HTTP yalnızca aynı makinedeki betikler içindir.
 
 Ya da Docker olmadan, SQLite ile:
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-pytest                              # 248 test; PostgreSQL ile de çalıştırmak için GATEWAY_TEST_DATABASE_URL verin
+pytest                              # 250 test; PostgreSQL ile de çalıştırmak için GATEWAY_TEST_DATABASE_URL verin
 python scripts/gen_keys.py
 python scripts/add_admin.py admin "Admin"
 python -m gateway                   # http://127.0.0.1:8080/mcp ve /dashboard/
@@ -150,7 +156,7 @@ Yetki, LLM10 Sınırsız Tüketim.
 | Tehdit modeli: STRIDE, OWASP LLM eşlemesi | [threat_model.md](docs/analysis/threat_model.md) |
 | MCP uç noktası ve yönetim API'si · OpenAPI | [api_design.md](docs/analysis/api_design.md) · [openapi.json](docs/analysis/openapi.json) |
 | Diyagramlar (mimari, DFD, ER, UML, akış şemaları, tel kafesler) | [docs/diagrams](docs/diagrams) |
-| Karar günlüğü (D-001 ile D-020 arası) · Kaynaklar | [decisions.md](docs/decisions.md) · [references.md](docs/references.md) |
+| Karar günlüğü (D-001 ile D-021 arası) · Kaynaklar | [decisions.md](docs/decisions.md) · [references.md](docs/references.md) |
 | Sonuçlar: sızma, başarım, saldırı deneyi, anomali | [docs/results](docs/results) |
 
 ## Proje yapısı
@@ -164,8 +170,9 @@ kalkan/
 ├── pentest/      Canlı geçide sızma testi
 ├── perf/         Başarım ve yük testi
 ├── e2e/          Gerçek model ajanıyla saldırı deneyi
+├── deploy/       Caddyfile: geçidin önünde TLS
 ├── web/          Pages: tanıtım sayfası, kayıtlı çalışma, panel demosu, kullanılabilirlik çalışması
-├── tests/        248 birim ve bütünleştirme testi
+├── tests/        250 birim ve bütünleştirme testi
 └── docs/         Analiz, diyagramlar, kararlar, sonuçlar
 ```
 
@@ -178,8 +185,7 @@ Vite · Docker Compose · pytest · Ruff · OWASP ZAP · GitHub Actions
 ## Sınırlar
 
 Tek geçit süreci; anomali verisi benzetilmiş; dış kimlik sağlayıcısı yok (belirteçleri bir betik
-verir); TLS geçidin önündeki ters vekil sunucunun işi; saldırı deneyinde tek bir küçük model
-kullanıldı.
+verir); saldırı deneyinde tek bir küçük model kullanıldı.
 
 ## Geliştirici
 
