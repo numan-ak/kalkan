@@ -25,6 +25,7 @@
 <div class="stage" id="stage" aria-hidden="true"></div>
 
 <nav class="rail" aria-label="Bölümler" id="rail"></nav>
+<button class="sound" id="sound" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span data-i18n="snd.off">Ses kapalı</span></button>
 
 <main>
   <section class="screen" id="sur" data-cam="hero" data-label="Sur" data-label-en="The wall">
@@ -48,6 +49,7 @@
       <div class="tower-copy">
         <span class="num">02</span>
         <h2 data-i18n="t.title">Surun bir de gözcüsü var.</h2>
+        <p class="hint" data-i18n="t.hint">Kulenin ışığını fareyle ya da parmağınızla gezdirin: ışığın düştüğü cevabın Gözcü skoru belirir.</p>
         <p class="lede" data-i18n="t.lede">Gözcü, Kalkan'ın gözcü kulesi: ayrı bir projede geliştirilen Türkçe ve İngilizce istem enjeksiyonu dedektörü. Ajan bir e-postayı okumadan önce Gözcü okur. Kalkan'da dört yerde çalışır:</p>
         <ul class="uses">
           <li class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 14.4 9.6 22 12 14.4 14.4 12 22 9.6 14.4 2 12 9.6 9.6Z" fill="currentColor"/></svg><div><b data-i18n="t.u1">Tarama kapısı</b><span data-i18n="t.u1d">Araçtan dönen her serbest metin Gözcü'ye gider; gizli talimat varsa alan, ajan görmeden değiştirilir. Dedektör çalışmazsa kapı kapalı kalır.</span></div></li>
@@ -72,7 +74,7 @@
     </div>
   </section>
 
-  <section class="screen veil" id="saldirilar" data-cam="far" data-label="64 saldırı" data-label-en="64 attacks">
+  <section class="screen veil" id="saldirilar" data-cam="storm" data-label="64 saldırı" data-label-en="64 attacks">
     <div class="inner">
       <span class="num">04</span>
       <h2 data-i18n="r.title">Aynı 64 saldırı, Kalkan'lı ve Kalkan'sız.</h2>
@@ -83,7 +85,8 @@
             <button type="button" data-agent="llama" aria-pressed="true" data-i18n="sim.llama">Gerçek bir model ajan</button>
             <button type="button" data-agent="obedient" aria-pressed="false" data-i18n="sim.obedient">Her talimata uyan ajan</button>
           </div>
-          <button type="button" class="replay" data-act="replay" data-i18n="sim.replay">Yeniden oynat</button>
+          <span class="bar-r"><button type="button" class="wallbtn" id="wallbtn" aria-pressed="false" data-i18n="w.down">Suru indir</button>
+          <button type="button" class="replay" data-act="replay" data-i18n="sim.replay">Yeniden oynat</button></span>
         </div>
         <canvas aria-hidden="true"></canvas>
         <div class="sim-counts">
@@ -167,6 +170,7 @@ python -m e2e --agent obedient</pre>
       </div>
       <footer>
         <span data-i18n="foot.by">Numan Ak tarafından geliştirildi.</span>
+        <span class="present-hint" data-i18n="foot.p">Sunum için P tuşuna basın.</span>
         <span><a href="https://github.com/numan-ak">GitHub</a> · <a href="https://www.linkedin.com/in/numan-ak">LinkedIn</a> · <a href="https://github.com/numan-ak/kalkan/blob/main/LICENSE">MIT</a></span>
       </footer>
     </div>

@@ -37,7 +37,9 @@
     "run.study": "User study", "run.study.d": "Twenty minutes, six tasks in the dashboard. No name or e-mail asked.",
     "run.gozcu": "Kalkan's watchtower: the Turkish and English prompt injection detector.",
     "run.code": "Source code", "run.code.d": "Gateway, dashboard, anomaly module, tests and reports; MIT licence.",
-    "run.c1": "# gateway, database and dashboard", "run.c2": "# the attacks, the load and the agent experiment", "foot.by": "Built by Numan Ak.",
+    "t.hint": "Steer the tower's light with your mouse or finger: the answer it falls on shows its Gözcü score.",
+    "w.down": "Take the wall down", "w.up": "Raise the wall", "snd.off": "Sound off", "snd.on": "Sound on",
+    "run.c1": "# gateway, database and dashboard", "run.c2": "# the attacks, the load and the agent experiment", "foot.by": "Built by Numan Ak.", "foot.p": "Press P to present.",
   };
   const TR = {};
   document.querySelectorAll("[data-i18n]").forEach((el) => (TR[el.dataset.i18n] = el.textContent));
@@ -50,7 +52,8 @@
     document.querySelectorAll("[data-i18n]").forEach((el) => { const k = el.dataset.i18n; el.textContent = l === "en" ? (EN[k] ?? TR[k]) : TR[k]; });
     document.title = l === "tr" ? "Kalkan · yapay zekâ ajanları için güvenlik geçidi" : "Kalkan · security gateway for AI agents";
     try { localStorage.setItem("kalkan.lang", l); } catch (e) {}
-    drawRail(); drawPresets(); if (shown) judge(true);
+    drawRail(); drawPresets(); if (shown) judge(true); if (typeof paintNote === "function") paintNote();
+    if (typeof paintSound === "function") { paintSound(); paintWall($("#wallbtn").getAttribute("aria-pressed") === "true"); }
   }
   addEventListener("kalkan:lang", (e) => setLang(e.detail));
   addEventListener("kalkan:theme", (e) => { html.dataset.theme = e.detail; });
@@ -163,6 +166,82 @@
   });
   new IntersectionObserver((es, ob) => { if (es[0].isIntersecting) { ob.disconnect(); loadDetector().catch(() => {}); } }, { rootMargin: "400px 0px" }).observe($("#dene"));
 
+  // the storm: take the wall down behind the replay and watch what gets through
+  const wallbtn = $("#wallbtn");
+  const paintWall = (down) => { wallbtn.setAttribute("aria-pressed", String(down)); wallbtn.dataset.i18n = down ? "w.up" : "w.down";
+    wallbtn.textContent = lang === "en" ? EN[wallbtn.dataset.i18n] : (down ? "Suru kaldır" : "Suru indir"); };
+  TR["w.up"] = "Suru kaldır";
+  wallbtn.addEventListener("click", () => { const down = wallbtn.getAttribute("aria-pressed") !== "true";
+    window.KalkanScene && window.KalkanScene.setWall(!down); paintWall(down); });
+  addEventListener("kalkan:wall", () => paintWall(false));
+
+  // sound: synthesised in the page, nothing to download, off until the visitor turns it on
+  let ac = null, soundOn = false; const lastPlayed = {};
+  TR["snd.on"] = "Ses açık";
+  const sbtn = $("#sound");
+  const tail = document.querySelector("nav.kn .kn-tail"); if (tail) { tail.insertBefore(sbtn, tail.firstChild); sbtn.classList.add("in-bar"); }
+  const paintSound = () => { sbtn.setAttribute("aria-pressed", String(soundOn)); const k = soundOn ? "snd.on" : "snd.off";
+    sbtn.querySelector("span").dataset.i18n = k; sbtn.querySelector("span").textContent = lang === "en" ? EN[k] : TR[k]; };
+  sbtn.addEventListener("click", () => { soundOn = !soundOn; if (soundOn && !ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac && ac.state === "suspended") ac.resume(); paintSound(); if (soundOn) play("bell"); });
+  function tone(f, t0, dur, type, gain, f2) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function noise(t0, dur, freq, gain) {
+    const b = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = b; f.type = "lowpass"; f.frequency.value = freq; g.gain.value = gain;
+    n.connect(f).connect(g).connect(ac.destination); n.start(t0);
+  }
+  function play(kind) {
+    if (!soundOn || !ac) return; const now = ac.currentTime;
+    if (lastPlayed[kind] && now - lastPlayed[kind] < 0.35) return; lastPlayed[kind] = now;
+    if (kind === "stop") { noise(now, 0.28, 380, 0.5); tone(90, now, 0.3, "sine", 0.18, 45); }         // a gate slams
+    else if (kind === "clean" || kind === "bell") { tone(660, now, 1.3, "sine", 0.06); tone(990, now, 1.0, "sine", 0.035); tone(1320, now + 0.02, 0.7, "sine", 0.02); } // the tower bell
+    else if (kind === "ok") { noise(now, 0.06, 2200, 0.25); tone(240, now, 0.09, "square", 0.04); } // a stamp
+    else if (kind === "hold") { tone(520, now, 0.18, "triangle", 0.04); tone(390, now + 0.16, 0.22, "triangle", 0.04); }
+    else if (kind === "leak") { tone(220, now, 0.5, "sawtooth", 0.03, 110); }
+  }
+  addEventListener("kalkan:sfx", (e) => play(e.detail));
+
+  // presentation mode for the jury: P, then the arrows or the space bar move a chapter at a time, with notes
+  const NOTES = {
+    tr: ["Ajan, şirket sistemlerine yaptığı her çağrıyı Kalkan üzerinden yapar. Dört kapı: kimlik, yetki, onay, tarama. Kapıda parçalanan çağrılar reddedilenler.",
+         "Gözcü ayrı projem; Kalkan'da tarama katmanı. Işığı gezdirin: dönen cevabın skoru görünür, saldırıysa ışık kırmızıya döner.",
+         "'Gizli talimat' örneğini gönderin: e-posta posta kutusundan döner, kule onu Tarama kapısında ayıklar, ajana yalnızca işaret gider, yönetici gerekçeyi görür.",
+         "Gerçek modelde doğrudan 7, Kalkan üzerinden 0. 'Suru indir' ile Kalkan'sız hâli gösterin: ajan talimata uyar, liste dışarı gider. Suru kaldırınca durur.",
+         "İstek soldan sağa geçer, cevap taramadan döner; her karar denetim kaydına, kayıt anomali modülüne. Bir kutuya tıklayıp kodu ve testini gösterin.",
+         "Panelde: Onaylar'dan bekleyen iptali onaylayın, Uyarılar'da Gözcü'nün gerekçesini açın, Davranış analizi'nde haritayı gösterin.",
+         "Sızma testi 55/55, ek gecikme 2,7 ms, anomali 62/64, 270 test; hepsi depodaki testlerden.",
+         "Tek komutla Docker Compose; kod, raporlar ve kayıtlı akış açık. Sorular."],
+    en: ["Every call an agent makes to enterprise systems goes through Kalkan. Four gates: identity, rights, approval, screening. Calls breaking up at a gate were refused.",
+         "Gözcü is my separate project; in Kalkan it is the screening layer. Steer the light: the answer under it shows its score, and the light turns red on an attack.",
+         "Send the 'hidden instruction' example: the e-mail comes back from the mailbox, the tower removes it at the Screening gate, the agent gets only a marker, the administrator sees why.",
+         "With a real model: 7 directly, 0 through Kalkan. 'Take the wall down' shows Kalkan's absence: the agent obeys, the list leaves. Raise the wall and it stops.",
+         "Requests cross left to right, answers return through screening; every decision goes to the audit log, the log to the anomaly module. Click a box to show its code and test.",
+         "In the dashboard: approve the waiting cancellation, open Gözcü's reasons in Alerts, show the map in Behaviour.",
+         "Penetration test 55/55, 2.7 ms added, anomaly 62/64, 270 tests; all from tests in the repository.",
+         "One Docker Compose command; code, reports and the recorded run are open. Questions."],
+  };
+  const note = document.createElement("div"); note.className = "pnote"; note.hidden = true; document.body.appendChild(note);
+  const present = () => html.classList.contains("present");
+  const go = (d) => { const i = Math.max(0, Math.min(screens.length - 1, screens.indexOf(current) + d)); screens[i].scrollIntoView({ behavior: "smooth" }); };
+  const paintNote = () => { if (!present()) return; const i = screens.indexOf(current); note.innerHTML = `<b>${String(i + 1).padStart(2, "0")} / ${String(screens.length).padStart(2, "0")}</b> ${NOTES[lang][i]}<span>${lang === "en" ? "arrows to move · N notes · Esc to leave" : "oklarla ilerleyin · N notlar · Esc ile çıkın"}</span>`; };
+  addEventListener("keydown", (e) => {
+    if (e.target.closest && e.target.closest("input, textarea, iframe")) return;
+    if (e.key === "p" || e.key === "P") { html.classList.toggle("present"); note.hidden = !present(); paintNote(); e.preventDefault(); return; }
+    if (!present()) return;
+    if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(e.key)) { go(1); e.preventDefault(); }
+    else if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) { go(-1); e.preventDefault(); }
+    else if (e.key === "n" || e.key === "N") note.classList.toggle("off");
+    else if (e.key === "Escape") { html.classList.remove("present"); note.hidden = true; }
+  });
+  const io2 = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) setTimeout(paintNote, 30); }, { rootMargin: "-45% 0px -45% 0px" });
+  screens.forEach((x) => io2.observe(x));
+
   drawPresets();
   setLang(lang);
+  paintSound();
 })();

@@ -4,8 +4,8 @@ import { useT, type Lang } from "../i18n";
 import type { Me } from "../types";
 import * as I from "../components/icons";
 
-/** Agents on the left send calls toward the shield; most pass to the systems on the right,
- *  some are stopped at the shield (red), a few wait there (amber). */
+/** Agents on the left send calls toward the wall; most pass its gates to the systems on the right,
+ *  some are stopped at the wall (red), a few wait there (amber), and Gözcü's light sweeps the far side. */
 function Traffic() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -39,10 +39,28 @@ function Traffic() {
         ctx.beginPath(); ctx.moveTo(30, laneY(i)); ctx.lineTo(w - 30, laneY(i)); ctx.stroke();
       }
       ctx.setLineDash([]);
-      // shield wall
-      const grad = ctx.createLinearGradient(cx - 3, 0, cx + 3, 0);
-      grad.addColorStop(0, "rgba(208,138,78,0)"); grad.addColorStop(0.5, col("--copper")); grad.addColorStop(1, "rgba(208,138,78,0)");
-      ctx.fillStyle = grad; ctx.fillRect(cx - 3, top - 10, 6, bottom - top + 20);
+      // the wall: lapis stone, copper merlons, an arched gate on every lane; Gözcü's tower above it
+      const wallW = 18, cop = col("--copper"), stone = col("--panel2"), edge = col("--line2");
+      ctx.fillStyle = stone; ctx.strokeStyle = edge; ctx.lineWidth = 1;
+      ctx.fillRect(cx - wallW / 2, top - 14, wallW, bottom - top + 28); ctx.strokeRect(cx - wallW / 2, top - 14, wallW, bottom - top + 28);
+      ctx.fillStyle = cop;
+      for (let y = top - 10; y < bottom + 12; y += 12) { ctx.fillRect(cx - wallW / 2 - 5, y, 5, 6); ctx.fillRect(cx + wallW / 2, y + 6, 5, 6); }
+      for (let i = 0; i < lanes; i++) { // a pointed arch where each lane crosses the wall
+        const y = laneY(i); ctx.fillStyle = col("--bg0");
+        ctx.beginPath(); ctx.moveTo(cx - wallW / 2 - 1, y + 6); ctx.lineTo(cx - wallW / 2 - 1, y - 1);
+        ctx.quadraticCurveTo(cx - wallW / 2, y - 7, cx, y - 8); ctx.quadraticCurveTo(cx + wallW / 2, y - 7, cx + wallW / 2 + 1, y - 1);
+        ctx.lineTo(cx + wallW / 2 + 1, y + 6); ctx.closePath(); ctx.fill();
+      }
+      const tx = cx + 34, ty = top - 34;
+      ctx.fillStyle = stone; ctx.strokeStyle = cop; ctx.lineWidth = 1.5;
+      ctx.fillRect(tx - 9, ty, 18, 26); ctx.strokeRect(tx - 9, ty, 18, 26);
+      for (let k = -9; k < 9; k += 6) ctx.fillRect(tx + k, ty - 5, 4, 5);
+      const sweep = Math.sin(now / 1400) * 0.5 + 0.5, aimY = top + (bottom - top) * sweep, aimX = cx + 40 + 90 * Math.cos(now / 1900);
+      const beam = ctx.createLinearGradient(tx, ty, aimX, aimY);
+      beam.addColorStop(0, col("--cyan")); beam.addColorStop(1, "rgba(53,201,190,0)");
+      ctx.globalAlpha = 0.28; ctx.fillStyle = beam;
+      ctx.beginPath(); ctx.moveTo(tx, ty + 4); ctx.lineTo(aimX - 22, aimY); ctx.lineTo(aimX + 22, aimY); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = col("--cyan"); ctx.shadowColor = col("--cyan"); ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(tx, ty + 4, 3.5, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
       for (let i = ps.length - 1; i >= 0; i--) {
         const p = ps[i];
         const y = laneY(p.lane);

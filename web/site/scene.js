@@ -31,7 +31,8 @@ const CALLS = [
 ];
 
 function webgl() { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } }
-const api = { setMode() {}, sendEmail() {}, ready: false };
+const api = { setMode() {}, sendEmail() {}, setWall() {}, ready: false };
+const sfx = (kind) => dispatchEvent(new CustomEvent("kalkan:sfx", { detail: kind }));
 window.KalkanScene = api;
 if (host && webgl()) start();
 
@@ -73,18 +74,22 @@ function start() {
   const memGeo = new THREE.ShapeGeometry(archShape, 20);
   const wallGeo = new THREE.BoxGeometry(0.2, 1.7, 0.95);
   const merlonGeo = new THREE.BoxGeometry(0.2, 0.22, 0.22);
+  const fort = new THREE.Group(); world.add(fort);
+  const torches = [];
   const gates = GX.map((x, i) => {
     const g = new THREE.Group(); g.position.set(x, 0, 0); g.rotation.y = Math.PI / 2;
     const mat = new THREE.MeshStandardMaterial({ color: C.wall, metalness: 0.18, roughness: 0.62, emissive: C.lapis, emissiveIntensity: 0.18 });
     const edge = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: C.copper, transparent: true, opacity: 0.9 }));
     const mem = new THREE.MeshBasicMaterial({ color: C.lapis, transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
     g.add(new THREE.Mesh(gateGeo, mat)); g.add(edge); g.add(new THREE.Mesh(memGeo, mem));
-    world.add(g);
+    fort.add(g);
     // a stretch of wall on each side of the gate, across the road
     for (const side of [-1, 1]) {
-      const w = new THREE.Mesh(wallGeo, mat); w.position.set(x, -0.25, side * 1.1); world.add(w);
-      for (const dz of [-0.36, 0, 0.36]) { const m = new THREE.Mesh(merlonGeo, mat); m.position.set(x, 0.71, side * 1.1 + dz); world.add(m); }
+      const w = new THREE.Mesh(wallGeo, mat); w.position.set(x, -0.25, side * 1.1); fort.add(w);
+      for (const dz of [-0.36, 0, 0.36]) { const m = new THREE.Mesh(merlonGeo, mat); m.position.set(x, 0.71, side * 1.1 + dz); fort.add(m); }
     }
+    const torch = new THREE.Sprite(new THREE.SpriteMaterial({ map: null, color: C.copper, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    torch.position.set(x, 1.55, 0.45); torch.scale.setScalar(0.5); fort.add(torch); torches.push(torch);
     return { g, mat, edge, mem, flash: 0, flashColor: new THREE.Color() };
   });
 
@@ -104,6 +109,17 @@ function start() {
     g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: C.signal, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   halo.scale.setScalar(1.6); halo.position.y = TOP; tower.add(halo);
+  torches.forEach((t) => { t.material.map = glowTex; t.material.needsUpdate = true; });
+  // the sky: a sun by day, a moon by night, far behind the wall
+  const sun = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffc27a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  sun.scale.setScalar(7); sun.position.set(-4, 5, -14); world.add(sun);
+  const moon = new THREE.Mesh(new THREE.CircleGeometry(0.75, 48), new THREE.MeshBasicMaterial({ color: 0xf3ede2, transparent: true }));
+  moon.position.set(5.5, 5.4, -14); world.add(moon);
+  const moonGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xb9c6ff, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+  moonGlow.scale.setScalar(4.5); moon.add(moonGlow);
+  const isNight = () => document.documentElement.dataset.theme !== "light";
+  let night = isNight() ? 1 : 0;
+  const dayKey = new THREE.Color(0xfff1dc), nightKey = new THREE.Color(0x9fb3ff);
   // an eight-pointed star on the tower's face
   const star = new THREE.Shape(); for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, r = k % 2 ? 0.13 : 0.24; star[k ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); }
   const starMesh = new THREE.Mesh(new THREE.ShapeGeometry(star), new THREE.MeshBasicMaterial({ color: C.copper })); starMesh.position.set(0, 1.25, 0.49); tower.add(starMesh);
@@ -177,11 +193,12 @@ function start() {
     if (t < 0.3) p.mesh.position.copy(curveOut[c.s].getPoint(1 - t / 0.3));
     else if (t < 0.7) {
       const u = 1 - (t - 0.3) / 0.4; p.mesh.position.set(xAt(u), 0, 0);
-      if (u < screenU + 0.22 && !p.screened) beamLock = p;
+      if (u < screenU + 0.22 && !p.screened && !open()) beamLock = p;
+      if (!p.screened && u <= screenU && open()) { p.screened = true; if (c.end === "clean") { tint(p, C.stop); p.poisoned = true; } }
       if (!p.screened && u <= screenU) {
         p.screened = true; beamLock = null;
         if (c.end === "clean") {
-          flashGate(3, C.stop); burst(p.mesh.position, C.stop, 30); tint(p, C.signal); p.glow.scale.setScalar(0.3);
+          flashGate(3, C.stop); burst(p.mesh.position, C.stop, 30); tint(p, C.signal); p.glow.scale.setScalar(0.3); sfx("clean");
           beamFlash = 1; beamColor.copy(C.stop);
           c.mail ? say(`<b>${L[lang()].mail}</b> <span>${L[lang()].clean}</span>`, "clean") : sayCall(c, L[lang()].clean, "clean");
         } else {
@@ -190,11 +207,23 @@ function start() {
         }
       }
     } else p.mesh.position.copy(curveIn[c.a].getPoint(1 - (t - 0.7) / 0.3));
-    if (t >= 1) { agentMeshes[c.a].scale.setScalar(1.45); done(p); }
+    if (t >= 1) {
+      agentMeshes[c.a].scale.setScalar(1.45);
+      if (p.poisoned) { agentMeshes[c.a].material.emissive.copy(C.stop); setTimeout(() => rogue(c.a), 250);
+        say(`<b>${AGENTS[c.a]}</b> <span>${lang() === "tr" ? "gizli talimata uydu" : "followed the hidden instruction"}</span>`, "stop"); }
+      done(p);
+    }
   }
 
+  let wall = 1, wallT = 1;
+  api.setWall = (up) => { wallT = up ? 1 : 0; };
+  const open = () => wall < 0.5;
+  function rogue(a) { // the hijacked agent does what the hidden instruction said
+    const p = makePacket(C.stop.clone()); p.call = { a, tool: "mail.send_message", s: 2, end: "rogue" }; p.phase = "in"; p.t = 0; packets.push(p);
+  }
   function step(p, dt) {
     const c = p.call;
+    if (open() && (c.end === "stop" || c.end === "hold") && p.phase !== "back") c.end = "pass";
     if (p.phase === "back") return back(p, dt);
     if (p.phase === "in") {
       p.t += dt * SPEED.in; p.mesh.position.copy(curveIn[c.a].getPoint(Math.min(1, p.t)));
@@ -205,21 +234,26 @@ function start() {
       if (p.wait > 0) {
         p.wait -= dt; p.glow.scale.setScalar(0.45 + 0.3 * (0.5 + 0.5 * Math.sin(performance.now() / 120)));
         if (p.wait <= 0) {
-          if (c.ok) { tint(p, C.pass); flashGate(2, C.pass); sayCall(c, L[lang()].ok, "pass"); }
-          else { flashGate(2, C.stop); burst(p.mesh.position, C.stop); sayCall(c, L[lang()].no, "stop"); done(p); }
+          if (c.ok) { tint(p, C.pass); flashGate(2, C.pass); sayCall(c, L[lang()].ok, "pass"); sfx("ok"); }
+          else { flashGate(2, C.stop); burst(p.mesh.position, C.stop); sayCall(c, L[lang()].no, "stop"); sfx("stop"); done(p); }
         }
         return;
       }
       p.t += dt * SPEED.ch; p.mesh.position.set(xAt(Math.min(p.t, stopU)), 0, 0);
       if (stopAt >= 0 && p.t >= stopU && !p.reached) {
         p.reached = true;
-        if (c.end === "stop") { flashGate(stopAt, C.stop); burst(p.mesh.position, C.stop); sayCall(c, L[lang()].stop, "stop"); done(p); }
-        else { tint(p, C.hold); flashGate(2, C.hold); p.wait = 1.6; sayCall(c, L[lang()].hold, "hold"); p.t = stopU + 0.0001; }
+        if (c.end === "stop") { flashGate(stopAt, C.stop); burst(p.mesh.position, C.stop); sayCall(c, L[lang()].stop, "stop"); sfx("stop"); done(p); }
+        else { tint(p, C.hold); flashGate(2, C.hold); p.wait = 1.6; sayCall(c, L[lang()].hold, "hold"); sfx("hold"); p.t = stopU + 0.0001; }
         return;
       }
       if (p.t >= 1) { p.phase = "out"; p.t = 0; if (c.end !== "hold") tint(p, C.pass); }
     } else if (p.phase === "out") {
       p.t += dt * SPEED.out; p.mesh.position.copy(curveOut[c.s].getPoint(Math.min(1, p.t)));
+      if (p.t >= 1 && c.end === "rogue") {
+        sysMeshes[c.s].scale.setScalar(1.6); burst(p.mesh.position, C.stop, 40); sfx("leak");
+        say(`<b>${AGENTS[c.a]}</b> <code>${c.tool}</code> <span>${lang() === "tr" ? "müşteri listesi dışarı gönderildi" : "customer list sent out"}</span>`, "stop");
+        done(p); return;
+      }
       if (p.t >= 1) { sysMeshes[c.s].scale.setScalar(1.3); p.phase = "back"; p.t = 0; tint(p, C.ink); p.glow.scale.setScalar(0.4); p.hist.length = 0; }
     }
   }
@@ -232,7 +266,7 @@ function start() {
 
   // ---------- labels
   const tags = [];
-  const OFF = { "s-gate": "translate(-50%, -100%)", "s-agent": "translate(-100%, -50%)", "s-sys": "translate(0, -50%)", "s-tower": "translate(-50%, -100%)" };
+  const OFF = { "s-score": "translate(14px, -120%)", "s-gate": "translate(-50%, -100%)", "s-agent": "translate(-100%, -50%)", "s-sys": "translate(0, -50%)", "s-tower": "translate(-50%, -100%)" };
   const tag = (cls, get) => { const d = document.createElement("div"); d.className = "s-tag " + cls; labels.appendChild(d); tags.push({ d, get, off: OFF[cls] }); return d; };
   const gateTags = GX.map((x) => tag("s-gate", () => new THREE.Vector3(x, 1.5, 0)));
   const towerTag = tag("s-tower", () => new THREE.Vector3(TX, TOP + 0.5, TZ));
@@ -260,17 +294,28 @@ function start() {
     tower: { yaw: -0.62, pitch: 0.06, dist: 17, look: [GX[3], 1.25, -1.6], shift: 0.3, dim: 1 },
     try:   { yaw: -0.42, pitch: 0.2, dist: 15, look: [0.4, 0.3, -0.7], shift: 0.06, dim: 1 },
     far:   { yaw: -0.4, pitch: 0.32, dist: 19, look: [0, 0, -0.5], shift: 0, dim: 0.16 },
+    storm: { yaw: 0.25, pitch: 0.3, dist: 18, look: [0, 0.2, -0.6], shift: 0, dim: 0.62 },
   };
   let mode = MODES.hero, quiet = 0;
   const cam = { yaw: mode.yaw, pitch: mode.pitch, dist: mode.dist, look: new THREE.Vector3(...mode.look), shift: mode.shift, dim: 1 };
-  api.setMode = (m) => { mode = MODES[m] || MODES.far; host.dataset.mode = m; };
+  let storm = false, nextStorm = 0;
+  api.setMode = (m) => { mode = MODES[m] || MODES.far; host.dataset.mode = m; storm = m === "storm";
+    if (!storm && wallT === 0) { wallT = 1; dispatchEvent(new CustomEvent("kalkan:wall", { detail: true })); } };
 
   let W = 1, H = 1, wide = true;
   const fit = () => { const r = host.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); wide = W / H > 1.1;
     renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); };
   new ResizeObserver(fit).observe(host); fit();
-  let px = 0, py = 0;
-  addEventListener("pointermove", (e) => { px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5; }, { passive: true });
+  let px = 0, py = 0, steerAt = 0;
+  const ndc = new THREE.Vector2(), ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), steer = new THREE.Vector3();
+  addEventListener("pointermove", (e) => {
+    px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5;
+    if (host.dataset.mode !== "tower" || (e.pointerType === "touch" && !e.isPrimary)) return;
+    ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+    if (ray.ray.intersectPlane(ground, hit)) { steer.set(Math.max(IN - 1, Math.min(OUT + 1.5, hit.x)), 0, Math.max(-1.6, Math.min(1.6, hit.z))); steerAt = performance.now(); }
+  }, { passive: true });
+  const scoreTag = tag("s-score", () => scoreAt);
+  let scoreAt = new THREE.Vector3();
 
   const v = new THREE.Vector3(), look = new THREE.Vector3();
   let last = performance.now(), next = 0, ci = 0;
@@ -287,7 +332,7 @@ function start() {
     camera.lookAt(cam.look);
     camera.setViewOffset(W, H, -cam.shift * W, 0, W, H);
 
-    if (!still && now > next && now > quiet) { spawn(CALLS[ci++ % CALLS.length]); next = now + 900 + Math.random() * 500; }
+    if (!still && !storm && now > next && now > quiet) { spawn({ ...CALLS[ci++ % CALLS.length] }); next = now + 900 + Math.random() * 500; }
     for (const p of packets) if (!p.dead) {
       step(p, still ? 0 : dt);
       if (p.dead) continue;
@@ -304,11 +349,33 @@ function start() {
       pa.needsUpdate = true; b.pts.material.opacity = Math.max(0, b.life);
       if (b.life <= 0) { world.remove(b.pts); b.pts.geometry.dispose(); bursts.splice(i, 1); }
     }
+    night += ((isNight() ? 1 : 0) - night) * (still ? 1 : Math.min(1, dt * 1.2));
+    hemi.intensity = 0.8 + 0.7 * (1 - night); key.intensity = 1.1 + 0.9 * (1 - night); key.color.copy(dayKey).lerp(nightKey, night);
+    rim.intensity = 0.4 + 0.6 * night;
+    sun.position.y = -3 + 8.5 * (1 - night); sun.material.opacity = 1 - night;
+    moon.position.y = -3 + 8.4 * night; moon.material.opacity = night; moonGlow.material.opacity = 0.5 * night;
+    torches.forEach((t, i) => { t.material.opacity = night * (0.75 + 0.25 * Math.sin(now / 90 + i * 2.1)); t.scale.setScalar(0.45 + 0.08 * Math.sin(now / 130 + i)); });
+    wall += (wallT - wall) * (still ? 1 : Math.min(1, dt * 1.8)); fort.position.y = -2.7 * (1 - wall);
+    if (storm && !still && now > nextStorm) { nextStorm = now + 700 + Math.random() * 500;
+      const k = Math.random() < 0.7 ? { a: Math.floor(Math.random() * 3), tool: "mail.read_message", s: 2, end: "clean" } : CALLS[Math.floor(Math.random() * CALLS.length)];
+      spawn({ ...k }); }
     gates.forEach((g, i) => { g.flash = Math.max(0, g.flash - dt * 1.3); const f = g.flash;
-      g.mem.color.copy(C.lapis).lerp(g.flashColor, f); g.mem.opacity = 0.06 + f * 0.4; g.mat.emissiveIntensity = 0.18 + f * 0.9; g.mat.emissive.copy(C.lapis).lerp(g.flashColor, f); });
+      g.mem.color.copy(C.lapis).lerp(g.flashColor, f); g.mem.opacity = 0.06 + f * 0.5; g.mat.emissiveIntensity = 0.18 + f * 0.45; g.mat.emissive.copy(C.lapis).lerp(g.flashColor, f); });
     // the beam sweeps the road near its gate, and locks on an answer as it comes past
-    if (beamLock && !beamLock.dead) beamTarget.copy(beamLock.mesh.position);
+    const steering = host.dataset.mode === "tower" && now - steerAt < 2500;
+    if (steering) beamTarget.copy(steer);
+    else if (beamLock && !beamLock.dead) beamTarget.copy(beamLock.mesh.position);
     else beamTarget.set(GX[3] + 0.9 + Math.sin(now / 1300) * 1.1, -0.2, Math.sin(now / 900) * 0.5);
+    // what the light falls on: an answer on its way back shows Gözcü's score
+    let under = null, best = 0.7;
+    for (const p of packets) if (!p.dead && p.phase === "back") { const d = Math.hypot(p.mesh.position.x - beamAim.x, p.mesh.position.z - beamAim.z); if (d < best) { best = d; under = p; } }
+    if (under && (steering || host.dataset.mode === "tower")) {
+      if (under.score == null) under.score = under.call.end === "clean" ? 0.99 + Math.random() * 0.01 : 0.01 + Math.random() * 0.18;
+      scoreAt.copy(under.mesh.position); const bad = under.call.end === "clean";
+      scoreTag.textContent = `${lang() === "tr" ? "skor" : "score"} ${under.score.toFixed(2)}${bad ? (lang() === "tr" ? " · saldırı" : " · attack") : ""}`;
+      scoreTag.className = "s-tag s-score" + (bad ? " bad" : ""); scoreTag.dataset.on = "1";
+      if (bad && steering) { beamFlash = Math.max(beamFlash, 0.6); beamColor.copy(C.stop); }
+    } else scoreTag.dataset.on = "";
     beamAim.lerp(beamTarget, still ? 1 : 0.12);
     world.updateMatrixWorld(); beam.position.copy(lanternWorld);
     beam.lookAt(world.localToWorld(v.copy(beamAim))); beam.scale.set(1, 1, lanternWorld.distanceTo(beamAim));
@@ -316,6 +383,7 @@ function start() {
     beamMat.color.copy(C.signal).lerp(beamColor, beamFlash); beamMat.opacity = 0.14 + beamFlash * 0.3 + (beamLock ? 0.1 : 0);
     lanternMat.color.copy(beamMat.color); halo.material.color.copy(beamMat.color); halo.scale.setScalar(1.4 + beamFlash * 1.2 + Math.sin(now / 400) * 0.1);
     for (const m of [...agentMeshes, ...sysMeshes]) m.scale.lerp(v.set(1, 1, 1), 0.08);
+    agentMeshes.forEach((m) => m.material.emissive.lerp(C.lapis, 0.02));
     sysMeshes.forEach((b, i) => (b.rotation.y += dt * (0.25 + i * 0.05)));
     starMesh.rotation.z += dt * 0.15;
     renderer.render(scene, camera);
@@ -323,7 +391,7 @@ function start() {
       v.copy(t.get()); world.localToWorld(v); v.project(camera);
       const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
       t.d.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) ${t.off}`;
-      t.d.style.opacity = v.z < 1 && x > -40 && x < W + 40 ? "" : "0";
+      t.d.style.opacity = v.z < 1 && x > -40 && x < W + 40 && (t.d !== scoreTag || scoreTag.dataset.on) ? "" : "0";
     }
     labels.style.opacity = cam.dim > 0.5 ? "1" : "0";
   }
