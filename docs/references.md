@@ -1,6 +1,6 @@
 # References
 
-Numbered as in the R2 report. Each entry notes where the project uses it.
+Each entry notes where the project uses it.
 
 | # | Reference | Used for |
 |---|---|---|

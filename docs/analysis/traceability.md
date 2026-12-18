@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix
 
-Status as of 30.11.2026: 19 of 30 functional requirements implemented and verified by tests, 3 partly (FR-24, FR-29, FR-30); 128 tests pass in CI.
+Status as of 18.12.2026: all 30 functional requirements implemented and verified by tests; 248 tests pass (256 with PostgreSQL). The non-functional requirements are checked by the penetration, performance, end-to-end and usability tests below.
 
 Each requirement is traced to the use case it serves, the design artefact that realises it, and how it is verified. Requirement texts: [requirements.md](requirements.md); interfaces: [api_design.md](api_design.md).
 
@@ -21,37 +21,37 @@ Each requirement is traced to the use case it serves, the design artefact that r
 | FR-11 | UC-08 | Sequence `opt` 12–13; request flowchart | `test_poisoned_email_reaches_the_agent_sanitised`, `test_only_free_text_is_screened`, `test_client_merges_the_chunks_of_a_long_text` | Done |
 | FR-12 | UC-08, UC-06 | Request flowchart (mask + alert) | `test_sanitize_replaces_only_the_flagged_text`, `test_block_mode_returns_a_tool_error`; alert raised in both | Done |
 | FR-13 | UC-08 | Threat model (DoS row) | `test_detector_down_fails_closed_by_default`, `test_detector_down_fail_open_passes_unscreened`, `test_client_failures_mean_unavailable` | Done |
-| FR-14 | UC-09 | Anomaly flowchart | Model training run (planned) | Planned |
-| FR-15 | UC-06 | Anomaly flowchart; ER `alerts` | Replay of abnormal sequences (planned) | Planned |
-| FR-16 | UC-09 | Anomaly flowchart (two models) | Model comparison (planned) | Planned |
+| FR-14 | UC-09 | Anomaly flowchart | `anomaly/train.py` on simulated traffic decided by the real policy; `test_simulation_is_reproducible_and_decided_by_the_real_policy`, `test_bundle_round_trip`; `docs/results/anomaly` (D-014) | Done |
+| FR-15 | UC-06 | Anomaly flowchart; ER `alerts` | `test_probing_raises_one_alert_and_suspends_the_actor`, `test_a_suspension_is_in_the_audit_log_and_survives_a_restart`, `test_the_alert_explains_itself_in_units_people_read` (D-014, D-015) | Done |
+| FR-16 | UC-09 | Anomaly flowchart (two models) | `test_forest_scores_equal_scikit_learn`, `test_lstm_step_equals_pytorch`; Isolation Forest vs. LSTM on labelled replays (`docs/results/anomaly`) | Done |
 | FR-17 | UC-04 | ER `policies`; request flowchart | `test_rule_marked_critical`, `test_export_is_critical_by_default`, `test_record_count_above_limit_is_critical` | Done |
 | FR-18 | UC-03 | Sequence `opt` 8–9; approvals wireframe; ER `approval_requests` | `test_approved_call_runs_after_approval`, `test_rejected_call_never_runs`, `test_token_revoked_while_waiting_blocks_execution` | Done |
 | FR-19 | UC-03 | Request flowchart (timeout) | `test_queue_expires_after_ttl`, `test_undecided_call_expires` | Done |
-| FR-20 | UC-05 | ER `audit_logs`; sequence step 14 | `test_call_get_order_returns_the_order_and_writes_audit`, `test_poisoned_email_reaches_the_agent_sanitised` (detector column); masking (FR-22) still open | Done |
+| FR-20 | UC-05 | ER `audit_logs`; sequence step 14 | `test_call_get_order_returns_the_order_and_writes_audit`, `test_poisoned_email_reaches_the_agent_sanitised` (detector column); parameters masked (FR-22) | Done |
 | FR-21 | UC-05 | Threat model (audit row) | `test_audit_log_has_no_update_or_delete`, `test_audit_records_survive_reopening` | Done |
-| FR-22 | UC-05 | ER `audit_logs` | Masking test | Open |
-| FR-23 | UC-01 | Architecture (connectors) | Salesforce integration test | Open |
-| FR-24 | UC-01 | Architecture (mock ERP) | `test_cancel_open_order`, `test_export_returns_every_order` (orders and stock; invoices open) | Partly done |
-| FR-25 | — | Architecture (connector interface) | `test_router_rejects_duplicate_tool_names`, `test_router_resolves_and_rejects_unknown`; `Connector` base class | Done |
-| FR-26 | UC-03..07 | Use-case (admin precondition) | Login tests; ZAP scan (planned) | Planned |
-| FR-27 | UC-04, UC-07 | Policies wireframe | UI test (planned) | Planned |
-| FR-28 | UC-05 | Audit wireframe | UI test (planned) | Planned |
-| FR-29 | UC-03 | Approvals wireframe | Admin API: `test_admin_api_requires_the_admin_token`, `test_admin_api_errors`; dashboard screen and user test (planned) | Partly done |
-| FR-30 | UC-06 | Overview wireframe | Alerts API: `test_poisoned_email_reaches_the_agent_sanitised`, `test_alerts_api_needs_the_admin_token`; dashboard (planned) | Partly done |
+| FR-22 | UC-05 | ER `audit_logs`; D-011 | `test_personal_values_are_masked`, `test_business_identifiers_stay_readable`, `test_audit_log_never_stores_the_personal_data` | Done |
+| FR-23 | UC-01 | Architecture (connectors); D-009 | `test_create_update_delete`, `test_accounts_contacts_and_opportunities_can_be_created_and_updated`, `test_injection_attempt_stays_inside_the_literal`, `test_expired_token_is_renewed_once` (fake org); live run against the Developer Edition org with `scripts/seed_salesforce.py` and the demo | Done |
+| FR-24 | UC-01 | Architecture (mock ERP) | `test_cancel_open_order`, `test_export_returns_every_order`, `test_invoices_can_be_read_and_filtered`, `test_every_invoice_points_to_a_known_order_and_customer` | Done |
+| FR-25 | — | Architecture (connector interface) | `test_router_rejects_duplicate_tool_names`, `test_router_resolves_and_rejects_unknown`; `Connector` base class; Salesforce added without changing the gateway core (one line in `server.py`) | Done |
+| FR-26 | UC-03..07 | Use-case (admin precondition) | `test_login_logout`, `test_failed_logins_are_throttled`, `test_sessions_expire_when_idle_and_at_the_end`; OWASP ZAP baseline and API scans (`docs/results/pentest/zap.md`) | Done |
+| FR-27 | UC-04, UC-07 | Policies wireframe | `test_policies_and_check`, `test_the_preview_lists_every_decision_the_change_changes`, `test_a_saved_change_applies_to_the_next_call_and_is_audited`, `test_two_administrators_cannot_overwrite_each_other`, `test_going_back_saves_the_old_version_again` (D-016); usability tasks G5, G6 | Done |
+| FR-28 | UC-05 | Audit wireframe | `test_audit_filters_and_live_paging`, `test_audit_time_filters_take_any_zone_and_refuse_what_is_not_a_time`; usability study (D-020) | Done |
+| FR-29 | UC-03 | Approvals wireframe | Admin API: `test_admin_api_requires_the_admin_token`, `test_admin_api_errors`; `test_session_decisions_are_recorded_under_the_persons_name`; dashboard approval screen; usability task G2 (D-020) | Done |
+| FR-30 | UC-06 | Overview wireframe | Alerts API: `test_poisoned_email_reaches_the_agent_sanitised`, `test_alerts_api_needs_the_admin_token`; dashboard alerts and overview screens | Done |
 
 ## Non-functional requirements
 
 | Requirement | Verification |
 |---|---|
-| NFR-01 | Latency benchmark (planned) |
-| NFR-02 | Load test, 50 sessions (planned) |
-| NFR-03 | Every MCP message is authenticated, notifications included (`test_notifications_also_need_a_token`); pentest (planned) |
-| NFR-04 | Keys and admin token only from environment / git-ignored `keys/`; secret scan in CI (open) |
-| NFR-05 | TLS check (planned) |
-| NFR-06 | ASR direct vs through gateway (planned) |
-| NFR-07 | Connector fault test (planned) |
+| NFR-01 | `python -m perf`: 2.7 ms mean overhead per call with one agent, 4.6 ms with 50 (D-018, `docs/results/performance`) |
+| NFR-02 | `python -m perf`: 50 concurrent sessions, p95 15 ms, no error; 4-minute soak stable (D-018) |
+| NFR-03 | Every MCP message is authenticated, notifications included (`test_notifications_also_need_a_token`); `python -m pentest`: 55 attacks, all stopped (D-017) |
+| NFR-04 | Keys, admin token and Salesforce secret only from environment / git-ignored `keys/` (`test_configured_only_from_environment`, `test_wrong_secret_fails_closed_without_echoing_it`, `test_env_file_is_git_ignored`); secret scan in CI (open) |
+| NFR-05 | TLS terminated by a reverse proxy in front of the gateway (open: Caddy in Compose) |
+| NFR-06 | `python -m e2e`: attack success 7/64 direct, 0/64 through the gateway with a real model agent; 64/64 to 0/64 with the worst-case agent (D-019) |
+| NFR-07 | `test_a_connector_that_hangs_times_out_and_then_is_refused_at_once`, `test_one_hanging_system_does_not_slow_another`, `test_detector_down_fails_closed_by_default` (D-017) |
 | NFR-08 | Hold, decision and outcome of each critical call are separate, linked audit rows (`test_approved_call_runs_after_approval`) |
-| NFR-09 | User test (planned) |
-| NFR-10 | `docker compose up` smoke test |
+| NFR-09 | Online usability study next to the dashboard demo: six tasks checked from the demo, SEQ, SUS, UEQ-S (D-020) |
+| NFR-10 | `docker compose up --build` starts detector and gateway; `tests/test_packaging.py` checks that no secret enters image or container; demo run against the containers |
 | NFR-11 | `ruff` (PEP 8) and `pytest` in GitHub Actions on every push |
 | NFR-12 | Cost analysis: 0 TL tooling |

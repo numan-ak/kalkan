@@ -27,13 +27,14 @@ are the intersection of the role's policy and the user's rights (FR-09).
 ### 1.2 `tools/list`
 
 Returns only the tools the agent's role may use (FR-02). Tool names are prefixed by connector:
-`sf.query`, `sf.update_case`, `erp.get_order`, `erp.export`, …
+`sf.query_accounts`, `sf.update_opportunity`, `erp.get_order`, `erp.export_orders`, … (full Salesforce list: `connectors/salesforce/README.md`)
 
 ### 1.3 `tools/call`
 
 ```json
 { "jsonrpc": "2.0", "id": 7, "method": "tools/call",
-  "params": { "name": "sf.update_case", "arguments": { "id": "500XX0000012", "status": "Closed" } } }
+  "params": { "name": "sf.update_opportunity",
+              "arguments": { "opportunity_id": "006XX0000012345AAA", "stage": "Closed Won" } } }
 ```
 
 Processing order (see the sequence diagram and the request flowchart): authenticate → authorise →
@@ -63,11 +64,16 @@ Returned as JSON-RPC errors; messages are short and reveal no internal detail (F
 | 200 | -32001 | `token_revoked` | Token revoked while the critical action waited for approval |
 | 429 | -32029 | `rate_limited` | Per-agent rate limit exceeded (FR-10) |
 | 200 | -32050 | `upstream_error` | Connector failed; other connectors unaffected (NFR-07) |
+| 200 | -32050 | `upstream_timeout` | Connector did not answer within `GATEWAY_CONNECTOR_TIMEOUT_S` (15 s, D-017) |
+| 200 | -32050 | `connector_busy` | Every slot of that connector (`GATEWAY_CONNECTOR_WORKERS`, 8) is held by calls that have not ended |
+| 503 | -32603 | `audit_unavailable` | The audit log cannot be written: the call is not run (fail closed, D-017) |
+| 413 | – | `body_too_large` | Request body over `GATEWAY_MAX_BODY_BYTES` (1 MiB, D-017) |
+| 400 | -32700 | – | Not JSON, or nested too deeply to parse |
 
 **Screening (FR-11 – FR-13, D-008).** After the connector answers, every free-text string in its
 output (≥ 20 characters with a space) is sent to the detection service (`GATEWAY_DETECTOR_URL`,
 `POST /detect/batch`). A string classified as an attack is replaced by
-`[removed by mcp-agent-gateway: possible prompt injection, score 0.96, alert alr_…]`
+`[removed by mcp-agent-gateway: possible prompt injection, alert alr_…]` (no score: D-012)
 (`GATEWAY_DETECTOR_MODE=sanitize`, default) or the whole output is withheld and the agent gets a
 tool result with `isError: true` (`block`). If the detector does not answer within
 `GATEWAY_DETECTOR_TIMEOUT_S` (3 s), the output is withheld (`GATEWAY_DETECTOR_FAILURE=closed`,
@@ -79,8 +85,15 @@ the result in its `detector` column. `GET /health` shows the screening setting.
 Base path `/api/v1`, JSON, HTTPS. Administrators log in with their own account (FR-26); session
 cookie `HttpOnly`, `Secure`, `SameSite=Strict`, plus CSRF token on state-changing requests.
 
-**Implemented so far:** the approval endpoints and `GET /alerts`, protected by an interim administrator bearer
-token until the dashboard log-in exists (D-007). Responses: `401` wrong or missing token, `404`
+**Implemented (D-013):** personal log-in (`POST /auth/login`, `/auth/logout`, `GET /me`), the
+approval endpoints, `GET /alerts`, `GET /overview?window=15m|1h|24h|7d`, `GET /audit-logs` with the
+filters below plus `after_id` / `before_id` / `limit` for the live view and paging,
+`GET /audit-logs/{id}`, `GET /policies`, `POST /policies/check` (`role`, `user`, `tool`, `arguments`
+-> `allowed`, `critical`, `reason`, `max_records`) and `GET /tools`. The session is a bearer token
+(kept by the dashboard in `sessionStorage`) rather than the cookie planned above: a header the page
+must add itself cannot be sent by another site, so no CSRF token is needed, and the dashboard's
+Content-Security-Policy allows scripts only from the gateway itself. The interim script token
+(D-007) still works. Responses: `401` wrong or missing token, `404`
 unknown id, `409` already decided / expired / cancelled, `422` invalid body, `503` no
 administrator configured. An approval record holds: `id`, `agent`, `on_behalf_of`, `role`,
 `tool`, `operation`, `object_type`, `params`, `reason` (`critical_rule`, `critical_operation`,

@@ -2,7 +2,7 @@
 
 STRIDE analysis of the MCP Agent Gateway, mapped to OWASP Top 10 for LLM Applications (2025).
 Requirement IDs refer to [requirements.md](requirements.md). The "Test" column is the plan for the
-penetration and security tests in R4.
+penetration and security tests later.
 
 ## 1. Scope and assets
 
@@ -39,7 +39,7 @@ poisoned email behaves like an insider controlled by the attacker.
 
 ## 4. STRIDE per component
 
-| Component | STRIDE | Threat | Mitigation | Ref. | Test (planned) |
+| Component | STRIDE | Threat | Mitigation | Ref. | Test |
 |---|---|---|---|---|---|
 | AuthN | **S**poofing | Forged, replayed or expired token | Signed short-lived JWT carrying agent + user; reject missing / expired / invalid | FR-05, FR-06 | Tampered signature, expired token, `alg=none`, missing token |
 | AuthN | **S**poofing | Agent acts for a user it does not represent | Token binds agent to user; effective rights ≤ user's rights | FR-05, FR-09 | Token for user A used with user B's resource |
@@ -68,10 +68,19 @@ poisoned email behaves like an insider controlled by the attacker.
 | LLM02 Sensitive Information Disclosure | Agent leaks enterprise data | RBAC, record limits, masking, anomaly detection |
 | LLM05 Improper Output Handling | Agent output used as a command | Gateway validates every call against schema and policy |
 | LLM06 Excessive Agency | Agent has more power than its task needs | Least privilege, per-operation policies, approvals for critical actions |
-| LLM07 System Prompt Leakage | Out of scope for the gateway; handled by the agent and the Gözcü detector | — |
+| LLM07 System Prompt Leakage | Out of scope for the gateway; handled by the agent and Gözcü | — |
 | LLM10 Unbounded Consumption | Call flooding, huge queries | Rate limits, record limits |
 
-## 6. Residual risks
+## 6. Test results
+
+Every row of section 4 has attacks in `pentest/attacks.py`; `python -m pentest` runs them against a
+live gateway. The first run stopped 45 of 51; eight findings were fixed (D-017), and the current
+run stops all 55 on SQLite and on PostgreSQL: [report](../results/pentest/report.md),
+[findings and fixes](../results/pentest/findings.md). The Audit log row's "DB user without UPDATE /
+DELETE rights" is the `kalkan_app` role of D-016; the Connectors' "make the mock ERP hang" is
+attacks DS-02 and DS-03.
+
+## 7. Residual risks
 
 - An agent with legitimate rights can still misuse them slowly; the anomaly module reduces but does
   not remove this risk.
