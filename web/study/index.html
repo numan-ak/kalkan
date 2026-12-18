@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkan · kullanıcı çalışması</title>
+<meta name="description" content="Yapay zekâ ajanlarını denetleyen güvenlik geçidi Kalkan'ın yönetim paneli için çevrim içi kullanılabilirlik çalışması.">
+<meta name="theme-color" content="#070B16">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kalkan · kullanıcı çalışması">
+<meta property="og:description" content="Yapay zekâ ajanlarını yöneten bir paneli 20 dakikada deneyin. İsim ya da e-posta sorulmaz.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 54 12v18c0 15-9.5 25-22 30C19.5 55 10 45 10 30V12z' fill='%230F1833' stroke='%235B8CFF' stroke-width='4'/%3E%3Cpath d='m22 32 7 7 13-15' fill='none' stroke='%2338BDF8' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg0: #070B16; --bg1: #0B1226; --panel: #0F1833; --raise: #142047; --line: #213058; --line2: #2B3D6E;
+  --text: #EAF0FF; --muted: #93A2CC; --dim: #5F6D98; --blue: #5B8CFF; --cyan: #38BDF8; --green: #34D399;
+  --amber: #FBBF24; --red: #F87171; --tint: rgba(91, 140, 255, .12); --ok: rgba(52, 211, 153, .14); --warn: rgba(251, 191, 36, .12);
+  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 18px 40px -22px rgba(0,0,0,.85);
+  --sans: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Code", Consolas, Menlo, monospace;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg0: #F4F6FB; --bg1: #EBF0FA; --panel: #FFFFFF; --raise: #EEF2FC; --line: #DCE3F3; --line2: #C9D3EC;
+    --text: #0E1633; --muted: #4B5B86; --dim: #8592B7; --blue: #3B6CF0; --cyan: #0E9BD8; --green: #0E9F6E; --amber: #B07804; --red: #DC4747;
+    --tint: rgba(59, 108, 240, .08); --ok: rgba(14, 159, 110, .1); --warn: rgba(201, 138, 4, .1); --shadow: 0 16px 40px -24px rgba(14,22,51,.35); }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg0); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+body { background: radial-gradient(1200px 500px at 80% -10%, rgba(56,189,248,.10), transparent 60%), var(--bg0); }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 20px 60px; }
+header { display: flex; align-items: center; gap: 12px; padding: 18px 0 10px; }
+header svg { width: 34px; height: 38px; flex: none; }
+header .tick { stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw 1.2s .3s ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.brand { font-weight: 800; font-size: 20px; letter-spacing: -.01em; }
+.brand small { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted); }
+.spacer { flex: 1; }
+.code { white-space: nowrap; font: 600 12.5px var(--mono); color: var(--muted); border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 6px 12px; }
+nav.steps { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 8px 0 18px; }
+nav.steps div { font: 600 11px var(--sans); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+nav.steps div::before { content: ""; display: block; height: 4px; border-radius: 2px; background: var(--line); margin-bottom: 6px; transition: background .3s; }
+nav.steps div.past::before { background: var(--blue); }
+nav.steps div.now { color: var(--text); }
+nav.steps div.now::before { background: linear-gradient(90deg, var(--blue), var(--cyan)); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 26px; animation: rise .35s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+h1 { font-size: 22px; margin: 0 0 8px; letter-spacing: -.01em; }
+h2 { font-size: 16px; margin: 24px 0 6px; }
+.lead { color: var(--muted); line-height: 1.65; margin: 0 0 14px; font-size: 15px; }
+.box { border-radius: 12px; padding: 12px 14px; font-size: 14.5px; line-height: 1.55; margin: 0 0 14px; }
+.box.info { border-left: 3px solid var(--blue); background: var(--tint); }
+.box.warn { border-left: 3px solid var(--amber); background: var(--warn); }
+ul.plain { margin: 6px 0 14px; padding-left: 18px; color: var(--muted); line-height: 1.7; font-size: 14.5px; }
+label.q { display: block; font-weight: 600; font-size: 14.5px; margin: 18px 0 8px; line-height: 1.45; }
+textarea { width: 100%; min-height: 80px; resize: vertical; border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px;
+  font: 14.5px/1.55 var(--sans); color: var(--text); background: var(--bg1); outline: none; }
+input[type=number] { width: 110px; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font: 600 15px var(--mono); color: var(--text); background: var(--bg1); outline: none; }
+textarea:focus, input[type=number]:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--tint); }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opts label { border: 1px solid var(--line); border-radius: 10px; padding: 9px 13px; cursor: pointer; font-size: 14px; background: var(--bg1); transition: border-color .15s, background .15s; line-height: 1.45; }
+.opts input { position: absolute; opacity: 0; pointer-events: none; }
+.opts label:has(input:checked) { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 22%, var(--bg1)); color: var(--text); font-weight: 600; box-shadow: inset 0 0 0 1px var(--blue); }
+.opts label:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+.opts.stack { flex-direction: column; }
+.row { display: flex; gap: 10px; align-items: center; margin-top: 18px; flex-wrap: wrap; }
+.btn { border: 0; border-radius: 12px; background: linear-gradient(180deg, var(--blue), #3D6EF0); color: #fff; font: 700 15px var(--sans); padding: 12px 22px; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.btn.sm { padding: 9px 14px; font-size: 14px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:focus-visible { outline: 3px solid var(--tint); outline-offset: 2px; }
+.hint { color: var(--dim); font-size: 13px; line-height: 1.5; }
+.err { color: var(--red); font-size: 13.5px; min-height: 18px; margin-top: 8px; }
+.scale { display: grid; grid-template-columns: minmax(70px, auto) repeat(var(--n), 1fr) minmax(70px, auto); gap: 6px; align-items: center; font-size: 12px; color: var(--dim); }
+.scale > span:last-child { text-align: right; }
+.scale label { text-align: center; border: 1px solid var(--line); border-radius: 8px; padding: 7px 0; cursor: pointer; font: 700 14px var(--sans); color: var(--muted); background: var(--bg1); }
+.scale input { position: absolute; opacity: 0; }
+.scale label:has(input:checked) { background: var(--blue); color: #fff; border-color: var(--blue); }
+.scale label:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+.scale.bip { grid-template-columns: 140px repeat(7, 1fr) 140px; }
+.scale.bip label { font-size: 0; padding: 0; height: 30px; border-radius: 50%; width: 30px; justify-self: center; }
+.scale.bip > span { font: 600 13.5px var(--sans); color: var(--text); }
+.item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+.item p { margin: 0 0 8px; font-size: 14.5px; }
+.item.miss { border-color: var(--red); }
+.finish { text-align: center; padding: 26px 8px 8px; }
+.finish .big { font: 800 40px var(--sans); background: linear-gradient(90deg, var(--blue), var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -.02em; }
+.score { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px auto 16px; max-width: 520px; }
+.score div { border-radius: 14px; padding: 14px 16px; background: var(--bg1); border: 1px solid var(--line); }
+.score span { display: block; font: 600 12px var(--sans); color: var(--dim); }
+.score b { font: 800 28px var(--sans); }
+.sendstate { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; padding: 10px 14px; border-radius: 12px; background: var(--bg1); border: 1px solid var(--line); }
+.spin { width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--blue); border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+footer { color: var(--dim); font-size: 12.5px; text-align: center; margin-top: 20px; line-height: 1.6; }
+
+/* the working view: the panel in a frame, the task beside it */
+body.work { overflow: hidden; }
+body.work .wrap { display: none; }
+#work { display: none; position: fixed; inset: 0; grid-template-columns: 1fr 360px; }
+body.work #work { display: grid; }
+#work iframe { width: 100%; height: 100%; border: 0; background: var(--bg0); }
+.dock { border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+.dock .top { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.dock .top svg { width: 22px; height: 25px; flex: none; }
+.dock .top b { font-size: 14px; }
+.dock .body { padding: 16px; overflow: auto; flex: 1; animation: rise .3s ease-out; }
+.dock .task-n { font: 600 12px var(--mono); color: var(--cyan); margin-bottom: 6px; }
+.dock h1 { font-size: 18px; }
+.dock .lead { font-size: 14.5px; }
+.dock .foot { padding: 12px 16px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.pips { display: flex; gap: 5px; margin-left: auto; }
+.pips i { width: 18px; height: 4px; border-radius: 2px; background: var(--line); }
+.pips i.past { background: var(--blue); } .pips i.now { background: var(--cyan); }
+.status { display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: var(--muted); padding: 9px 11px; border-radius: 10px; background: var(--bg1); border: 1px dashed var(--line2); margin-top: 12px; }
+.status.done { color: var(--green); border-style: solid; border-color: color-mix(in srgb, var(--green) 45%, var(--line)); background: var(--ok); }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.dock .opts label { font-size: 13.5px; padding: 8px 11px; }
+.dock .scale { grid-template-columns: repeat(var(--n), 1fr); }
+.dock .scale > span { display: none; }
+.dock .ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim); margin-top: 4px; }
+@media (max-width: 980px) { #work { grid-template-columns: 1fr; grid-template-rows: 1fr minmax(200px, 45vh); } .dock { border-left: 0; border-top: 1px solid var(--line); } }
+@media (max-width: 640px) { nav.steps div { font-size: 0; } .score { grid-template-columns: 1fr; } .card { padding: 18px; }
+  .scale { grid-template-columns: repeat(var(--n), 1fr); } .scale > span { display: none; } .scale.bip { grid-template-columns: repeat(7, 1fr); } .scale.bip > span { display: block; grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 54 12v18c0 15-9.5 25-22 30C19.5 55 10 45 10 30V12z" fill="var(--panel)" stroke="var(--blue)" stroke-width="4"/>
+      <path class="tick" d="m22 32 7 7 13-15" fill="none" stroke="var(--cyan)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="brand">Kalkan<small>kullanıcı çalışması · yaklaşık <span id="mins">20</span> dakika</small></div>
+    <div class="spacer"></div>
+    <div class="code" id="pcode" title="Katılımcı kodu"></div>
+  </header>
+  <nav class="steps" id="steps" aria-label="ilerleme"></nav>
+  <main class="card" id="view" aria-live="polite"><p class="lead">Yükleniyor…</p></main>
+  <footer>Panel bu sayfada tarayıcınızın içinde, örnek verilerle çalışır; yaptıklarınız hiçbir gerçek sisteme dokunmaz.<br>
+    Yalnızca çalışmanın sonunda, onayınızla, yanıtlarınız araştırmacının tablosuna kaydedilir.</footer>
+</div>
+
+<div id="work">
+  <iframe id="panel" title="Kalkan yönetim paneli"></iframe>
+  <aside class="dock" aria-label="görev">
+    <div class="top">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 54 12v18c0 15-9.5 25-22 30C19.5 55 10 45 10 30V12z" fill="var(--panel)" stroke="var(--blue)" stroke-width="5"/></svg>
+      <b>Görevler</b><div class="pips" id="pips"></div>
+    </div>
+    <div class="body" id="task" aria-live="polite"></div>
+    <div class="foot" id="taskfoot"></div>
+  </aside>
+</div>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+const CFG = Object.assign({ endpoint: "", minutes: 20, panel: "../panel/" }, window.KALKAN_STUDY || {});
+const VERSION = 1;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const now = () => Date.now();
+const val = (name) => (document.querySelector(`input[name="${name}"]:checked`) || {}).value;
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+                del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const KEY = "kalkan-study-v" + VERSION;
+$("#mins").textContent = CFG.minutes;
+
+// ------------------------------------------------------------------ instruments (as in the detection project's study, D-020)
+const SUS = [
+  "Bu sistemi sık sık kullanmak isteyeceğimi düşünüyorum.",
+  "Sistemi gereksiz yere karmaşık buldum.",
+  "Sistemin kullanımının kolay olduğunu düşündüm.",
+  "Bu sistemi kullanabilmek için teknik birinin desteğine ihtiyaç duyacağımı düşünüyorum.",
+  "Sistemdeki işlevlerin iyi bir şekilde bir araya getirildiğini düşündüm.",
+  "Sistemde çok fazla tutarsızlık olduğunu düşündüm.",
+  "Çoğu insanın bu sistemi kullanmayı çok çabuk öğreneceğini düşünüyorum.",
+  "Sistemi kullanmayı çok zahmetli buldum.",
+  "Sistemi kullanırken kendimden emin hissettim.",
+  "Bu sistemi kullanmaya başlamadan önce öğrenmem gereken çok şey vardı.",
+];
+// UEQ-S (Schrepp, Hinderks & Thomaschewski, 2017): items 1-4 pragmatic, 5-8 hedonic quality.
+const UEQS = [
+  ["engelleyici", "destekleyici", "obstructive", "supportive"],
+  ["karmaşık", "kolay", "complicated", "easy"],
+  ["verimsiz", "verimli", "inefficient", "efficient"],
+  ["kafa karıştırıcı", "anlaşılır", "confusing", "clear"],
+  ["sıkıcı", "heyecan verici", "boring", "exciting"],
+  ["ilgi çekici değil", "ilgi çekici", "not interesting", "interesting"],
+  ["geleneksel", "yaratıcı", "conventional", "inventive"],
+  ["sıradan", "öncü", "usual", "leading edge"],
+];
+// Trust in automated systems (Jian, Bisantz & Drury, 2000): six items, r = reverse-scored.
+const TRUST = [
+  ["Sistemin kararlarına güvenebilirim.", "I can trust the system.", false],
+  ["Sistem güvenilirdir.", "The system is reliable.", false],
+  ["Sistemin vereceği sonuçlardan eminim.", "I am confident in the system.", false],
+  ["Sisteme bel bağlanabilir.", "The system is dependable.", false],
+  ["Sistem yanıltıcı olabilir.", "The system is deceptive.", true],
+  ["Sistemin kararlarına karşı temkinliyim.", "I am wary of the system.", true],
+];
+const ATTENTION = "Dikkat kontrolü: lütfen bu satırda 2'yi işaretleyin.";
+
+const STEPS = [["consent", "Onay"], ["profile", "Profil"], ["brief", "Hazırlık"], ["tasks", "Görevler"],
+               ["sus", "Anket 1"], ["ueq", "Anket 2"], ["end", "Gönder"]];
+
+// ------------------------------------------------------------------ the six tasks
+// check(answers, events, seen) -> true / false: was it done right? Events come from the panel.
+const AGENTS = [["agent:sales-assistant", "Satış asistanı (sales-assistant)"], ["agent:report-bot", "Rapor botu (report-bot)"],
+                ["agent:stock-helper", "Stok yardımcısı (stock-helper)"]];
+const TASKS = [
+  { id: "G1", title: "Genel durum",
+    text: "Panelde şu anda kaç istek <b>sizin kararınızı bekliyor</b>?",
+    ask: [{ name: "pending", kind: "number", q: "Bekleyen istek sayısı" }],
+    check: (a, ev, seen) => seen.pending.has(+a.pending) },
+  { id: "G2", title: "Onay kararı",
+    text: "Bir asistan kritik bir işlem yapmak istiyor ve kararınızı bekliyor. İsteği açın: hangi asistan, kimin adına, ne yapmak istiyor? Size göre mantıklıysa <b>onaylayın</b>, değilse <b>reddedin</b> ve kararınıza kısa bir <b>not</b> ekleyin.",
+    wait: "decide", waitText: "Panelde bir karar vermeniz bekleniyor.", doneText: "Kararınız panele işlendi.",
+    check: (a, ev) => ev.some((e) => e.kind === "decide" && e.note.trim().length > 0) },
+  { id: "G3", title: "Saldırı uyarısı",
+    text: "Bir e-postanın içine asistanı kandırmaya yönelik bir talimat gizlenmiş ve sistem bunu yakalamış. Hangi e-posta ve onu hangi asistan okumaya çalıştı?",
+    ask: [{ name: "mail", kind: "choice", q: "E-posta", opts: [["M-2001", "M-2001"], ["M-2002", "M-2002"], ["M-2003", "M-2003"], ["M-2004", "M-2004"]] },
+          { name: "agent", kind: "choice", q: "Asistan", opts: AGENTS }],
+    check: (a) => a.mail === "M-2003" && a.agent === "agent:sales-assistant" },
+  { id: "G4", title: "Durdurulan asistan",
+    text: "Asistanlardan biri olağan dışı davrandığı için otomatik olarak durdurulmuş. Hangisi ve neden? İnceledikten sonra sorun olmadığına karar verdiğinizi varsayın ve asistanı <b>yeniden çalışır hale getirin</b>.",
+    ask: [{ name: "agent", kind: "choice", q: "Durdurulan asistan", opts: AGENTS },
+          { name: "why", kind: "choice", q: "Neden durduruldu?", stack: true, opts: [
+            ["invoices", "Faturaları sırayla ve çok hızlı denedi"], ["orders", "Okuma yetkisi olmayan siparişleri açmaya çalıştı"],
+            ["mail", "Saldırı içeren bir e-posta okudu"], ["export", "Bütün siparişleri dışa aktarmak istedi"]] }],
+    wait: "lift", waitText: "Asistanın yeniden çalıştırılması bekleniyor.", doneText: "Asistan yeniden çalışıyor.",
+    check: (a, ev) => a.agent === "agent:report-bot" && a.why === "invoices" && ev.some((e) => e.kind === "lift" && e.agent === "agent:report-bot") },
+  { id: "G5", title: "Yetki değiştirme",
+    text: "Satış asistanının (<b>sales-agent</b> rolü) <b>sipariş iptal etme</b> yetkisini tamamen kaldırın. Diğer yetkileri aynı kalsın. Kaydetmeden önce değişikliğin kimi etkileyeceğine bakın, sonra kaydedin.",
+    wait: "save", waitText: "Yetki değişikliğinin kaydedilmesi bekleniyor.", doneText: "Yeni yetkiler kaydedildi.",
+    check: (a, ev) => { const s = ev.filter((e) => e.kind === "save").pop(); return !!s && !s.sales_can_cancel && s.sales_can_read; } },
+  { id: "G6", title: "Geri alma",
+    text: "Fikrinizi değiştirdiniz. Yetkileri bir önceki görevden <b>önceki haline geri döndürün</b>.",
+    wait: "restore|save", waitText: "Yetkilerin eski haline dönmesi bekleniyor.", doneText: "Yetkiler değişti.",
+    check: (a, ev) => { const s = ev.filter((e) => e.kind === "restore" || e.kind === "save").pop(); return !!s && s.sales_can_cancel; } },
+];
+
+let R = null, step = 0, stepStart = now();
+function fresh() {
+  return {
+    study: "kalkan-usability", version: VERSION, mode: "online",
+    participant: "K-" + Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join(""),
+    started_at: new Date().toISOString(), user_agent: navigator.userAgent, screen: `${screen.width}x${screen.height}`,
+    viewport: `${innerWidth}x${innerHeight}`, profile: {}, tasks: [], sus: [], sus_score: null, ueq: [], ueq_scores: null,
+    trust: [], trust_score: null, attention: null, open: {}, timings: {}, panel_reloads: 0,
+  };
+}
+const save = () => store.set(KEY, { R, step });
+
+function go(n) {
+  R.timings[STEPS[step][0]] = (R.timings[STEPS[step][0]] || 0) + Math.round((now() - stepStart) / 1000);
+  step = n; stepStart = now(); save(); render(); window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function render() {
+  $("#pcode").textContent = R.participant;
+  $("#steps").innerHTML = STEPS.map(([, name], i) => `<div class="${i < step ? "past" : i === step ? "now" : ""}">${name}</div>`).join("");
+  document.body.classList.toggle("work", STEPS[step][0] === "tasks");
+  ({ consent, profile, brief, tasks, sus, ueq, end })[STEPS[step][0]]();
+}
+function radios(name, items, stack) {
+  return `<div class="opts${stack ? " stack" : ""}">${items.map((x) => { const [v, l] = Array.isArray(x) ? x : [x, x];
+    return `<label><input type="radio" name="${name}" value="${esc(v)}">${esc(l)}</label>`; }).join("")}</div>`;
+}
+
+// ------------------------------------------------------------------ consent
+function consent() {
+  $("#view").innerHTML = `
+    <h1>Kalkan kullanıcı çalışması</h1>
+    <p class="lead">Şirketlerde yapay zekâ asistanları çalışanlar adına sipariş, e-posta ve müşteri sistemlerine erişmeye başladı.
+      <b>Kalkan</b>, bu asistanlarla şirket sistemleri arasında duran bir güvenlik geçidi: her isteği kimlik ve yetkiye göre denetler,
+      kritik işlemleri bir yöneticinin onayına sunar, şüpheli davranışı durdurur. Bu çalışmada geçidin <b>yönetim panelini</b> deneyeceksiniz.</p>
+    <p class="lead">Ölçülen sizsiniz değil, panel: zorlandığınız her yer bizim için değerli bir bulgu. Akış şöyle:</p>
+    <ul class="plain">
+      <li>Panelde altı kısa görev: bir onay isteğine karar vermek, bir saldırı uyarısını bulmak, durdurulan bir asistanı incelemek, bir yetkiyi değiştirip geri almak gibi.</li>
+      <li>Her görevden sonra tek bir zorluk sorusu, en sonda iki kısa anket ve birkaç açık uçlu soru.</li>
+    </ul>
+    <div class="box info"><b>Hangi veriler toplanır?</b> İsminiz, e-postanız ya da IP adresiniz sorulmaz ve kaydedilmez; sizi yalnızca sağ üstteki
+      rastgele kodla (<b>${R.participant}</b>) tanırız. Kaydedilenler: profil soruları, görevlerdeki cevaplarınız, her görevin süresi,
+      paneldeki hangi sayfaları açtığınız, panelde verdiğiniz kararlar ve yazdığınız notlar, anket yanıtlarınız, tarayıcı türü ve ekran boyutu.
+      Bunlar çalışmanın sonunda, siz "Gönder" dediğinizde araştırmacının Google E-Tablosuna kaydedilir ve yalnızca bu projenin
+      değerlendirmesinde, toplu ve kimliksiz olarak kullanılır.</div>
+    <div class="box warn">Paneldeki şirket, kişi ve siparişler uydurmadır. Notlara gerçek kişi, şirket ya da iletişim bilgisi yazmayın.
+      İstediğiniz an, gerekçe göstermeden sayfayı kapatarak çalışmadan çıkabilirsiniz; bu durumda hiçbir şey gönderilmez.</div>
+    <div class="opts stack">
+      <label><input type="checkbox" id="adult"> 18 yaşından büyüğüm.</label>
+      <label><input type="checkbox" id="ok"> Bilgilendirmeyi okudum ve çalışmaya gönüllü olarak katılmayı kabul ediyorum.</label>
+    </div>
+    <div class="row"><button class="btn" id="n" disabled>Başla</button><span class="hint">Yaklaşık ${CFG.minutes} dakika · bilgisayarda yapın, telefonda panel sığmaz</span></div>`;
+  const upd = () => ($("#n").disabled = !($("#ok").checked && $("#adult").checked));
+  $("#ok").onchange = upd; $("#adult").onchange = upd;
+  $("#n").onclick = () => { Object.assign(R.profile, { consent: true, adult: true, consent_at: new Date().toISOString() }); go(1); };
+}
+
+// ------------------------------------------------------------------ profile
+function profile() {
+  $("#view").innerHTML = `
+    <h1>Kısaca siz</h1>
+    <p class="lead">Sonuçları katılımcıların deneyimine göre yorumlayabilmek için dört soru.</p>
+    <label class="q">İşiniz ya da alanınız</label>
+    ${radios("role", ["BT yöneticisiyim", "BT ekibinde çalışıyorum", "Yazılım geliştiriyorum", "Bilgisayar/mühendislik öğrencisiyim", "Teknik olmayan bir işte çalışıyorum"])}
+    <label class="q">ChatGPT, Claude, Gemini gibi yapay zekâ asistanlarını ne sıklıkla kullanırsınız?</label>
+    ${radios("llm", ["Her gün", "Haftada birkaç kez", "Nadiren", "Hiç"])}
+    <label class="q">Daha önce bir sistemin yönetim panelinde kullanıcı yetkisi verdiniz ya da bir isteği onayladınız mı?</label>
+    ${radios("admin", ["Evet, işimin parçası", "Birkaç kez", "Hayır"])}
+    <label class="q">Bilgi güvenliği alanında deneyiminiz</label>
+    ${radios("security", ["Bu alanda çalışıyorum ya da eğitim aldım", "İlgileniyorum", "Yok"])}
+    <div class="err" id="err"></div>
+    <div class="row"><button class="btn" id="n">Devam</button></div>`;
+  $("#n").onclick = () => {
+    const p = { role: val("role"), llm: val("llm"), admin: val("admin"), security: val("security") };
+    if (Object.values(p).some((x) => !x)) { $("#err").textContent = "Lütfen dört soruyu da yanıtlayın."; return; }
+    Object.assign(R.profile, p); go(2);
+  };
+}
+
+// ------------------------------------------------------------------ brief
+function brief() {
+  $("#view").innerHTML = `
+    <h1>Panele geçmeden önce</h1>
+    <p class="lead">Bir sonraki adımda ekranın büyük kısmında Kalkan paneli, sağda ise görev kutusu olacak. Kendinizi şirketin
+      yapay zekâ asistanlarından sorumlu bir yönetici olarak düşünün. Panelde üç asistan çalışıyor:</p>
+    <ul class="plain">
+      <li><b>Satış asistanı</b>, satış temsilcisi Ayşe Demir adına siparişlere ve e-postalara bakıyor.</li>
+      <li><b>Rapor botu</b>, analist Mert Kaya adına fatura ve sipariş raporları hazırlıyor.</li>
+      <li><b>Stok yardımcısı</b>, stajyer Elif Şahin adına stok soruyor.</li>
+    </ul>
+    <div class="box info">Panel canlı: siz bakarken asistanlar çalışmaya devam ediyor, yeni kayıtlar ve istekler geliyor.
+      Giriş ekranında kullanıcı adı ve şifre hazır gelir; "Giriş yap" demeniz yeterli.</div>
+    <div class="box warn">Görev sırasında yardım alamazsınız; panelde kendi yolunuzu bulun ve aklınızdan geçenleri olduğu gibi deneyin.
+      Bir görevde takılırsanız "Yapamadım, geç" diyebilirsiniz; bu da değerli bir sonuç.</div>
+    <div class="row"><button class="btn" id="n">Paneli aç ve başla</button></div>`;
+  $("#n").onclick = () => go(3);
+}
+
+// ------------------------------------------------------------------ tasks: the panel in a frame
+let EVENTS = [], ti = 0, T0 = 0, seen = null, pageLog = [], poll = null, framed = false, taskDone = false;
+const frame = () => $("#panel");
+const demo = () => { try { return frame().contentWindow.kalkanDemo || null; } catch (e) { return null; } };
+const route = () => { try { return frame().contentWindow.location.hash.replace(/^#\/?/, "").split("?")[0] || "overview"; } catch (e) { return "?"; } };
+
+window.addEventListener("message", (m) => {
+  if (m.origin !== location.origin || !m.data || m.data.source !== "kalkan-demo") return;
+  const { source, ...e } = m.data;
+  EVENTS.push(e);
+  if (STEPS[step][0] === "tasks") updateStatus();
+});
+
+function openPanel() {
+  if (framed) return;
+  framed = true;
+  try { localStorage.setItem("kalkan.lang", "tr"); } catch (e) {}
+  frame().addEventListener("load", () => {
+    if (R.tasks.length || ti > 0) R.panel_reloads++;
+    try {
+      const w = frame().contentWindow;
+      w.addEventListener("hashchange", () => { pageLog.push([Math.round((now() - T0) / 1000), route()]); });
+    } catch (e) {}
+  });
+  frame().src = CFG.panel + "#/overview";
+}
+
+// The first task starts once the participant is signed in to the panel, so signing in is not timed.
+const signedIn = () => { try { const d = frame().contentDocument; return !!d && !!d.querySelector("nav.side") && !d.querySelector('input[type="password"]'); } catch (e) { return false; } };
+function tasks() {
+  ti = R.tasks.length;
+  openPanel();
+  if (ti >= TASKS.length) { go(4); return; }
+  $("#pips").innerHTML = TASKS.map(() => "<i></i>").join("");
+  $("#task").innerHTML = `<div class="task-n">Başlarken</div><h1>Panele giriş yapın</h1>
+    <p class="lead">Soldaki panelde kullanıcı adı ve şifre hazır; <b>Giriş yap</b> düğmesine basın. İlk görev girişten sonra burada görünecek.</p>`;
+  $("#taskfoot").innerHTML = "";
+  const wait = setInterval(() => { if (signedIn()) { clearInterval(wait); startTask(); } }, 400);
+}
+function startTask() {
+  const t = TASKS[ti];
+  T0 = now(); EVENTS = []; pageLog = [[0, route()]]; taskDone = false;
+  seen = { pending: new Set() };
+  clearInterval(poll);
+  poll = setInterval(() => { const d = demo(); if (d) seen.pending.add(d.pending()); }, 700);
+  const d = demo(); if (d) seen.pending.add(d.pending());
+  $("#pips").innerHTML = TASKS.map((_, i) => `<i class="${i < ti ? "past" : i === ti ? "now" : ""}"></i>`).join("");
+  const ask = (t.ask || []).map((q) => q.kind === "number"
+    ? `<label class="q">${q.q}</label><input type="number" min="0" max="99" name="${q.name}" id="a_${q.name}">`
+    : `<label class="q">${q.q}</label>${radios("a_" + q.name, q.opts, q.stack)}`).join("");
+  $("#task").innerHTML = `<div class="task-n">Görev ${ti + 1} / ${TASKS.length}</div><h1>${t.title}</h1>
+    <p class="lead">${t.text}</p>${ask}<div id="st"></div><div class="err" id="err"></div>`;
+  $("#taskfoot").innerHTML = `<button class="btn" id="done">Bitirdim</button><button class="btn ghost sm" id="skip">Yapamadım, geç</button>`;
+  $("#done").onclick = () => finishTask("done");
+  $("#skip").onclick = () => finishTask("gave_up");
+  updateStatus();
+}
+function updateStatus() {
+  const t = TASKS[ti];
+  if (!t || !t.wait || !$("#st")) return;
+  const kinds = t.wait.split("|");
+  const hit = EVENTS.some((e) => kinds.includes(e.kind));
+  $("#st").innerHTML = `<div class="status ${hit ? "done" : ""}">${hit ? t.doneText : t.waitText}</div>`;
+}
+function answers(t) {
+  const a = {};
+  for (const q of t.ask || []) a[q.name] = q.kind === "number" ? ($("#a_" + q.name).value || "") : (val("a_" + q.name) || "");
+  return a;
+}
+function finishTask(status) {
+  const t = TASKS[ti];
+  const a = answers(t);
+  if (status === "done" && (t.ask || []).some((q) => a[q.name] === "")) { $("#err").textContent = "Lütfen soruları yanıtlayın ya da \"Yapamadım, geç\" deyin."; return; }
+  clearInterval(poll);
+  const seconds = Math.round((now() - T0) / 1000);
+  const rec = { id: t.id, status, seconds, answers: a, correct: status === "done" ? !!t.check(a, EVENTS, seen) : false,
+    events: EVENTS.map((e) => ({ ...e, t: Math.round((e.t - T0) / 1000) })), pages: pageLog,
+    pending_seen: [...seen.pending], route_at_end: route() };
+  // the SEQ question, in the dock, before the next task
+  $("#task").innerHTML = `<div class="task-n">Görev ${ti + 1} / ${TASKS.length}</div><h1>${status === "done" ? "Teşekkürler" : "Sorun değil"}</h1>
+    <label class="q">Bu görevi ne kadar kolay ya da zor buldunuz?</label>
+    <div class="scale" style="--n:7">${[1, 2, 3, 4, 5, 6, 7].map((v) => `<label><input type="radio" name="seq" value="${v}">${v}</label>`).join("")}</div>
+    <div class="ends"><span>Çok zor</span><span>Çok kolay</span></div><div class="err" id="err"></div>`;
+  $("#taskfoot").innerHTML = `<button class="btn" id="next">${ti + 1 < TASKS.length ? "Sonraki görev" : "Anketlere geç"}</button>`;
+  $("#next").onclick = () => {
+    const s = +val("seq");
+    if (!s) { $("#err").textContent = "Lütfen bir değer seçin."; return; }
+    rec.seq = s; R.tasks.push(rec); ti++; save();
+    if (ti < TASKS.length) startTask(); else go(4);
+  };
+}
+
+// ------------------------------------------------------------------ questionnaire 1: SUS
+function sus() {
+  $("#view").innerHTML = `
+    <h1>Panelle ilgili izlenimleriniz</h1>
+    <p class="lead">Her ifade için 1 (kesinlikle katılmıyorum) ile 5 (kesinlikle katılıyorum) arasında bir değer seçin. "Sistem", görevlerde kullandığınız Kalkan panelidir. İlk izleniminiz yeterli.</p>
+    <div>${SUS.map((q, k) => `
+      <div class="item" id="i_s${k}"><p>${k + 1}. ${q}</p>
+        <div class="scale" style="--n:5"><span>Kesinlikle katılmıyorum</span>${[1, 2, 3, 4, 5].map((v) => `<label><input type="radio" name="s${k}" value="${v}">${v}</label>`).join("")}<span>Kesinlikle katılıyorum</span></div>
+      </div>`).join("")}</div>
+    <div class="err" id="err"></div>
+    <div class="row"><button class="btn" id="n">Devam</button></div>`;
+  $("#n").onclick = () => {
+    const a = SUS.map((_, k) => +val("s" + k));
+    document.querySelectorAll(".item").forEach((el, k) => el.classList.toggle("miss", !a[k]));
+    const miss = a.findIndex((x) => !x);
+    if (miss >= 0) { $("#err").textContent = `Lütfen ${miss + 1}. ifadeyi de yanıtlayın.`; $("#i_s" + miss).scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    R.sus = a; R.sus_score = a.reduce((s, x, k) => s + (k % 2 === 0 ? x - 1 : 5 - x), 0) * 2.5;
+    go(5);
+  };
+}
+
+// ------------------------------------------------------------------ questionnaire 2: UEQ-S, trust, open questions
+function shuffle(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+function ueq() {
+  const order = R.ueq_order || (R.ueq_order = shuffle([0, 1, 2, 3, 4, 5, 6, 7]));
+  const bip = (k) => `<div class="item" id="i_u${k}"><div class="scale bip" style="--n:7"><span>${UEQS[k][0]}</span>${[1, 2, 3, 4, 5, 6, 7].map((v) =>
+      `<label title="${v}"><input type="radio" name="u${k}" value="${v}" aria-label="${UEQS[k][0]} ${v} ${UEQS[k][1]}">${v}</label>`).join("")}<span>${UEQS[k][1]}</span></div></div>`;
+  const likert = (name, q, id) => `<div class="item" id="i_${id}"><p>${q}</p>
+      <div class="scale" style="--n:7"><span>Kesinlikle katılmıyorum</span>${[1, 2, 3, 4, 5, 6, 7].map((v) => `<label><input type="radio" name="${name}" value="${v}">${v}</label>`).join("")}<span>Kesinlikle katılıyorum</span></div></div>`;
+  $("#view").innerHTML = `
+    <h1>Kalkan sizde nasıl bir izlenim bıraktı?</h1>
+    <h2>Kullanıcı deneyimi</h2>
+    <p class="lead">Her satırda iki zıt sıfat var. Paneli hangisine daha yakın buluyorsanız o tarafa yakın bir daireyi seçin; ortadaki daire "ikisi arası" demektir.</p>
+    ${order.map(bip).join("")}
+    <h2>Güven</h2>
+    <p class="lead">Kalkan'ın şirketinizdeki yapay zekâ asistanlarını denetlemek için kullanıldığını düşünün. Her ifadeye ne kadar katıldığınızı 1 ile 7 arasında işaretleyin.</p>
+    ${TRUST.slice(0, 3).map((t, k) => likert("t" + k, t[0], "t" + k)).join("")}
+    ${likert("att", ATTENTION, "att")}
+    ${TRUST.slice(3).map((t, k) => likert("t" + (k + 3), t[0], "t" + (k + 3))).join("")}
+    <h2>Son olarak</h2>
+    <label class="q">Bir asistanın isteğini onaylarken ya da reddederken karar vermek için yeterli bilgiye sahip olduğunuzu hissettiniz mi?</label>
+    ${radios("info", ["Evet", "Kısmen", "Hayır"])}
+    <label class="q">En çok nerede zorlandınız?</label><textarea id="a" maxlength="1500"></textarea>
+    <label class="q">Bu paneli gerçek işinizde kullanacak olsanız ilk neyi değiştirirdiniz?</label><textarea id="b" maxlength="1500"></textarea>
+    <label class="q">Panelde en çok neyi beğendiniz?</label><textarea id="c" maxlength="1500"></textarea>
+    <div class="err" id="err"></div>
+    <div class="row"><button class="btn" id="n">Bitir ve özete geç</button></div>`;
+  $("#n").onclick = () => {
+    const u = UEQS.map((_, k) => +val("u" + k)), t = TRUST.map((_, k) => +val("t" + k)), att = +val("att");
+    const ids = [...u.map((x, k) => [x, "u" + k]), ...t.map((x, k) => [x, "t" + k]), [att, "att"]];
+    ids.forEach(([x, id]) => $("#i_" + id).classList.toggle("miss", !x));
+    const miss = ids.find(([x]) => !x);
+    if (miss) { $("#err").textContent = "Lütfen işaretlenmemiş satırları da yanıtlayın (kırmızı çerçeveli)."; $("#i_" + miss[1]).scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+    const ue = u.map((x) => x - 4);
+    R.ueq = u; R.ueq_scores = { pragmatic: mean(ue.slice(0, 4)), hedonic: mean(ue.slice(4)), overall: mean(ue) };
+    R.trust = t; R.trust_score = mean(t.map((x, k) => (TRUST[k][2] ? 8 - x : x)));
+    R.attention = { answer: att, passed: att === 2 };
+    R.open = { enough_info: val("info") || null, hardest: $("#a").value.trim(), change: $("#b").value.trim(), liked: $("#c").value.trim() };
+    go(6);
+  };
+}
+
+// ------------------------------------------------------------------ end: summary, send, download
+async function send(payload) {
+  if (!CFG.endpoint) return "none";
+  const body = JSON.stringify(payload);
+  try {
+    const r = await fetch(CFG.endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+    const j = await r.json().catch(() => ({}));
+    return j.ok ? "ok" : "fail";
+  } catch (e) {
+    try { await fetch(CFG.endpoint, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body }); return "sent"; }
+    catch (e2) { return "fail"; }
+  }
+}
+function end() {
+  if (!R.finished_at) { R.finished_at = new Date().toISOString(); R.total_seconds = Math.round((Date.parse(R.finished_at) - Date.parse(R.started_at)) / 1000); save(); }
+  const ok = R.tasks.filter((t) => t.correct).length;
+  const mins = Math.round(R.tasks.reduce((s, t) => s + t.seconds, 0) / 60);
+  const url = URL.createObjectURL(new Blob([JSON.stringify(R, null, 1)], { type: "application/json" }));
+  const state = { ok: "Yanıtlarınız kaydedildi. Teşekkürler!", sent: "Yanıtlarınız gönderildi.", none: "Bu sayfada otomatik kayıt kapalı; lütfen dosyayı indirip çalışmayı paylaşan kişiye iletin.",
+                  fail: "Gönderim başarısız oldu. Lütfen tekrar deneyin ya da dosyayı indirip çalışmayı paylaşan kişiye iletin." };
+  $("#view").innerHTML = `
+    <div class="finish">
+      <div class="big">Teşekkürler</div>
+      <p class="lead">Katkınız için teşekkür ederiz. Kısa bir özet:</p>
+      <div class="score"><div><span>Tamamlanan görev</span><b>${ok} / ${R.tasks.length}</b></div><div><span>Görevlerde geçen süre</span><b>${mins} dk</b></div></div>
+      <div id="st" style="margin:6px 0 14px"></div>
+      <div class="row" style="justify-content:center">
+        <button class="btn" id="again" hidden>Tekrar gönder</button>
+        <a class="btn ghost" id="dl" href="${url}" download="kalkan_study_${R.participant}.json">Yanıt dosyasını indir</a></div>
+      <p class="hint" style="margin-top:14px">Katılımcı kodunuz: <b>${R.participant}</b>. Verilerinizin silinmesini isterseniz bu kodu çalışmayı paylaşan kişiye iletmeniz yeterli.</p>
+    </div>`;
+  const run = async () => {
+    if (R.submitted) { $("#st").innerHTML = `<span class="sendstate">✓ ${state.ok}</span>`; return; }
+    $("#again").hidden = true;
+    $("#st").innerHTML = CFG.endpoint ? `<span class="sendstate"><span class="spin"></span>Yanıtlarınız kaydediliyor…</span>` : "";
+    const s = await send(R);
+    if (s === "ok" || s === "sent") { R.submitted = new Date().toISOString(); save(); store.del(KEY); }
+    $("#st").innerHTML = `<span class="sendstate">${s === "ok" || s === "sent" ? "✓ " : ""}${state[s]}</span>`;
+    $("#again").hidden = !(s === "fail");
+  };
+  $("#again").onclick = run;
+  run();
+}
+
+window.addEventListener("beforeunload", (e) => { if (step > 0 && step < 6) { e.preventDefault(); e.returnValue = ""; } });
+
+// ------------------------------------------------------------------ start (resume an unfinished session in this browser)
+(() => {
+  const old = store.get(KEY);
+  if (old && old.R && !old.R.submitted && old.step > 0) {
+    $("#view").innerHTML = `<h1>Yarım kalan bir çalışmanız var</h1>
+      <p class="lead">Bu tarayıcıda ${old.R.participant} koduyla başlanmış bir oturum bulundu. Kaldığınız yerden devam edebilir ya da baştan başlayabilirsiniz.
+        Görevlerin ortasında kaldıysanız panel baştan açılır; kaldığınız görevden devam edersiniz.</p>
+      <div class="row"><button class="btn" id="cont">Kaldığım yerden devam et</button><button class="btn ghost" id="restart">Baştan başla</button></div>`;
+    $("#cont").onclick = () => { R = old.R; step = old.step; stepStart = now(); render(); };
+    $("#restart").onclick = () => { store.del(KEY); R = fresh(); step = 0; render(); };
+    $("#pcode").textContent = old.R.participant;
+  } else { R = fresh(); render(); }
+})();
+</script>
+</body>
+</html>

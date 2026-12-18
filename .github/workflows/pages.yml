@@ -1,4 +1,4 @@
-name: Deploy the playground and the dashboard demo to GitHub Pages
+name: Deploy the playground, the dashboard demo and the user study to GitHub Pages
 
 on:
   push:
@@ -24,6 +24,7 @@ jobs:
           mkdir site
           cp web/demo/index.html web/demo/recording.json site/
           cp -r web/panel site/panel      # the admin dashboard, demo build (in-browser simulation)
+          cp -r web/study site/study      # the online user study, next to the dashboard demo (same origin)
           touch site/.nojekyll
       - uses: actions/upload-pages-artifact@v5
         with:
