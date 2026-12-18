@@ -303,3 +303,8 @@ body { padding-top: 0 !important; }
 /* by day the dimmed stage would read as fog: keep it fainter and the veil firmer */
 :root[data-theme="light"] .veil { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--night) 88%, transparent) 10%, color-mix(in srgb, var(--night) 88%, transparent) 90%, transparent); }
 :root[data-theme="light"] #saldirilar.veil { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--night) 80%, transparent) 10%, color-mix(in srgb, var(--night) 80%, transparent) 90%, transparent); }
+/* mid-width phones and small windows: the replay keeps its two counters side by side */
+@media (max-width: 720px) and (min-width: 481px) {
+  .sim-counts { grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+  .cells { grid-template-columns: repeat(32, 1fr); gap: 2px; }
+}
