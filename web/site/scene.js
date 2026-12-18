@@ -292,13 +292,13 @@ function start() {
   // ---------- cameras: one per section, eased into
   const MODES = {
     hero:  { yaw: 0.42, pitch: 0.17, dist: 20, look: [0.4, 0.3, -0.6], shift: 0.25, dim: 1 },
-    tower: { yaw: -0.62, pitch: 0.06, dist: 17, look: [GX[3], 1.25, -1.6], shift: 0.3, dim: 1 },
+    tower: { yaw: -0.62, pitch: 0.06, dist: 17, look: [GX[3], 1.25, -1.6], shift: 0.3, dim: 1, phone: 2.05, lift: 0.26 },
     try:   { yaw: 0.32, pitch: 0.2, dist: 16.5, look: [0.6, 0.3, -0.7], shift: 0.08, dim: 1 },
     far:   { yaw: -0.4, pitch: 0.32, dist: 19, look: [0, 0, -0.5], shift: 0, dim: 0.16 },
     storm: { yaw: 0.25, pitch: 0.3, dist: 18, look: [0, 0.2, -0.6], shift: 0, dim: 0.16 },
   };
   let mode = MODES.hero, quiet = 0;
-  const cam = { yaw: mode.yaw, pitch: mode.pitch, dist: mode.dist, look: new THREE.Vector3(...mode.look), shift: mode.shift, dim: 1 };
+  const cam = { yaw: mode.yaw, pitch: mode.pitch, dist: mode.dist, look: new THREE.Vector3(...mode.look), shift: mode.shift, rise: 0, dim: 1 };
   let storm = false, nextStorm = 0;
   api.setMode = (m) => { mode = MODES[m] || MODES.far; host.dataset.mode = m; storm = m === "storm";
     if (!storm && wallT === 0) { wallT = 1; dispatchEvent(new CustomEvent("kalkan:wall", { detail: true })); } };
@@ -326,12 +326,14 @@ function start() {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const k = still ? 1 : 1 - Math.pow(0.0015, dt);
     cam.yaw += (mode.yaw + px * 0.12 - cam.yaw) * k; cam.pitch += (mode.pitch + py * 0.05 - cam.pitch) * k;
-    cam.dist += (mode.dist * (wide ? 1 : 1.55) - cam.dist) * k; cam.look.lerp(look.set(...mode.look), k);
-    cam.shift += ((wide ? mode.shift : 0) - cam.shift) * k; cam.dim += (mode.dim - cam.dim) * k;
+    cam.dist += (mode.dist * (wide ? 1 : mode.phone || 1.55) - cam.dist) * k; cam.look.lerp(look.set(...mode.look), k);
+    cam.shift += ((wide ? mode.shift : 0) - cam.shift) * k;
+    // on a phone the words sit at the bottom of the screen, so the fort is lifted into the top part
+    cam.rise += ((!wide && mode.dim > 0.9 ? mode.lift || 0.2 : 0) - cam.rise) * k; cam.dim += (mode.dim - cam.dim) * k;
     host.style.opacity = cam.dim.toFixed(3);
     camera.position.set(cam.look.x + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist, cam.look.y + Math.sin(cam.pitch) * cam.dist, cam.look.z + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist);
     camera.lookAt(cam.look);
-    camera.setViewOffset(W, H, -cam.shift * W, 0, W, H);
+    camera.setViewOffset(W, H, -cam.shift * W, cam.rise * H, W, H);
 
     if (!still && !storm && now > next && now > quiet) { spawn({ ...CALLS[ci++ % CALLS.length] }); next = now + 900 + Math.random() * 500; }
     for (const p of packets) if (!p.dead) {
