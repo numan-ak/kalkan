@@ -59,12 +59,11 @@ a { color: var(--cyan); }
 .node.hold { border-color: var(--amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 22%, transparent); }
 .node.clean { border-color: var(--cyan); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cyan) 22%, transparent); }
 .node.skip { opacity: .35; }
-.rail { position: absolute; left: 7%; right: 7%; top: 92px; height: 2px; background: var(--line); }
-.packet { position: absolute; top: 86px; left: 7%; width: 14px; height: 14px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 6px color-mix(in srgb, var(--green) 25%, transparent); z-index: 2; opacity: 0; transition: left .9s cubic-bezier(.4,.1,.2,1), background .2s, opacity .2s; }
-.legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 34px; font-size: 12.5px; color: var(--muted); }
+.flow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 40px; font-size: 12.5px; color: var(--muted); }
 .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
 .grid { display: grid; grid-template-columns: 330px 1fr; gap: 18px; }
-@media (max-width: 960px) { .grid { grid-template-columns: 1fr; } .nodes { grid-template-columns: repeat(3, 1fr); } .rail, .packet { display: none; } }
+@media (max-width: 960px) { .grid { grid-template-columns: 1fr; } .nodes { grid-template-columns: repeat(3, 1fr); } .flow { display: none; } }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
 .list h3 { font: 600 13px var(--display); letter-spacing: .02em; color: var(--dim); margin: 16px 6px 6px; }
 .list h3:first-child { margin-top: 2px; }
@@ -136,7 +135,7 @@ footer { margin-top: 26px; color: var(--dim); font-size: 12.5px; text-align: cen
   </header>
 
   <section class="pipe" aria-label="pipeline">
-    <div class="rail"></div><div class="packet" id="packet"></div>
+    <canvas class="flow" id="flow" aria-hidden="true"></canvas>
     <div class="nodes" id="nodes"></div>
     <div class="legend" id="legend"></div>
   </section>
@@ -268,23 +267,83 @@ function outcome(step) {
 function stopIndex(step) { return ORDER.indexOf({ validation: "rbac", ratelimit: "rbac" }[step.stage] || step.stage); }
 function dot(o) { return { ok: "--green", deny: "--red", clean: "--cyan" }[o] || "--amber"; }
 
-function renderNodes(step) {
+// the call crosses the checks on a canvas laid over the row of nodes: each node lights when the call reaches
+// it, a refused call breaks up where it was refused, a held one waits at Approval, and the answer travels back
+// from the system through Screening to the agent
+const flow = { raf: 0, parts: [] };
+function nodeClasses(step) {
   const o = outcome(step), stop = stopIndex(step);
-  $("nodes").innerHTML = STAGES.map(([k, name, sub], i) => {
-    let cls = "";
-    const isConnector = k === "connector";
-    if (o === "deny") cls = i < stop ? "pass" : i === stop ? "deny" : "skip";
-    else if (step.stage === "approval") cls = i === 3 ? (o === "ok" ? "hold" : "deny") : i < 3 ? "pass" : o === "ok" ? "pass" : "skip";
-    else if (o === "clean") cls = i === 4 ? "clean" : "pass";
-    else cls = step.key === "initialize" || step.key.endsWith("_list") ? (i <= 2 ? "pass" : "skip") : "pass";
-    if (o === "ok" && isConnector && !step.key.endsWith("_list") && step.key !== "initialize") cls = "ok";
-    return `<div class="node ${cls}"><b>${name}</b><span>${sub}</span></div>`;
-  }).join("");
-  const p = $("packet");
-  const target = o === "deny" ? stop : step.key === "initialize" || step.key.endsWith("_list") ? 2 : 5;
-  p.style.transition = "none"; p.style.left = "7%"; p.style.opacity = "1"; p.style.background = `var(${o === "deny" ? "--red" : o === "clean" ? "--cyan" : "--green"})`;
-  void p.offsetWidth; p.style.transition = "";
-  requestAnimationFrame(() => { p.style.left = `calc(7% + ${(target / 5) * 86}% - ${target === 5 ? 14 : 7}px)`; });
+  return STAGES.map(([k], i) => {
+    if (o === "deny") return i < stop ? "pass" : i === stop ? "deny" : "skip";
+    if (step.stage === "approval") return i === 3 ? (o === "ok" ? "hold" : "deny") : i < 3 ? "pass" : o === "ok" ? "pass" : "skip";
+    if (o === "clean") return i === 4 ? "clean" : "pass";
+    if (step.key === "initialize" || step.key.endsWith("_list")) return i <= 2 ? "pass" : "skip";
+    return k === "connector" ? "ok" : "pass";
+  });
+}
+function renderNodes(step) {
+  const cls = nodeClasses(step), o = outcome(step), stop = stopIndex(step);
+  $("nodes").innerHTML = STAGES.map(([k, name, sub]) => `<div class="node"><b>${name}</b><span>${sub}</span></div>`).join("");
+  const nodes = [...document.querySelectorAll("#nodes .node")];
+  const cv = $("flow"), pipe = cv.parentElement, ctx = cv.getContext("2d");
+  cancelAnimationFrame(flow.raf); flow.parts = [];
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches || getComputedStyle(cv).display === "none";
+  if (still) { nodes.forEach((n, i) => n.classList.add(cls[i])); return; }
+  const r = pipe.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+  cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+  const cx = nodes.map((n) => { const b = n.getBoundingClientRect(); return b.left - r.left + b.width / 2; });
+  const y = nodes[0].getBoundingClientRect().bottom - r.top + 16;
+  const col = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const C = { go: col("--blue"), ok: col("--green"), bad: col("--red"), hold: col("--amber"), clean: col("--cyan"), line: col("--line") };
+  const handshake = step.key === "initialize" || step.key.endsWith("_list");
+  const last = o === "deny" ? stop : handshake ? 2 : step.stage === "approval" && o !== "ok" ? 3 : 5;
+  const back = o !== "deny" && !(step.stage === "approval" && o !== "ok");
+  // legs: forward to `last`, an optional wait at Approval, then the answer back to the agent
+  const first = step.stage === "approval" ? 3 : last;
+  const legs = [{ from: 0, to: first, dur: 0.22 * Math.max(1, first) + 0.15, color: C.go }];
+  if (step.stage === "approval") legs.push({ wait: 0.9, at: 3, color: C.hold });
+  if (step.stage === "approval" && o === "ok") legs.push({ from: 3, to: 5, dur: 0.45, color: C.ok });
+  if (back) legs.push({ from: handshake ? 2 : 5, to: 0, dur: handshake ? 0.5 : 0.95, color: o === "clean" ? C.clean : C.ok, ret: true });
+  const lit = new Set(), trail = [];
+  const t0 = performance.now();
+  const light = (i, c) => { if (lit.has(i + c)) return; lit.add(i + c); nodes[i].classList.remove("pass", "ok", "deny", "hold", "clean", "skip"); nodes[i].classList.add(c); };
+  const burst = (x, c, n = 26) => { for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, v = 0.8 + Math.random() * 2.6; flow.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c }); } };
+  let li = 0, legStart = 0, done = false;
+  const frame = (now) => {
+    const t = (now - t0) / 1000;
+    ctx.clearRect(0, 0, r.width, r.height);
+    ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx[0], y); ctx.lineTo(cx[5], y); ctx.stroke();
+    let x = cx[0], c = C.go;
+    if (!done) {
+      const L = legs[li], u = Math.min(1, (t - legStart) / (L.wait ?? L.dur));
+      if (L.wait != null) { x = cx[L.at]; c = L.color; light(3, "hold"); }
+      else {
+        const e = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+        const pos = L.from + (L.to - L.from) * e; x = cx[Math.floor(pos)] + (cx[Math.min(5, Math.ceil(pos))] - cx[Math.floor(pos)]) * (pos - Math.floor(pos)); c = L.color;
+        const passed = L.ret ? Math.ceil(pos) : Math.floor(pos);
+        if (!L.ret) for (let i = L.from; i <= passed; i++) if (i !== stop || o !== "deny") light(i, i === 5 ? "ok" : i === 3 && step.stage === "approval" ? cls[3] : "pass");
+        if (L.ret && o === "clean" && pos <= 4) light(4, "clean");
+      }
+      if (u >= 1) {
+        if (li === 0 && o === "deny") { light(stop, "deny"); burst(cx[stop], C.bad); done = true; }
+        else if (L.wait != null && o !== "ok") { light(3, "deny"); burst(cx[3], C.bad); done = true; }
+        else if (L.ret && o === "clean") { /* answered, cleaned */ }
+        li++; legStart = t; if (li >= legs.length) done = true;
+        if (L.ret || (li >= legs.length)) nodes.forEach((n, i) => { if (!n.classList.length || n.classList.length === 1) n.classList.add(cls[i]); });
+      }
+      trail.unshift([x, c]); if (trail.length > 16) trail.pop();
+      trail.forEach(([tx, tc], k) => { ctx.globalAlpha = (1 - k / 16) * 0.5; ctx.fillStyle = tc; ctx.beginPath(); ctx.arc(tx, y, 6 - k * 0.3, 0, 7); ctx.fill(); });
+      ctx.globalAlpha = 1; ctx.fillStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+      if (L.ret && o === "clean" && Math.abs(x - cx[4]) < 6 && !flow.cleaned) { flow.cleaned = true; burst(cx[4], C.bad, 14); }
+    }
+    for (let k = flow.parts.length - 1; k >= 0; k--) { const p = flow.parts[k]; p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.life -= 0.025;
+      if (p.life <= 0) { flow.parts.splice(k, 1); continue; } ctx.globalAlpha = p.life; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 2.4, 2.4); }
+    ctx.globalAlpha = 1;
+    if (!done || flow.parts.length) flow.raf = requestAnimationFrame(frame);
+    else nodes.forEach((n, i) => n.classList.add(cls[i]));
+  };
+  flow.cleaned = false;
+  flow.raf = requestAnimationFrame(frame);
 }
 
 function render() {
@@ -376,7 +435,7 @@ function applyLang() {
 
 function play() {
   const seq = [...document.querySelectorAll(".sc")].map((b) => +b.dataset.i);
-  playing = setInterval(() => { current = seq[(seq.indexOf(current) + 1) % seq.length]; render(); }, 3200);
+  playing = setInterval(() => { current = seq[(seq.indexOf(current) + 1) % seq.length]; render(); }, 3600);
   renderList(); render();
 }
 function stop() { if (playing) { clearInterval(playing); playing = null; renderList(); } }

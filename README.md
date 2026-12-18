@@ -12,7 +12,7 @@
 
 **English** · [Türkçe](README.tr.md)
 
-**[numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** · [Admin dashboard demo](https://numan-ak.github.io/kalkan/panel/) · [Recorded run](https://numan-ak.github.io/kalkan/playground/) · [Usability study](https://numan-ak.github.io/kalkan/study/)
+**[numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** · [Admin dashboard demo](https://numan-ak.github.io/kalkan/panel/) · [Recorded run](https://numan-ak.github.io/kalkan/playground/) · [Usability study](https://numan-ak.github.io/kalkan/study/) · [90 second video (Turkish captions)](docs/media/kalkan-tanitim.mp4)
 
 </div>
 

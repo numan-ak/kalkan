@@ -467,6 +467,37 @@ textarea.input { height: auto; padding: 9px 11px; resize: vertical; }
 @keyframes flash { from { background: color-mix(in srgb, var(--blue) 16%, transparent); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin 1s linear infinite; }
+/* motion: page changes, entrances, charts that grow in */
+.page { view-transition-name: panel-page; }
+.side { view-transition-name: panel-side; }
+.top { view-transition-name: panel-top; }
+::view-transition-group(panel-side), ::view-transition-group(panel-top),
+::view-transition-old(panel-side), ::view-transition-new(panel-side),
+::view-transition-old(panel-top), ::view-transition-new(panel-top) { animation: none; }
+.nav.on { view-transition-name: panel-nav-on; }
+::view-transition-old(panel-page) { animation: pg-out .18s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(panel-page) { animation: pg-in .32s cubic-bezier(.2, .8, .2, 1) both; }
+::view-transition-group(panel-nav-on) { animation-duration: .32s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+@keyframes pg-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes pg-in { from { opacity: 0; transform: translateY(10px); } }
+.page > .head { animation: rise .4s cubic-bezier(.2, .8, .2, 1) both; }
+.page .kpis > *, .page .grid > *, .page > .card { animation: rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+.page .kpis > :nth-child(2), .page .grid > :nth-child(2) { animation-delay: .05s; }
+.page .kpis > :nth-child(3), .page .grid > :nth-child(3) { animation-delay: .1s; }
+.page .kpis > :nth-child(4), .page .grid > :nth-child(4) { animation-delay: .15s; }
+.page .kpis > :nth-child(5), .page .grid > :nth-child(5) { animation-delay: .2s; }
+.page .kpis > :nth-child(6), .page .grid > :nth-child(6) { animation-delay: .25s; }
+rect.grow { transform-box: fill-box; transform-origin: 50% 100%; animation: grow-y .6s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes grow-y { from { transform: scaleY(0); } }
+.bars .fill { animation: grow-x .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes grow-x { from { width: 0; } }
+circle.sweep { animation: sweep 1.1s cubic-bezier(.3, .7, .2, 1) both; }
+@keyframes sweep { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+polyline.draw { stroke-dasharray: 1 1; animation: sweep 1.2s ease-out both; }
+.ap.leave-approve { animation: leave-ok .42s cubic-bezier(.4, 0, 1, 1) both; }
+.ap.leave-reject { animation: leave-no .42s cubic-bezier(.4, 0, 1, 1) both; }
+@keyframes leave-ok { 30% { box-shadow: 0 0 0 2px var(--green); } to { opacity: 0; transform: translateX(40px) scale(.98); box-shadow: 0 0 0 2px var(--green); } }
+@keyframes leave-no { 20% { transform: translateX(-6px); box-shadow: 0 0 0 2px var(--red); } 40% { transform: translateX(6px); } to { opacity: 0; transform: translateY(14px) scale(.97); box-shadow: 0 0 0 2px var(--red); } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 
 /* ------------------------------------------------------------------ responsive */

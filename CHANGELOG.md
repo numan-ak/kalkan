@@ -18,6 +18,9 @@ Dates are when the work was committed.
   code (D-017); performance and load test (D-018).
 - Administration dashboard served by the gateway, personal log-in (D-013); the agent never sees the
   detector's score (D-012).
+- Project site: a 3D model of the gateway on the landing page, the 64 attacks of the end-to-end
+  experiment replayed from their results, a clickable architecture diagram and a 90 second video;
+  the admin dashboard has page transitions and charts that grow in.
 - Project site: one navigation bar across the overview, the panel demo, the recorded run and the
   study, with page transitions; the recorded run was recorded again on this version.
 

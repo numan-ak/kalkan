@@ -77,6 +77,7 @@ function Request({ a, now, api, onDone }: { a: Approval; now: number; api: Api; 
   const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [leaving, setLeaving] = useState<"approve" | "reject" | null>(null);
   const expired = a.expires_at <= now;
 
   const decide = async (d: "approve" | "reject") => {
@@ -86,6 +87,8 @@ function Request({ a, now, api, onDone }: { a: Approval; now: number; api: Api; 
     setErr(null);
     try {
       await api.decide(a.id, d, note.trim() || undefined);
+      setLeaving(d);
+      await new Promise((r) => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420));
       await onDone(t(d === "approve" ? "ap.done.approved" : "ap.done.rejected"));
     } catch (e) {
       setErr(e instanceof ApiError && e.status === 409 ? t("ap.closed") : t("err.generic"));
@@ -94,7 +97,7 @@ function Request({ a, now, api, onDone }: { a: Approval; now: number; api: Api; 
   };
 
   return (
-    <article className="ap" aria-label={a.tool}>
+    <article className={`ap ${leaving ? "leave-" + leaving : ""}`} aria-label={a.tool}>
       <Countdown created={a.created_at} expires={a.expires_at} now={now} expiredLabel={t("ap.expired")} unit={t("ap.expires")} />
       <div style={{ minWidth: 0 }}>
         <h3><span className="tag" style={{ fontSize: 13, height: 26 }}>{a.tool}</span><span className="chip pending">{a.operation}</span></h3>

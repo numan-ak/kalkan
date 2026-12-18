@@ -1,4 +1,23 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+/** Counts up to a number the first time it is shown, then follows it. */
+export function useCountUp(target: number, ms = 900) {
+  const [v, setV] = useState(0);
+  const from = useRef(0);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setV(target); return; }
+    const a = from.current, t0 = performance.now();
+    let raf = 0;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / ms), e = 1 - (1 - k) ** 3;
+      setV(Math.round(a + (target - a) * e));
+      if (k < 1) raf = requestAnimationFrame(step); else from.current = target;
+    };
+    raf = requestAnimationFrame(step);
+    return () => { cancelAnimationFrame(raf); from.current = target; };
+  }, [target, ms]);
+  return v;
+}
 import type { Bucket } from "../types";
 import { useT } from "../i18n";
 
@@ -51,7 +70,7 @@ export function TrafficChart({ data, bucket, span, height = 230 }: { data: Bucke
                 if (!v) return null;
                 const y0 = y(acc), y1 = y(acc + v);
                 acc += v;
-                return <rect key={s.key} x={i * bw + bw * 0.18} width={bw * 0.64} y={y1} height={Math.max(1, y0 - y1)} rx={Math.min(3, bw * 0.2)} fill={s.color} />;
+                return <rect key={s.key} className="grow" style={{ animationDelay: `${i * 9}ms` }} x={i * bw + bw * 0.18} width={bw * 0.64} y={y1} height={Math.max(1, y0 - y1)} rx={Math.min(3, bw * 0.2)} fill={s.color} />;
               })}
             </g>
           );
@@ -95,7 +114,9 @@ export function Donut({ parts, size = 168, label }: { parts: { label: string; va
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
       <svg width={size} height={size} viewBox="0 0 160 160" role="img" aria-label={label}>
+        <defs><mask id="donut-sweep"><circle className="sweep" cx="80" cy="80" r={r} fill="none" stroke="#fff" strokeWidth="20" pathLength={1} strokeDasharray="1 1" transform="rotate(-90 80 80)" /></mask></defs>
         <circle cx="80" cy="80" r={r} fill="none" stroke="var(--panel2)" strokeWidth="18" />
+        <g mask="url(#donut-sweep)">
         {total > 0 && parts.filter((p) => p.value).map((p) => {
           const len = (p.value / total) * c;
           const el = (
@@ -105,7 +126,8 @@ export function Donut({ parts, size = 168, label }: { parts: { label: string; va
           off += len;
           return el;
         })}
-        <text x="80" y="78" textAnchor="middle" fontSize="28" fontWeight="700" fill="var(--text)">{total.toLocaleString()}</text>
+        </g>
+        <text x="80" y="78" textAnchor="middle" fontSize="28" fontWeight="700" fill="var(--text)"><CountUp n={total} /></text>
         <text x="80" y="100" textAnchor="middle" fontSize="11.5" fill="var(--dim)">{label}</text>
       </svg>
       <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 140, flex: 1 }}>
@@ -120,6 +142,8 @@ export function Donut({ parts, size = 168, label }: { parts: { label: string; va
     </div>
   );
 }
+
+function CountUp({ n }: { n: number }) { return <>{useCountUp(n).toLocaleString()}</>; }
 
 export function BarList({ items, red, empty }: { items: [string, number][]; red?: boolean; empty: string }) {
   const max = Math.max(1, ...items.map(([, v]) => v));
@@ -144,7 +168,7 @@ export function Spark({ values, color }: { values: number[]; color: string }) {
   return (
     <svg className="spark" viewBox="0 0 100 34" preserveAspectRatio="none">
       <polygon points={`0,34 ${pts} 100,34`} fill={color} opacity=".18" />
-      <polyline points={pts} fill="none" stroke={color} strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
+      <polyline className="draw" points={pts} fill="none" stroke={color} strokeWidth="1.4" vectorEffect="non-scaling-stroke" pathLength={1} />
     </svg>
   );
 }

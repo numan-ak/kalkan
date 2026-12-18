@@ -12,7 +12,7 @@
 
 [English](README.md) · **Türkçe**
 
-**[numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** · [Yönetim paneli demosu](https://numan-ak.github.io/kalkan/panel/) · [Kayıtlı çalışma](https://numan-ak.github.io/kalkan/playground/) · [Kullanılabilirlik çalışması](https://numan-ak.github.io/kalkan/study/)
+**[numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** · [Yönetim paneli demosu](https://numan-ak.github.io/kalkan/panel/) · [Kayıtlı akış](https://numan-ak.github.io/kalkan/playground/) · [Kullanılabilirlik çalışması](https://numan-ak.github.io/kalkan/study/) · [90 saniyelik tanıtım videosu](docs/media/kalkan-tanitim.mp4)
 
 </div>
 

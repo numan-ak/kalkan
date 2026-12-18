@@ -3,7 +3,7 @@ import type { Api } from "../api";
 import type { Route } from "../App";
 import { useT } from "../i18n";
 import type { AuditRecord, Overview as O } from "../types";
-import { BarList, Donut, Legend, Spark, TrafficChart } from "../components/charts";
+import { BarList, Donut, Legend, Spark, TrafficChart, useCountUp } from "../components/charts";
 import { DecisionChip, Skeleton, ago, reasonText, useNow } from "../components/ui";
 import * as I from "../components/icons";
 
@@ -158,8 +158,18 @@ function Kpi({ label, value, unit, icon, color, spark, onClick, hl, foot }: {
       onKeyDown={(e) => onClick && e.key === "Enter" && onClick()}>
       {spark}
       <div className="label">{icon ?? <i className="swatch" style={{ background: color }} />}{label}</div>
-      <div className="value">{value ?? <Skeleton h={30} w={80} />}{value && unit ? <small>{unit}</small> : null}</div>
+      <div className="value">{value == null ? <Skeleton h={30} w={80} /> : <Counted text={value} />}{value && unit ? <small>{unit}</small> : null}</div>
       {foot && <div className="kfoot">{foot}</div>}
     </div>
   );
+}
+
+/** A KPI's number counts up; anything that is not a plain number is shown as it is. */
+function Counted({ text }: { text: string }) {
+  const plain = /^\d[\d.,\s]*$/.test(text);
+  const tail = text.match(/[.,](\d+)$/);
+  const decimals = tail && tail[1].length < 3 ? tail[1].length : 0;
+  const v = useCountUp(plain ? Number(text.replace(/\D/g, "")) : 0);
+  if (!plain) return <>{text}</>;
+  return <>{decimals ? (v / 10 ** decimals).toFixed(decimals) : v.toLocaleString()}</>;
 }

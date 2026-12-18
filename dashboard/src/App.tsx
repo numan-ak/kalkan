@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { session, whenUnauthorised, type Api } from "./api";
 import { LangContext, translate, type Lang } from "./i18n";
 import type { Alert, Approval, Me, Suspension } from "./types";
@@ -26,7 +27,14 @@ function useRoute(): [Route, (r: Route) => void] {
   };
   const [route, setRoute] = useState<Route>(parse);
   useEffect(() => {
-    const f = () => setRoute(parse());
+    // a page change slides the content while the sidebar and the top bar stay put (view transitions where the
+    // browser has them, a plain swap elsewhere)
+    const f = () => {
+      const next = parse();
+      const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+      if (d.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) d.startViewTransition(() => flushSync(() => setRoute(next)));
+      else setRoute(next);
+    };
     window.addEventListener("hashchange", f);
     return () => window.removeEventListener("hashchange", f);
   }, []);
