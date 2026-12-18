@@ -125,6 +125,7 @@ python -m gateway                   # http://127.0.0.1:8080/mcp ve /dashboard/
 Değerlendirmeyi kendiniz çalıştırın:
 
 ```bash
+pip install -r requirements-eval.txt   # grafikler ve süreç ölçümü
 python -m pentest                   # canlı bir geçide 55 saldırı
 python -m perf                      # gecikme, oturumlar, doyma, dayanıklılık
 python -m e2e --agent obedient      # saldırı deneyi, model gerekmez

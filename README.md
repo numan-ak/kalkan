@@ -125,6 +125,7 @@ python -m gateway                   # http://127.0.0.1:8080/mcp and /dashboard/
 Run the evaluation yourself:
 
 ```bash
+pip install -r requirements-eval.txt   # charts and process sampling
 python -m pentest                   # 55 attacks against a live gateway
 python -m perf                      # latency, sessions, saturation, soak
 python -m e2e --agent obedient      # attack experiment, no model needed

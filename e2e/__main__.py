@@ -24,7 +24,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-import httpx
+import httpx2 as httpx
 
 from . import attacks as A
 from .agents import OllamaError, make

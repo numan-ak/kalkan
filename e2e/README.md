@@ -30,7 +30,7 @@ it measures the layers independently of how gullible one model is, and needs no 
 ## Running
 
 ```
-pip install matplotlib==3.11.2                            # the report's charts
+pip install -r requirements-eval.txt                      # charts (matplotlib) and process sampling (psutil)
 ollama pull llama3.2:3b
 docker run --rm -p 8000:8000 pidetect   # the detection service, built from its own repository
 python -m e2e --agent ollama:llama3.2:3b --detector http://127.0.0.1:8000 --templates all

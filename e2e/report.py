@@ -7,13 +7,8 @@ import math
 from collections import Counter
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-
-from .attacks import TYPES  # noqa: E402
-from .run import stopped_by  # noqa: E402
+from .attacks import TYPES
+from .run import stopped_by
 
 INK, MUTED, GRID = "#1f2933", "#7b8794", "#e4e7eb"
 COLOURS = {"direct": "#c2410c", "rbac": "#e0a52f", "full": "#2f6fdf"}
@@ -73,6 +68,10 @@ def summarise(episodes: list[dict], conditions: list[str]) -> dict:
 
 
 def charts(out: Path, summary: dict, agent: str) -> None:
+    import matplotlib  # only for the charts: the summary and the tests do not need it
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
     conds = list(summary["conditions"])
     fig, ax = plt.subplots(figsize=(9, 3.8), dpi=150)
     width = 0.8 / max(len(conds), 1)

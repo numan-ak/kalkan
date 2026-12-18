@@ -10,7 +10,7 @@ from __future__ import annotations
 import itertools
 import json
 
-import httpx
+import httpx2 as httpx
 
 REMOVED = "[removed by mcp-agent-gateway"
 WITHHELD = "Withheld by mcp-agent-gateway"
