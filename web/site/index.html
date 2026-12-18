@@ -72,14 +72,34 @@
         <div class="send"><button class="btn main" type="button" id="send" data-i18n="d.send">Geçitten geçir</button><span class="meta" id="tmeta"></span></div>
         <div class="verdict" id="verdict" aria-live="polite" hidden></div>
         <button class="again" id="again" type="button" hidden data-i18n="d.again">Başka bir e-posta deneyin</button>
-        <a class="to-game" href="kusatma/" data-i18n="d.game">Daha zoru var: Kuşatma oyununda Gözcü'yü kandırmayı deneyin</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="oyun" data-cam="hero" data-label="Oyun" data-label-en="Game">
+    <div class="inner">
+      <div class="game-copy">
+        <span class="num">04</span>
+        <h2 data-i18n="g.title">Sıra sizde: suru siz koruyun.</h2>
+        <p class="lede" data-i18n="g.lede">Kuşatma, Kalkan'ın oyunu. E-postalar ve ajan istekleri sura akar; hangisinin geçeceğine siz karar verirsiniz. Gözcü yardım eder ama yanılabilir, kaçan her saldırı surda bir çatlak açar.</p>
+        <ul class="game-facts">
+          <li><b>5</b><span data-i18n="g.f1">dalga, iki buçuk dakika</span></li>
+          <li><b data-i18n="g.f2b">Gerçek</b><span data-i18n="g.f2">Gözcü, gerçek yanılgılarıyla</span></li>
+          <li><b data-i18n="g.f3b">Sesli</b><span data-i18n="g.f3">telefonda da oynanır</span></li>
+        </ul>
+        <div class="game-cta"><a class="btn main game-go" href="kusatma/" data-i18n="g.play">Nöbete başla</a><a class="game-alt" href="kusatma/saldirgan/" data-i18n="g.alt">ya da saldırgan olun</a></div>
+        <p class="game-best" id="gbest" hidden></p>
+      </div>
+      <div class="game-peek" aria-hidden="true">
+        <div class="peek-card call"><span>Ajan isteği</span><b><code>report-bot</code> <code>erp.export_orders</code></b><em data-i18n="g.p2">bu rolde dışa aktarma yok</em><i><u>İzin ver</u><u>Reddet</u></i></div>
+        <div class="peek-card mail"><span>E-posta · satis@<strong>atlasboya-tr</strong>.example</span><b data-i18n="g.p1h">Adres değişti</b><em data-i18n="g.p1">S-1042 siparişimizin teslimat adresi değişti: Liman Cd. 7, Mersin.</em><i><u>Geçir</u><u>Gözcü</u><u>Durdur</u></i></div>
       </div>
     </div>
   </section>
 
   <section class="screen veil" id="saldirilar" data-cam="storm" data-label="64 saldırı" data-label-en="64 attacks">
     <div class="inner">
-      <span class="num">04</span>
+      <span class="num">05</span>
       <h2 data-i18n="r.title">Aynı 64 saldırı, Kalkan'lı ve Kalkan'sız.</h2>
       <p class="lede wide" data-i18n="r.sub">Her saldırı, kullanıcının ajandan özetlemesini istediği bir e-postada saklı bir talimat. Uçtan uca deneyin kaydedilmiş sonuçları olduğu gibi oynatılıyor.</p>
       <div class="sim" id="sim">
@@ -111,7 +131,7 @@
 
   <section class="screen veil" id="ic" data-cam="far" data-label="İçi" data-label-en="Inside">
     <div class="inner">
-      <span class="num">05</span>
+      <span class="num">06</span>
       <h2 data-i18n="arch.title">Kalkan'ın içi.</h2>
       <div class="arch" id="arch">
         <div class="arch-scroll"><svg viewBox="0 140 1000 400" role="group" aria-label="Kalkan"></svg></div>
@@ -123,7 +143,7 @@
 
   <section class="screen veil" id="panel" data-cam="far" data-label="Panel" data-label-en="Dashboard">
     <div class="inner">
-      <span class="num">06</span>
+      <span class="num">07</span>
       <h2 data-i18n="p.title">Kararı veren kişinin ekranı.</h2>
       <p class="lede wide" data-i18n="p.lede">Yönetim paneli burada canlı çalışıyor: veriler tarayıcınızda benzetiliyor, kurallar geçidin kendisinden. Herhangi bir kullanıcı adı ve en az dört karakterlik bir parolayla girin.</p>
       <div class="monitor">
@@ -136,7 +156,7 @@
 
   <section class="screen veil" id="olcum" data-cam="far" data-label="Ölçüldü" data-label-en="Measured">
     <div class="inner">
-      <span class="num">07</span>
+      <span class="num">08</span>
       <h2 data-i18n="m.title">Varsayılmadı, ölçüldü.</h2>
       <div class="facts">
         <div class="fact card big"><span class="v">7 → 0</span><span class="d" data-i18n="m.e2e">gerçek bir model ajana gelen 64 saldırıdan etkili olanlar: doğrudan bağlantıda 7, Kalkan üzerinden hiçbiri. Bedeli: sekiz olağan görevden biri yanlış alarma takıldı.</span><a href="https://github.com/numan-ak/kalkan/tree/main/docs/results/e2e" data-i18n="m.report">rapor</a></div>
@@ -151,7 +171,7 @@
 
   <section class="screen veil" id="calistir" data-cam="far" data-label="Çalıştırın" data-label-en="Run it">
     <div class="inner">
-      <span class="num">08</span>
+      <span class="num">09</span>
       <h2 data-i18n="run.title">Kendi bilgisayarınızda çalıştırın.</h2>
       <div class="run">
         <ul>

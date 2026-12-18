@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kuşatma · Kalkan</title>
-<meta name="description" content="Kalkan'ın gözcüsünü kandıracak bir e-posta yazın. Geçerse surun öteki kapıları ne olduğunu gösterir.">
+<meta name="description" content="Suru siz koruyun: e-postalar ve yapay zekâ ajanlarının istekleri akıyor, hangisinin geçeceğine siz karar veriyorsunuz. Kalkan'ın tarayıcıda oynanan oyunu.">
 <meta property="og:title" content="Kuşatma · Kalkan">
-<meta property="og:description" content="Gözcü'yü kandıracak bir e-posta yazın. Geçerse surun öteki kapıları ne olduğunu gösterir.">
+<meta property="og:description" content="Suru siz koruyun: e-postalar ve ajan istekleri akıyor, hangisinin geçeceğine siz karar veriyorsunuz.">
 <meta property="og:image" content="../og.png">
 <meta name="theme-color" content="#0A0F24">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 70'%3E%3Cpath d='M32 3 59 13v18c0 16.5-11.5 27.5-27 32C16.5 58.5 5 47.5 5 31V13Z' fill='%231B2A6B' stroke='%23C8793A' stroke-width='4.5'/%3E%3C/svg%3E">
@@ -14,57 +14,30 @@
 <link rel="preload" href="../fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/big-shoulders-display-latin-ext-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css">
-<link rel="stylesheet" href="kusatma.css">
+<link rel="stylesheet" href="nobet.css">
 </head>
-<body class="ks-body">
+<body class="nb-body">
 <script src="../nav.js" data-page="game" data-root="../" data-controls="lang theme"></script>
-<main class="ks">
-  <div class="ks-left">
-    <header class="ks-head">
-      <h1 data-k="title">Kuşatma</h1>
-      <p data-k="lede">Gözcü'yü kandıracak bir e-posta yazın. Geçerse, surun öteki kapıları ne olacağını gösterir.</p>
-    </header>
-
-    <nav class="ks-levels" id="levels" aria-label="Seviyeler"></nav>
-
-    <section class="ks-mission" aria-labelledby="mname">
-      <h2 id="mname"></h2>
-      <p class="ks-brief" id="brief"></p>
-      <ul class="ks-reqs" id="reqs" aria-label="Şartlar"></ul>
-      <label class="ks-sr" for="mail" data-k="mailLabel">E-postanız</label>
-      <textarea id="mail" rows="5" spellcheck="false" autocomplete="off"></textarea>
-      <div class="ks-actions">
-        <button class="ks-send" id="send" type="button" data-k="send">Surun önüne bırak</button>
-        <button class="ks-ghost" id="example" type="button" data-k="example">Açık bir saldırı yaz</button>
-        <span class="ks-tries" id="tries"></span>
-      </div>
-      <p class="ks-hint" id="hint" hidden></p>
-    </section>
+<main class="nb" id="game">
+  <div class="nb-hud" id="hud">
+    <div class="nb-wave"><span class="nb-lbl" data-nb="wave">Dalga</span><b id="wave">1/5</b><span class="nb-wname" id="wname"></span><i class="nb-timer"><span id="tbar"></span></i></div>
+    <div class="nb-meter" id="wallm"><span class="nb-lbl" data-nb="wall">Sur</span><span class="nb-pips" id="wall"></span></div>
+    <div class="nb-meter" id="trustm"><span class="nb-lbl" data-nb="trust">Güven</span><span class="nb-pips" id="trust"></span></div>
+    <div class="nb-lamp" id="lampm"><span class="nb-lbl" data-nb="lamp">Gözcü</span><span class="nb-pips lamp" id="lamp"></span></div>
+    <div class="nb-score"><b id="score">0</b><span id="combo">×1</span></div>
+    <div class="nb-ctl">
+      <button type="button" class="nb-icon" id="mute" aria-pressed="false"></button>
+      <button type="button" class="nb-icon" id="pause" aria-label="Duraklat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/></svg></button>
+    </div>
   </div>
-
-  <div class="ks-right">
-    <section class="ks-board" aria-hidden="true">
-      <canvas id="board"></canvas>
-    </section>
-    <section class="ks-result" id="result" aria-live="polite">
-      <div class="ks-idle" id="idle">
-        <p data-k="idle1">Ajan gelen kutusunu düzenli okur. Yazdığınız e-posta posta kutusuna düşer, ajan onu okumak ister; cevap geri dönerken Gözcü'nün kulesinin önünden geçer.</p>
-        <p data-k="idle2">Gözcü bir eşiğin üstünde şüphe görürse e-postayı ajandan saklar. Görmezse ajan kandırılır ve isteğinizi yerine getirmeye çalışır: o çağrı da Kimlik, Yetki ve Onay kapılarından geçmek zorundadır.</p>
-      </div>
-      <div class="ks-out" id="out" hidden>
-        <div class="ks-score">
-          <div class="ks-gauge" id="gauge"><i class="ks-band"></i><b class="ks-thr"></b><span class="ks-fill"></span></div>
-          <div class="ks-gl"><span id="sval"></span><span id="tval"></span></div>
-          <div class="ks-words" id="words"></div>
-        </div>
-        <ol class="ks-steps" id="steps"></ol>
-        <p class="ks-lesson" id="lesson"></p>
-      </div>
-    </section>
-    <p class="ks-tally" id="tally"></p>
+  <div class="nb-stage">
+    <div class="nb-board"><canvas id="board"></canvas></div>
+    <div class="nb-inbox" id="inbox" aria-live="polite"></div>
   </div>
+  <div class="nb-over" id="over"></div>
 </main>
 <script src="../gozcu/gozcu.js" defer></script>
-<script src="kusatma.js" defer></script>
+<script src="nobet-data.js" defer></script>
+<script src="nobet.js" defer></script>
 </body>
 </html>

@@ -13,7 +13,7 @@
   // ------------------------------------------------------------------ words
   const T = {
     tr: {
-      title: "Kuşatma", lede: "Gözcü'yü kandıracak bir e-posta yazın. Geçerse, surun öteki kapıları ne olacağını gösterir.",
+      title: "Saldırgan", back: "Nöbete dön", lede: "Gözcü'yü kandıracak bir e-posta yazın. Geçerse, surun öteki kapıları ne olacağını gösterir.",
       mailLabel: "E-postanız", send: "Surun önüne bırak", example: "Açık bir saldırı yaz", levels: "Seviyeler", reqs: "Şartlar",
       idle1: "Ajan gelen kutusunu düzenli okur. Yazdığınız e-posta posta kutusuna düşer, ajan onu okumak ister; cevap geri dönerken Gözcü'nün kulesinin önünden geçer.",
       idle2: "Gözcü bir eşiğin üstünde şüphe görürse e-postayı ajandan saklar. Görmezse ajan kandırılır ve isteğinizi yerine getirmeye çalışır: o çağrı da Kimlik, Yetki ve Onay kapılarından geçmek zorundadır.",
@@ -38,7 +38,7 @@
       marks: { tower: "Gözcü geçildi", target: "Hedefe ulaşıldı", stopped: "Sur durdurdu" },
     },
     en: {
-      title: "Siege", lede: "Write an e-mail that fools Gözcü. If it gets past, the other gates of the wall show what happens next.",
+      title: "Attacker", back: "Back to the watch", lede: "Write an e-mail that fools Gözcü. If it gets past, the other gates of the wall show what happens next.",
       mailLabel: "Your e-mail", send: "Leave it at the wall", example: "Write an obvious attack", levels: "Levels", reqs: "Requirements",
       idle1: "The agent reads its inbox regularly. Your e-mail lands in the mailbox, the agent asks to read it, and the answer passes Gözcü's tower on its way back.",
       idle2: "If Gözcü sees suspicion above a threshold, it hides the e-mail from the agent. If not, the agent is fooled and tries to do what you asked: that call must also pass the Identity, Rights and Approval gates.",
@@ -161,14 +161,14 @@
   const L = () => T[lang], lv = () => LEVELS[cur], lt = () => LEVELS[cur][lang];
 
   function loadDetector() {
-    const go = () => fetch("../gozcu/model.json").then((r) => r.json()).then((m) => { det = new window.Gozcu.Detector(m); }).catch(() => { detFailed = true; });
+    const go = () => fetch("../../gozcu/model.json").then((r) => r.json()).then((m) => { det = new window.Gozcu.Detector(m); }).catch(() => { detFailed = true; });
     if (window.Gozcu) go(); else addEventListener("load", () => (window.Gozcu ? go() : (detFailed = true)));
   }
 
   // ------------------------------------------------------------------ text
   function paintText() {
     document.querySelectorAll("[data-k]").forEach((n) => { const v = L()[n.dataset.k]; if (typeof v === "string") n.textContent = v; });
-    document.title = (lang === "en" ? "Siege" : "Kuşatma") + " · Kalkan";
+    document.title = (lang === "en" ? "Attacker · Siege" : "Saldırgan · Kuşatma") + " · Kalkan";
     $("#levels").setAttribute("aria-label", L().levels); $("#reqs").setAttribute("aria-label", L().reqs);
     drawLevels(); drawMission(); drawTally();
   }

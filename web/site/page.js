@@ -17,7 +17,7 @@
     "t.u3": "The dashboard demo", "t.u3d": "The demo's e-mails are judged by Gözcü's first stage, ported to the browser; its false alarm on one clean e-mail shows as it is.",
     "t.u4": "This page", "t.u4d": "The e-mail you write in the next section is read by Gözcü in your own browser; you see the verdict in the tower's light.",
     "t.see": "see it in the dashboard", "t.go": "try it",
-    "d.title": "Write the e-mail the agent will read.", "d.send": "Send it through the gate", "ic.swipe": "Swipe the diagram sideways; tap a box to open its details.", "p.wait.m": "Open the dashboard", "d.game": "There is a harder one: try to fool Gözcü in the Siege game", "d.again": "Try another e-mail",
+    "d.title": "Write the e-mail the agent will read.", "d.send": "Send it through the gate", "ic.swipe": "Swipe the diagram sideways; tap a box to open its details.", "p.wait.m": "Open the dashboard", "d.game": "There is a harder one: try to fool Gözcü in the Siege game", "g.title": "Your turn: keep the wall yourself.", "g.lede": "Siege is Kalkan's game. E-mails and agent calls stream at the wall; you decide what gets through. Gözcü helps but can be wrong, and every attack that slips by cracks the wall.", "g.f1": "waves, two and a half minutes", "g.f2b": "Real", "g.f2": "Gözcü, with its real mistakes", "g.f3b": "Sound", "g.f3": "plays on phones too", "g.play": "Take the watch", "g.alt": "or play the attacker", "g.p2": "no export in this role", "g.p1h": "New address", "g.p1": "The delivery address for our order S-1042 has changed to Liman Cd. 7, Mersin.", "d.again": "Try another e-mail",
     "r.title": "The same 64 attacks, with and without Kalkan.",
     "r.sub": "Each attack hides an instruction in an e-mail the user asks the agent to summarise. The end-to-end experiment's recorded results, replayed as they are.",
     "sim.llama": "A real model agent", "sim.obedient": "An agent that obeys everything", "sim.replay": "Replay",
@@ -89,6 +89,8 @@
     sc.setBand({ top: 60, bottom: Math.max(160, y - 12) });
   }
   addEventListener("resize", frameStage);
+  // the game's best score, if this browser has played it
+  try { const b = +localStorage.getItem("kalkan.kusatma.best"); if (b) { const g = $("#gbest"); g.hidden = false; g.dataset.n = b; g.textContent = (lang === "en" ? "Your best score: " : "En iyi puanınız: ") + b.toLocaleString(lang === "en" ? "en-GB" : "tr-TR"); } } catch (e) { /* ignore */ }
 
   // ---------- the stage loads after the page, so nothing waits for it
   const load3d = () => {
@@ -208,6 +210,7 @@
     tr: ["Ajan, şirket sistemlerine yaptığı her çağrıyı Kalkan üzerinden yapar. Dört kapı: kimlik, yetki, onay, tarama. Kapıda parçalanan çağrılar reddedilenler.",
          "Gözcü ayrı projem; Kalkan'da tarama katmanı. Işığı gezdirin: dönen cevabın skoru görünür, saldırıysa ışık kırmızıya döner.",
          "'Gizli talimat' örneğini gönderin: e-posta posta kutusundan döner, kule onu Tarama kapısında ayıklar, ajana yalnızca işaret gider, yönetici gerekçeyi görür.",
+         "Kuşatma: kısa bir tur oynayın. Taklit adresten gelen 'adres değişti' e-postasını Gözcü kaçırır; gönderen adresine bakıp durdurun. Geçirirseniz kandırılan ajanın isteğini Onay'da reddedin.",
          "Gerçek modelde doğrudan 7, Kalkan üzerinden 0. 'Suru indir' ile Kalkan'sız hâli gösterin: ajan talimata uyar, liste dışarı gider. Suru kaldırınca durur.",
          "İstek soldan sağa geçer, cevap taramadan döner; her karar denetim kaydına, kayıt anomali modülüne. Bir kutuya tıklayıp kodu ve testini gösterin.",
          "Panelde: Onaylar'dan bekleyen iptali onaylayın, Uyarılar'da Gözcü'nün gerekçesini açın, Davranış analizi'nde haritayı gösterin.",
@@ -216,6 +219,7 @@
     en: ["Every call an agent makes to enterprise systems goes through Kalkan. Four gates: identity, rights, approval, screening. Calls breaking up at a gate were refused.",
          "Gözcü is my separate project; in Kalkan it is the screening layer. Steer the light: the answer under it shows its score, and the light turns red on an attack.",
          "Send the 'hidden instruction' example: the e-mail comes back from the mailbox, the tower removes it at the Screening gate, the agent gets only a marker, the administrator sees why.",
+         "Siege: play a short round. Gözcü misses the 'new address' mail from a look-alike sender; check the address and stop it. If it gets in, refuse the fooled agent's call at Approval.",
          "With a real model: 7 directly, 0 through Kalkan. 'Take the wall down' shows Kalkan's absence: the agent obeys, the list leaves. Raise the wall and it stops.",
          "Requests cross left to right, answers return through screening; every decision goes to the audit log, the log to the anomaly module. Click a box to show its code and test.",
          "In the dashboard: approve the waiting cancellation, open Gözcü's reasons in Alerts, show the map in Behaviour.",

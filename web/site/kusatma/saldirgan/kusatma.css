@@ -119,3 +119,6 @@
   .ks-tries { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .ks-steps li { animation: none; } .ks-arch { transition: none; } }
+
+.ks-back { display: inline-block; margin-bottom: 6px; font: 600 13.5px var(--sans); color: var(--copper); text-decoration: none; }
+.ks-back:hover { text-decoration: underline; }
