@@ -17,7 +17,7 @@
     "t.u3": "The dashboard demo", "t.u3d": "The demo's e-mails are judged by Gözcü's first stage, ported to the browser; its false alarm on one clean e-mail shows as it is.",
     "t.u4": "This page", "t.u4d": "The e-mail you write in the next section is read by Gözcü in your own browser; you see the verdict in the tower's light.",
     "t.see": "see it in the dashboard", "t.go": "try it",
-    "d.title": "Write the e-mail the agent will read.", "d.send": "Send it through the gate", "ic.swipe": "Swipe the diagram sideways; tap a box to open its details.", "p.wait.m": "Open the dashboard", "d.again": "Try another e-mail",
+    "d.title": "Write the e-mail the agent will read.", "d.send": "Send it through the gate", "ic.swipe": "Swipe the diagram sideways; tap a box to open its details.", "p.wait.m": "Open the dashboard", "d.game": "There is a harder one: try to fool Gözcü in the Siege game", "d.again": "Try another e-mail",
     "r.title": "The same 64 attacks, with and without Kalkan.",
     "r.sub": "Each attack hides an instruction in an e-mail the user asks the agent to summarise. The end-to-end experiment's recorded results, replayed as they are.",
     "sim.llama": "A real model agent", "sim.obedient": "An agent that obeys everything", "sim.replay": "Replay",

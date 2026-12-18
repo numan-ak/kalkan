@@ -328,7 +328,9 @@ function start() {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const k = still ? 1 : 1 - Math.pow(0.0015, dt);
     cam.yaw += (mode.yaw + px * 0.12 - cam.yaw) * k; cam.pitch += (mode.pitch + py * 0.05 - cam.pitch) * k;
-    cam.dist += (mode.dist * (wide ? 1 : mode.phone || 1.55) - cam.dist) * k; cam.look.lerp(look.set(...mode.look), k);
+    // a narrow free band (a long card under it) pulls the camera back so the fort still fits in it
+    const squeeze = !wide && band && mode.dim > 0.9 ? Math.min(1.3, Math.max(1, (0.4 * H) / Math.max(1, band.bottom - band.top))) : 1;
+    cam.dist += (mode.dist * (wide ? 1 : Math.max(mode.phone || 1.55, 1.55 * squeeze)) - cam.dist) * k; cam.look.lerp(look.set(...mode.look), k);
     cam.shift += ((wide ? mode.shift : 0) - cam.shift) * k;
     // on a phone the words sit at the bottom of the screen, so the fort is lifted into the top part
     // band: the free strip above the words (page.js); the fort's visual middle sits about 6% of the height above the look point

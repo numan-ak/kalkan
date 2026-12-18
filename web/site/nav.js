@@ -16,12 +16,12 @@
   var H = 52;
 
   var T = {
-    en: { home: "Overview", panel: "Admin panel", playground: "Recorded run", study: "User study",
+    en: { home: "Overview", game: "Siege", panel: "Admin panel", playground: "Recorded run", study: "User study",
           lang: "Türkçe", theme: "Switch light or dark", nav: "Kalkan site", demo: "demo" },
-    tr: { home: "Genel bakış", panel: "Yönetim paneli", playground: "Kayıtlı akış", study: "Kullanıcı testi",
+    tr: { home: "Genel bakış", game: "Kuşatma", panel: "Yönetim paneli", playground: "Kayıtlı akış", study: "Kullanıcı testi",
           lang: "English", theme: "Açık ya da koyu tema", nav: "Kalkan sitesi", demo: "demo" },
   };
-  var PAGES = [["home", ""], ["panel", "panel/"], ["playground", "playground/"], ["study", "study/"]];
+  var PAGES = [["home", ""], ["game", "kusatma/"], ["panel", "panel/"], ["playground", "playground/"], ["study", "study/"]];
 
   // the bar's own faces, so it looks the same on pages that do not load IBM Plex themselves (the panel)
   var LAT = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212";

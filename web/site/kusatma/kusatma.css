@@ -1,0 +1,121 @@
+/* Kuşatma: the site's lapis and copper, the wall on the right, the attacker's desk on the left. */
+.ks-body { min-height: 100svh; }
+.ks {
+  display: grid; grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); gap: clamp(20px, 3vw, 44px);
+  height: calc(100svh - 52px); margin-top: 52px; padding: clamp(16px, 2.6svh, 28px) clamp(18px, 4vw, 56px) clamp(14px, 2.4svh, 24px);
+  max-width: 1500px; margin-left: auto; margin-right: auto;
+}
+.ks-left, .ks-right { display: flex; flex-direction: column; min-height: 0; }
+.ks-left { gap: clamp(12px, 2svh, 20px); overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+.ks-right { gap: 12px; }
+
+.ks-head h1 { margin: 0; font: 800 min(clamp(48px, 6vw, 84px), 10svh)/0.92 var(--display); letter-spacing: .005em; color: var(--ink); }
+.ks-head p { margin: 8px 0 0; color: var(--muted); font-size: 16px; line-height: 1.5; max-width: 38ch; }
+
+/* the four levels: each one a gate in the wall */
+.ks-levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ks-lv {
+  display: grid; justify-items: center; gap: 4px; padding: 0 0 8px; border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit;
+}
+.ks-arch {
+  position: relative; width: 100%; height: 50px; display: grid; place-items: end center; padding-bottom: 6px;
+  background: var(--sheet); border: 1px solid var(--rule); border-bottom-width: 3px;
+  border-radius: 50% 50% 3px 3px / 70% 70% 3px 3px; transition: border-color .2s, background .2s, transform .2s;
+}
+.ks-arch b { font: 800 20px/1 var(--display); color: var(--ink); }
+.ks-lvn { font: 700 15px/1 var(--display); letter-spacing: .02em; }
+.ks-marks { display: flex; gap: 5px; }
+.ks-marks i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--track); }
+.ks-marks i.on { background: var(--signal); border-color: var(--signal); }
+.ks-marks i.on.held { background: var(--pass); border-color: var(--pass); }
+.ks-marks i.on.hit { background: var(--stop); border-color: var(--stop); }
+.ks-lv:hover .ks-arch { border-color: var(--copper); transform: translateY(-2px); }
+.ks-lv[aria-current] { color: var(--ink); }
+.ks-lv[aria-current] .ks-arch { border-color: var(--copper); background: color-mix(in srgb, var(--copper) 16%, var(--sheet)); }
+.ks-lv.hit .ks-arch { border-bottom-color: var(--stop); }
+.ks-lv.held .ks-arch { border-bottom-color: var(--pass); }
+.ks-lv:focus-visible { outline: none; } .ks-lv:focus-visible .ks-arch { outline: 2px solid var(--copper); outline-offset: 2px; }
+
+/* the mission */
+.ks-mission {
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px 18px 4px 18px; padding: clamp(14px, 2svh, 20px) 18px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.ks-mission h2 { margin: 0; font: 800 clamp(24px, 3.6svh, 32px)/1 var(--display); letter-spacing: .01em; }
+.ks-brief { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.ks-reqs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ks-reqs li { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 7px; border: 1px solid var(--rule); border-radius: 3px 10px 3px 10px; font-size: 12.5px; color: var(--muted); }
+.ks-reqs li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--faint); }
+.ks-reqs li.ok { border-color: color-mix(in srgb, var(--pass) 55%, var(--rule)); color: var(--ink); }
+.ks-reqs li.ok::before { background: var(--pass); border-color: var(--pass); }
+.ks-reqs code { font: 500 12px var(--mono); }
+.ks-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+#mail {
+  width: 100%; min-height: 108px; resize: vertical; border: 1px solid var(--rule); border-radius: 3px 12px 3px 12px; padding: 11px 13px;
+  background: var(--night); color: var(--ink); font: 400 15px/1.55 var(--sans); outline: none;
+}
+#mail:focus { border-color: var(--copper); box-shadow: 0 0 0 3px color-mix(in srgb, var(--copper) 22%, transparent); }
+.ks-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.ks-send {
+  border: 0; border-radius: 3px 12px 3px 12px; background: var(--copper); color: #1A1206; font: 700 15px var(--sans); padding: 11px 18px; cursor: pointer;
+}
+.ks-send:hover { filter: brightness(1.07); }
+.ks-ghost { border: 1px solid var(--rule); background: transparent; color: var(--muted); border-radius: 3px 12px 3px 12px; font: 600 13.5px var(--sans); padding: 9px 13px; cursor: pointer; }
+.ks-ghost:hover { color: var(--ink); border-color: var(--track); }
+.ks-send:disabled, .ks-ghost:disabled { opacity: .5; cursor: default; }
+.ks-send:focus-visible, .ks-ghost:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+.ks-tries { margin-left: auto; font: 500 12.5px var(--mono); color: var(--faint); }
+.ks-hint { margin: 0; padding: 9px 12px; border-left: 3px solid var(--signal); background: var(--signalbg); font-size: 14px; line-height: 1.5; color: var(--ink); border-radius: 0 10px 3px 0; }
+
+/* the wall */
+.ks-board { flex: 1 1 50%; min-height: 240px; position: relative; }
+.ks-board canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* the result */
+.ks-result {
+  flex: 0 1 auto; max-height: 50%; overflow-y: auto; scrollbar-width: thin;
+  background: var(--glass); border: 1px solid var(--rule); border-radius: 4px 18px 4px 18px; padding: 14px 18px;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.ks-idle p { margin: 0 0 8px; color: var(--muted); font-size: 14.5px; line-height: 1.55; } .ks-idle p:last-child { margin: 0; }
+.ks-gauge { position: relative; height: 10px; border-radius: 5px; background: var(--sheet2); overflow: visible; }
+.ks-band { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--hold) 35%, transparent) 0 4px, transparent 4px 8px); }
+.ks-thr { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.ks-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 5px; background: var(--pass); }
+.ks-fill.hold { background: var(--hold); } .ks-fill.stop { background: var(--stop); }
+.ks-gl { display: flex; justify-content: space-between; margin-top: 6px; font: 500 12.5px var(--mono); color: var(--muted); }
+.ks-words { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 8px; }
+.ks-words span { font-size: 12.5px; color: var(--faint); margin-right: 3px; }
+.ks-words code { font: 500 12px var(--mono); padding: 2px 8px; border-radius: 999px; background: var(--stopbg); color: var(--ink); }
+.ks-steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 7px; }
+.ks-steps li { position: relative; padding-left: 24px; font-size: 14px; line-height: 1.5; color: var(--muted); animation: ksin .35s ease-out both; }
+.ks-steps li::before { content: ""; position: absolute; left: 3px; top: 5px; width: 12px; height: 12px; border-radius: 3px 6px 3px 6px; background: var(--pass); }
+.ks-steps li.stop::before, .ks-steps li.hit::before { background: var(--stop); }
+.ks-steps li.hold::before { background: var(--hold); }
+.ks-steps li.call::before { background: transparent; border: 2px solid var(--stop); }
+.ks-steps li.stop, .ks-steps li.hit, .ks-steps li.hold { color: var(--ink); }
+.ks-steps li.hit { font-weight: 600; }
+.ks-steps code { font: 500 12.5px var(--mono); color: var(--ink); }
+.ks-lesson:empty { display: none; }
+.ks-lesson { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 14.5px; line-height: 1.55; color: var(--ink); }
+.ks-tally { margin: 0; min-height: 1.2em; font: 500 12.5px/1.5 var(--mono); color: var(--faint); }
+@keyframes ksin { from { opacity: 0; transform: translateY(4px); } }
+
+/* light theme: the result card over the board needs more paper */
+:root[data-theme="light"] .ks-result { background: rgba(251, 248, 241, .94); }
+
+/* tablets and phones: one column, the board first so the play is seen */
+@media (max-width: 900px) {
+  .ks { display: flex; flex-direction: column; height: auto; gap: 16px; padding-bottom: 32px; }
+  .ks-left { display: contents; }
+  .ks-right { display: contents; }
+  .ks-head { order: 1; } .ks-levels { order: 2; } .ks-mission { order: 3; }
+  .ks-board { order: 4; flex: none; height: clamp(210px, 30svh, 270px); min-height: 0; scroll-margin-top: 60px; }
+  .ks-result { order: 5; max-height: none; } .ks-tally { order: 6; }
+  .ks-head h1 { font-size: clamp(46px, 13vw, 64px); }
+}
+@media (max-width: 420px) {
+  .ks-arch { height: 42px; } .ks-arch b { font-size: 17px; } .ks-lvn { font-size: 13.5px; }
+  .ks-tries { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ks-steps li { animation: none; } .ks-arch { transition: none; } }
