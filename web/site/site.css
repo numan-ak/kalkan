@@ -290,3 +290,9 @@ body { padding-top: 0 !important; }
 .monitor .wait .play { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--copper); color: #1A1206; transition: transform .2s; }
 .monitor .wait .play svg { width: 26px; height: 26px; margin-left: 3px; }
 .monitor .wait:hover .play { transform: scale(1.08); }
+@media (max-width: 720px) {
+  .sim-hint { display: none; } .sim canvas { height: 180px; } .tip { display: none; }
+  .arch-scroll svg { min-width: 640px; }
+  .arch-panel { padding: 14px 15px; } .arch-panel h3 { font-size: 26px; } .arch-panel p { font-size: 14px; margin-bottom: 6px; }
+  .arch-panel dl, .a-tour { display: none; }
+}
