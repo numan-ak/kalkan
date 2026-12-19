@@ -335,7 +335,7 @@
     if (!p) return false;
     S.stats.auto += 1; S.score += 60; pop(L().auto(p[lang][2]) + " +60", "rule");
     if (it.kind === "mail") stage.blockMail(it); else stage.blockCall(it);
-    fx.flash[p.gate] = 1; fx.flashC[p.gate] = C.copper; sfx.stop(); hud();
+    fx.flash[p.gate] = 1; fx.flashC[p.gate] = C.copper; if (stage.gateFlash) stage.gateFlash(p.gate, C.copper); sfx.stop(); hud();
     return true;
   }
   function remove(it, cls) {
@@ -496,7 +496,7 @@
       + (best ? `<p class="nb-best">${l.best(fmt(best))}</p>` : ""), "start");
   }
   function intro() {
-    S.paused = true; const [n, t] = L().waves[S.wave]; sfx.wave(); hud();
+    S.paused = true; const [n, t] = L().waves[S.wave]; sfx.wave(); hud(); if (stage.wave) stage.wave(S.wave, WAVES.length);
     screen(`<p class="nb-wn">${L().wave} ${S.wave + 1} / ${WAVES.length}</p><h2>${n}</h2><p>${t}</p><button type="button" class="nb-go" data-do="go">${L().go}</button>`, "wave");
     clearTimeout(intro.t); intro.t = setTimeout(() => { if (S && S.paused && over.classList.contains("wave")) go(); }, reduce ? 4000 : 3400);
   }
@@ -512,7 +512,7 @@
   function choose(id) {
     const p = POLICIES.find((x) => x.id === id); if (!p || !S) return;
     S.rules.push(id); if (p.give) p.give();
-    if (p.gate < 4) { fx.upg[p.gate] = (fx.upg[p.gate] || 0) + 1; fx.flash[p.gate] = 1; fx.flashC[p.gate] = C.copper; }
+    if (p.gate < 4) { fx.upg[p.gate] = (fx.upg[p.gate] || 0) + 1; fx.flash[p.gate] = 1; fx.flashC[p.gate] = C.copper; if (stage.upgrade) stage.upgrade(p.gate); }
     S.wave += 1; S.t = 0; S.spawn = 1.4; sfx.ok(); intro();
   }
   function go() { hide(); if (S) { S.paused = false; last = 0; } }
@@ -526,7 +526,7 @@
     if (tutorial) { sfx.wave(); hud(); tutStep(0); } else intro();
   }
   function end(won) {
-    if (!S || !S.on) return; S.on = false; S.rogue = null; fx.rogue = 0; coach(""); S.items.forEach((it) => it.el && it.el.remove()); S.items = [];
+    if (!S || !S.on) return; S.on = false; S.rogue = null; fx.rogue = 0; if (stage.end) stage.end(won); coach(""); S.items.forEach((it) => it.el && it.el.remove()); S.items = [];
     const l = L(), s = S.stats, sc = S.score, rank = l.ranks[sc >= 20000 ? 3 : sc >= 10000 ? 2 : sc >= 3500 ? 1 : 0];
     const nb = sc > best; if (nb) { best = sc; try { localStorage.setItem("kalkan.kusatma.best", String(sc)); } catch (e) { /* ignore */ } }
     (won ? sfx.win : sfx.lose)();
@@ -576,7 +576,7 @@
   // ------------------------------------------------------------------ the board: the same wall as the site, from the side
   const cv = $("#board"), ctx = cv.getContext("2d");
   let W = 0, H = 0, C = {}, G = {}, shakeA = 0;
-  const shake = (a) => { if (!reduce) shakeA = Math.max(shakeA, a); };
+  const shake = (a) => { if (!reduce) shakeA = Math.max(shakeA, a); if (stage.shake) stage.shake(a); };
   const css = (v) => getComputedStyle(root).getPropertyValue(v).trim();
   const clear = (c) => { const m = /^#([0-9a-f]{6})$/i.exec(c); if (!m) return "rgba(0,0,0,0)"; const n = parseInt(m[1], 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},0)`; };
   function colours() {
@@ -602,7 +602,8 @@
     let a = u * tot; for (let i = 0; i < seg.length; i++) { if (a <= seg[i] || i === seg.length - 1) { const f = seg[i] ? Math.min(1, a / seg[i]) : 1; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f]; } a -= seg[i]; }
     return pts[pts.length - 1];
   };
-  const stage = {
+  let stage = null;
+  const stage2d = {
     reset() { fx.moves = []; fx.bursts = []; fx.agentBad = 0; fx.beam = null; fx.upg = [0, 0, 0, 0]; fx.rogue = 0; },
     rogueShot() {
       fx.rogue = 1; const L1 = G.road - G.lane - 6, sys = Math.floor(Math.random() * 3);
@@ -767,6 +768,15 @@
   addEventListener("kalkan:theme", (e) => { root.dataset.theme = e.detail; requestAnimationFrame(colours); });
   new ResizeObserver(layout).observe(cv);
 
+  stage = stage2d;
+  // the stone board when WebGL is there; the flat board stays as the fallback
+  if (window.KB3D) {
+    try {
+      stage = window.KB3D.make($(".nb-board"), { S: () => S, colours: () => C, labels: () => L().board, night: () => root.dataset.theme !== "light", reduce,
+        agentClick: () => { if (S && S.rogue) act("suspend"); } });
+      cv.style.display = "none"; document.body.classList.add("nb-stone");
+    } catch (e) { stage = stage2d; }
+  }
   colours(); layout(); paintStatic(); startScreen(); loadDetector();
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(colours);
   raf = requestAnimationFrame(tick);

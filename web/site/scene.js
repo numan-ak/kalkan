@@ -39,6 +39,7 @@ function start() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(innerWidth < 760 ? 1.5 : 2, devicePixelRatio || 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
   host.appendChild(renderer.domElement);
   const labels = document.createElement("div"); labels.className = "s-labels"; host.appendChild(labels);
   const scene = new THREE.Scene();
@@ -55,60 +56,145 @@ function start() {
   };
   readColours();
 
-  // ---------- the wall: four gates with pointed arches, each set in a short stretch of battlement
-  const GX = [-2.1, -0.7, 0.7, 2.1];
-  const gateShape = new THREE.Shape();
-  gateShape.moveTo(-0.62, -1.1); gateShape.lineTo(0.62, -1.1); gateShape.lineTo(0.62, 1.05);
-  // three merlons along the top
-  [[0.62, 0.38], [0.2, -0.2], [-0.38, -0.62]].forEach(([a, b]) => { gateShape.lineTo(a, 1.05); gateShape.lineTo(a, 1.28); gateShape.lineTo(b, 1.28); gateShape.lineTo(b, 1.05); });
-  gateShape.closePath();
-  const arch = new THREE.Path();
-  arch.moveTo(-0.38, -0.98); arch.lineTo(0.38, -0.98); arch.lineTo(0.38, 0.18);
-  arch.quadraticCurveTo(0.38, 0.62, 0, 0.86); arch.quadraticCurveTo(-0.38, 0.62, -0.38, 0.18); arch.closePath();
-  gateShape.holes.push(arch);
-  const gateGeo = new THREE.ExtrudeGeometry(gateShape, { depth: 0.26, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 2, curveSegments: 20 });
-  gateGeo.translate(0, 0, -0.13);
-  const edgeGeo = new THREE.EdgesGeometry(gateGeo, 25);
-  const archShape = new THREE.Shape(arch.getPoints(40));
-  const memGeo = new THREE.ShapeGeometry(archShape, 20);
-  const wallGeo = new THREE.BoxGeometry(0.2, 1.7, 0.95);
-  const merlonGeo = new THREE.BoxGeometry(0.2, 0.22, 0.22);
-  const fort = new THREE.Group(); world.add(fort);
-  const torches = [];
-  const gates = GX.map((x, i) => {
-    const g = new THREE.Group(); g.position.set(x, 0, 0); g.rotation.y = Math.PI / 2;
-    const mat = new THREE.MeshStandardMaterial({ color: C.wall, metalness: 0.18, roughness: 0.62, emissive: C.lapis, emissiveIntensity: 0.18 });
-    const edge = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: C.copper, transparent: true, opacity: 0.9 }));
-    const mem = new THREE.MeshBasicMaterial({ color: C.lapis, transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
-    g.add(new THREE.Mesh(gateGeo, mat)); g.add(edge); g.add(new THREE.Mesh(memGeo, mem));
-    fort.add(g);
-    // a stretch of wall on each side of the gate, across the road
-    for (const side of [-1, 1]) {
-      const w = new THREE.Mesh(wallGeo, mat); w.position.set(x, -0.25, side * 1.1); fort.add(w);
-      for (const dz of [-0.36, 0, 0.36]) { const m = new THREE.Mesh(merlonGeo, mat); m.position.set(x, 0.71, side * 1.1 + dz); fort.add(m); }
+  // ---------- the wall: four gatehouses of dressed stone the calls pass through in order (Identity, Rights,
+  // Approval, Screening). Each has a pointed arch with lighter voussoirs, a raised portcullis, arrow slits,
+  // crenellated wings and a round turret at each end, and a torch by the arch. Built at the site's scale: the
+  // ground is at y = -1.12 and the road the packets travel (y = 0) runs through the middle of every arch.
+  const GROUND = -1.12, S = 1.15;
+  const GX = [-2.7, -0.9, 0.9, 2.7];
+  const rnd = (() => { let q = 11; return () => ((q = (q * 16807) % 2147483647) / 2147483647); })();
+  const canvas2d = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
+  // stone: courses of blocks of varied length and tone with sunken joints; the same pattern makes a normal map
+  function stoneTex(base, size, courses) {
+    const [c, g] = canvas2d(size, size), [hc, hg] = canvas2d(size, size), ch = size / courses;
+    g.fillStyle = base.mortar; g.fillRect(0, 0, size, size); hg.fillStyle = "#000"; hg.fillRect(0, 0, size, size);
+    for (let r = 0; r < courses; r++) {
+      let x = -rnd() * size * 0.2; const y = r * ch;
+      while (x < size) {
+        const w = size * (0.09 + rnd() * 0.13), j = 3, l = base.l + (rnd() - 0.5) * base.spread, h = base.h + (rnd() - 0.5) * 8, sat = base.s + (rnd() - 0.5) * 6;
+        g.fillStyle = `hsl(${h} ${sat}% ${l}%)`; g.fillRect(x + j, y + j, w - 2 * j, ch - 2 * j);
+        for (let k = 0; k < 3; k++) { g.fillStyle = `hsla(${h} ${sat}% ${l + (rnd() - 0.5) * 10}% / ${0.25 + rnd() * 0.3})`; g.fillRect(x + j + rnd() * w * 0.6, y + j + rnd() * ch * 0.5, w * (0.15 + rnd() * 0.4), ch * (0.15 + rnd() * 0.4)); }
+        const gr = hg.createLinearGradient(0, y, 0, y + ch); gr.addColorStop(0, "#9a9a9a"); gr.addColorStop(0.12, "#fff"); gr.addColorStop(0.88, "#eee"); gr.addColorStop(1, "#8a8a8a");
+        hg.fillStyle = gr; hg.fillRect(x + j, y + j, w - 2 * j, ch - 2 * j); x += w;
+      }
     }
-    const torch = new THREE.Sprite(new THREE.SpriteMaterial({ map: null, color: C.copper, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-    torch.position.set(x, 1.55, 0.45); torch.scale.setScalar(0.5); fort.add(torch); torches.push(torch);
-    return { g, mat, edge, mem, flash: 0, flashColor: new THREE.Color() };
+    const img = g.getImageData(0, 0, size, size), d = img.data; for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * base.grain; d[i] += n; d[i + 1] += n; d[i + 2] += n; } g.putImageData(img, 0, 0);
+    const hd = hg.getImageData(0, 0, size, size).data, [nc, ng] = canvas2d(size, size), nimg = ng.createImageData(size, size), nd = nimg.data;
+    const H = (x, y) => hd[(((y + size) % size) * size + ((x + size) % size)) * 4] / 255;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const dx = (H(x + 1, y) - H(x - 1, y)) * 2.2, dy = (H(x, y + 1) - H(x, y - 1)) * 2.2, len = Math.hypot(dx, dy, 1), i = (y * size + x) * 4;
+      nd[i] = (-dx / len * 0.5 + 0.5) * 255; nd[i + 1] = (dy / len * 0.5 + 0.5) * 255; nd[i + 2] = (1 / len * 0.5 + 0.5) * 255; nd[i + 3] = 255; }
+    ng.putImageData(nimg, 0, 0);
+    const map = new THREE.CanvasTexture(c), nmap = new THREE.CanvasTexture(nc);
+    for (const t of [map, nmap]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.repeat.set(0.42, 0.42); }
+    map.colorSpace = THREE.SRGBColorSpace; return { map, nmap };
+  }
+  const small = innerWidth < 760;
+  const lapisStone = stoneTex({ h: 224, s: 14, l: 33, spread: 8, mortar: "#191d2b", grain: 12 }, small ? 512 : 1024, 12);
+  const sandStone = stoneTex({ h: 35, s: 28, l: 58, spread: 8, mortar: "#5a4a36", grain: 10 }, 256, 8);
+  const stoneMat = () => new THREE.MeshStandardMaterial({ map: lapisStone.map, normalMap: lapisStone.nmap, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.88, metalness: 0.02, emissive: 0x000000 });
+  const trimMat = new THREE.MeshStandardMaterial({ map: sandStone.map, normalMap: sandStone.nmap, roughness: 0.8, color: 0xd8c3a0 });
+  const ironMat = new THREE.MeshStandardMaterial({ color: 0x3a3836, metalness: 0.6, roughness: 0.45 });
+  const darkMat = new THREE.MeshBasicMaterial({ color: 0x05070d });
+  const copperMat = new THREE.MeshStandardMaterial({ color: 0xc8793a, metalness: 0.45, roughness: 0.38, emissive: 0x3a1c08, emissiveIntensity: 0.4 });
+  // geometry helpers in world units, so the stone keeps its scale on every face
+  const flat = (g) => (g.index ? g.toNonIndexed() : g);
+  function box(w, h, d) { const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, f = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+    for (let k = 0; k < 6; k++) for (let v = 0; v < 4; v++) { const i = k * 4 + v; uv.setXY(i, uv.getX(i) * f[k][0], uv.getY(i) * f[k][1]); } return flat(g); }
+  function cyl(rt, rb, h, seg = 28) { const g = new THREE.CylinderGeometry(rt, rb, h, seg, 1, true), uv = g.attributes.uv, circ = Math.PI * (rt + rb);
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * circ, uv.getY(i) * h); return flat(g); }
+  const at = (g, x, y, z, ry = 0) => { g = flat(g); if (ry) g.rotateY(ry); g.translate(x, y, z); return g; };
+  function merge(parts) { // concatenate non-indexed geometries that all carry position, normal and uv
+    const n = parts.reduce((a, g) => a + g.attributes.position.count, 0), out = new THREE.BufferGeometry(), P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2);
+    let o = 0; for (const g of parts) { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); if (g.attributes.uv) U.set(g.attributes.uv.array, o * 2); o += g.attributes.position.count; }
+    out.setAttribute("position", new THREE.BufferAttribute(P, 3)); out.setAttribute("normal", new THREE.BufferAttribute(N, 3)); out.setAttribute("uv", new THREE.BufferAttribute(U, 2)); return out;
+  }
+  // a pointed (two-centred) arch outline from the left springing over the apex to the right springing
+  function pointed(w, y0) { const c = 0.6 * w, R = w + c, top = Math.acos(-c / R), left = [];
+    for (let i = 0; i <= 20; i++) { const f = Math.PI - (Math.PI - top) * (i / 20); left.push([c + R * Math.cos(f), y0 + R * Math.sin(f)]); }
+    left[20][0] = 0; return left.concat(left.slice(0, -1).reverse().map(([x, y]) => [-x, y])); }
+  const fort = new THREE.Group(); world.add(fort);
+  const torches = [], torchLights = [], shadowCasters = [];
+  const T = 0.46, Wh = 0.56, Hh = 2.0, AW = 0.3, AY = 0.8; // gatehouse thickness, half-width, height; arch half-width and springing
+  const archPts = pointed(AW, AY);
+  const gates = GX.map((x, gi) => {
+    const g = new THREE.Group(); g.position.set(x, GROUND, 0); g.scale.setScalar(S); fort.add(g);
+    const st = [], tr = [], ir = [], dk = [], cu = [];
+    const face = new THREE.Shape(); face.moveTo(-Wh, 0); face.lineTo(Wh, 0); face.lineTo(Wh, Hh); face.lineTo(-Wh, Hh); face.lineTo(-Wh, 0);
+    const hole = new THREE.Path(); hole.moveTo(-AW, 0); archPts.forEach(([px, py]) => hole.lineTo(px, py)); hole.lineTo(AW, 0); hole.lineTo(-AW, 0); face.holes.push(hole);
+    const fg = new THREE.ExtrudeGeometry(face, { depth: T, bevelEnabled: false, curveSegments: 24 }); fg.translate(0, 0, -T / 2); fg.rotateY(Math.PI / 2); st.push(flat(fg));
+    const ow = AW + 0.09, outer = pointed(ow, AY), ring = new THREE.Shape(); ring.moveTo(-ow, AY); outer.forEach(([px, py]) => ring.lineTo(px, py)); ring.lineTo(ow, AY - 0.02); ring.lineTo(AW, AY - 0.02);
+    [...archPts].reverse().forEach(([px, py]) => ring.lineTo(px, py)); ring.lineTo(-ow, AY);
+    const rg = new THREE.ExtrudeGeometry(ring, { depth: T + 0.06, bevelEnabled: false, curveSegments: 24 }); rg.translate(0, 0, -(T + 0.06) / 2); rg.rotateY(Math.PI / 2); tr.push(flat(rg));
+    for (const sz of [-1, 1]) tr.push(at(box(T + 0.06, AY, 0.07), 0, AY / 2, sz * (AW + 0.035)));
+    tr.push(at(box(T + 0.08, 0.07, Wh * 2 + 0.06), 0, Hh - 0.3, 0));
+    for (let k = -3; k <= 3; k++) st.push(at(box(T + 0.04, 0.2, 0.12), 0, Hh + 0.1, k * 0.19));
+    st.push(at(box(T + 0.1, 0.06, Wh * 2 + 0.1), 0, Hh - 0.01, 0));
+    for (const sx of [-1, 1]) for (const sz of [-0.42, 0.42]) dk.push(at(box(0.02, 0.32, 0.05), sx * (T / 2 + 0.005), 1.45, sz));
+    const py0 = AY + 0.05, ph = 0.31;
+    for (let k = -2; k <= 2; k++) ir.push(at(box(0.035, ph, 0.03), 0, py0 + ph / 2, k * 0.11));
+    for (let k = 0; k < 3; k++) ir.push(at(box(0.03, 0.03, AW * 1.9), 0, py0 + 0.05 + k * ph * 0.33, 0));
+    for (const sz of [-1, 1]) {
+      const wl = 0.62, wh = 1.4, wt = 0.34;
+      st.push(at(box(wt, wh, wl), 0, wh / 2, sz * (Wh + wl / 2)));
+      for (let k = 0; k < 3; k++) st.push(at(box(wt + 0.03, 0.17, 0.12), 0, wh + 0.085, sz * (Wh + 0.1 + k * 0.22)));
+      const tz = sz * (Wh + wl + 0.05);
+      st.push(at(cyl(0.24, 0.27, 1.75), 0, 0.875, tz));
+      const cap = new THREE.CircleGeometry(0.25, 28); cap.rotateX(-Math.PI / 2); st.push(at(cap, 0, 1.62, tz));
+      for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; st.push(at(box(0.09, 0.16, 0.11), Math.cos(a) * 0.23, 1.83, tz + Math.sin(a) * 0.23, -a)); }
+      st.push(at(cyl(0.27, 0.27, 0.08), 0, 1.71, tz));
+    }
+    const tx = -T / 2 - 0.06, tz = -(AW + 0.2), ty = 1.0;
+    ir.push(at(box(0.1, 0.03, 0.03), tx + 0.03, ty - 0.08, tz));
+    cu.push(at(new THREE.CylinderGeometry(0.035, 0.02, 0.16, 8), tx, ty, tz));
+    const mat = stoneMat();
+    const meshes = [[st, mat], [tr, trimMat], [ir, ironMat], [dk, darkMat], [cu, copperMat]].map(([parts, m]) => { const me = new THREE.Mesh(merge(parts), m); me.castShadow = me.receiveShadow = m !== darkMat; g.add(me); return me; });
+    shadowCasters.push(...meshes);
+    // the membrane across the arch: it lights up when a call passes or is stopped here
+    const memShape = new THREE.Shape(); memShape.moveTo(-AW, 0); archPts.forEach(([px, py]) => memShape.lineTo(px, py)); memShape.lineTo(AW, 0);
+    const mem = new THREE.MeshBasicMaterial({ color: C.lapis, transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    const memMesh = new THREE.Mesh(new THREE.ShapeGeometry(memShape, 20), mem); memMesh.rotation.y = Math.PI / 2; g.add(memMesh);
+    // the torch: a flame sprite (its map is set below) and a small warm light
+    const torch = new THREE.Sprite(new THREE.SpriteMaterial({ map: null, color: 0xffb066, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    torch.position.set(tx, ty + 0.12, tz); torch.scale.set(0.2, 0.28, 1); g.add(torch); torches.push(torch);
+    const tl = new THREE.PointLight(0xff9a4a, 0, 3.2 * S, 1.6); tl.position.set(tx - 0.1, ty + 0.12, tz); g.add(tl); torchLights.push(tl);
+    return { g, mat, edge: { material: { color: new THREE.Color() } }, mem, flash: 0, flashColor: new THREE.Color() };
   });
+  // shadows fall on an invisible ground, so the page behind stays the backdrop
+  const shadowGround = new THREE.Mesh(new THREE.PlaneGeometry(30, 18), new THREE.ShadowMaterial({ opacity: 0.32 }));
+  shadowGround.rotation.x = -Math.PI / 2; shadowGround.position.y = GROUND + 0.002; shadowGround.receiveShadow = true; fort.add(shadowGround);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  key.castShadow = true; key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+  Object.assign(key.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 }); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.03; key.shadow.radius = 4;
 
-  // ---------- Gözcü's tower, behind the Screening gate, with a light that reads what comes back
-  const TX = GX[3] + 0.15, TZ = -2.35, TOP = 2.55;
-  const tower = new THREE.Group(); tower.position.set(TX, 0, TZ); world.add(tower);
-  const towerMat = new THREE.MeshStandardMaterial({ color: C.wall, metalness: 0.15, roughness: 0.6, emissive: C.lapis, emissiveIntensity: 0.14 });
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 3.3, 8), towerMat); body.position.y = 0.55; tower.add(body);
-  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.6, 0.18, 8), towerMat); crown.position.y = 2.25; tower.add(crown);
-  for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2 + Math.PI / 8, m = new THREE.Mesh(merlonGeo, towerMat); m.position.set(Math.cos(a) * 0.54, 2.45, Math.sin(a) * 0.54); m.rotation.y = -a; tower.add(m); }
-  const towerEdges = new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry, 20), new THREE.LineBasicMaterial({ color: C.copper, transparent: true, opacity: 0.7 }));
-  towerEdges.position.y = 0.55; tower.add(towerEdges);
-  const lanternMat = new THREE.MeshBasicMaterial({ color: C.signal });
-  const lantern = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), lanternMat); lantern.position.y = TOP; tower.add(lantern);
+  // ---------- Gözcü's tower, behind the Screening gate: a battered round tower, corbels under a crenellated
+  // parapet and a copper-roofed lantern room whose light reads what comes back
+  const TS = 1.22, TH = 3.2, TX = GX[3] + 0.8, TZ = -2.9;
+  const tower = new THREE.Group(); tower.position.set(TX, GROUND, TZ); tower.scale.setScalar(TS); world.add(tower);
+  const tst = [], ttr = [], tcu = [], tdk = [];
+  tst.push(at(cyl(0.58, 0.7, TH, 40), 0, TH / 2, 0)); tst.push(at(cyl(0.72, 0.74, 0.25, 40), 0, 0.12, 0));
+  for (let k = 0; k < 20; k++) { const a = (k / 20) * Math.PI * 2; tst.push(at(box(0.1, 0.16, 0.12), Math.cos(a) * 0.62, TH - 0.04, Math.sin(a) * 0.62, -a)); }
+  tst.push(at(cyl(0.74, 0.7, 0.14, 40), 0, TH + 0.08, 0));
+  const deck = new THREE.CircleGeometry(0.74, 40); deck.rotateX(-Math.PI / 2); tst.push(at(deck, 0, TH + 0.15, 0));
+  for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; tst.push(at(box(0.12, 0.24, 0.18), Math.cos(a) * 0.68, TH + 0.27, Math.sin(a) * 0.68, -a)); }
+  for (let k = 0; k < 3; k++) { const a = 0.9 + k * 1.9; tdk.push(at(box(0.04, 0.34, 0.07), Math.cos(a) * 0.62, 0.9 + k * 0.7, Math.sin(a) * 0.62, -a)); }
+  ttr.push(at(cyl(0.6, 0.62, 0.06, 40), 0, 1.6, 0));
+  const LY = TH + 0.45;
+  for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; tcu.push(at(box(0.04, 0.46, 0.04), Math.cos(a) * 0.32, LY + 0.1, Math.sin(a) * 0.32)); }
+  tcu.push(at(new THREE.ConeGeometry(0.46, 0.42, 8), 0, LY + 0.55, 0)); tcu.push(at(new THREE.SphereGeometry(0.05, 12, 8), 0, LY + 0.8, 0)); tcu.push(at(new THREE.CylinderGeometry(0.4, 0.4, 0.04, 8), 0, LY - 0.13, 0));
+  const towerMat = stoneMat();
+  [[tst, towerMat], [ttr, trimMat], [tcu, copperMat], [tdk, darkMat]].forEach(([parts, m]) => { const me = new THREE.Mesh(merge(parts), m); me.castShadow = me.receiveShadow = m !== darkMat; tower.add(me); });
+  const towerEdges = { material: { color: new THREE.Color() } };
+  const TOP = GROUND + (LY + 0.1) * TS;
+  const lanternMat = new THREE.MeshBasicMaterial({ color: C.signal, transparent: true, opacity: 0.92 });
+  const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.42, 8), lanternMat); lantern.position.y = LY + 0.1; tower.add(lantern);
+  const lanternLight = new THREE.PointLight(C.signal, 4, 6, 1.6); lanternLight.position.y = LY + 0.1; tower.add(lanternLight);
   const glowTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d");
     const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.3, "rgba(255,255,255,.5)"); r.addColorStop(1, "rgba(255,255,255,0)");
     g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: C.signal, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  halo.scale.setScalar(1.6); halo.position.y = TOP; tower.add(halo);
-  torches.forEach((t) => { t.material.map = glowTex; t.material.needsUpdate = true; });
+  halo.scale.setScalar(1.6 / TS); halo.position.y = LY + 0.1; tower.add(halo);
+  const flameTex = (() => { const [c, g] = canvas2d(64, 64); const gr = g.createRadialGradient(32, 36, 1, 32, 36, 30); gr.addColorStop(0, "rgba(255,240,200,1)"); gr.addColorStop(0.3, "rgba(255,170,80,.9)"); gr.addColorStop(1, "rgba(255,90,20,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  torches.forEach((t) => { t.material.map = flameTex; t.material.needsUpdate = true; });
   // the sky: a sun by day, a moon by night, far behind the wall
   const sun = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffc27a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   sun.scale.setScalar(3.2); sun.position.set(6.5, 5, -14); world.add(sun);
@@ -119,9 +205,9 @@ function start() {
   const isNight = () => document.documentElement.dataset.theme !== "light";
   let night = isNight() ? 1 : 0;
   const dayKey = new THREE.Color(0xfff1dc), nightKey = new THREE.Color(0x9fb3ff);
-  // an eight-pointed star on the tower's face
+  // the eight-pointed star on the tower's face
   const star = new THREE.Shape(); for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, r = k % 2 ? 0.13 : 0.24; star[k ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); }
-  const starMesh = new THREE.Mesh(new THREE.ShapeGeometry(star), new THREE.MeshBasicMaterial({ color: C.copper })); starMesh.position.set(0, 1.25, 0.49); tower.add(starMesh);
+  const starMesh = new THREE.Mesh(new THREE.ShapeGeometry(star), new THREE.MeshBasicMaterial({ color: C.copper })); starMesh.position.set(0.25, 2.25, 0.62); starMesh.rotation.y = 0.38; starMesh.scale.setScalar(0.8); tower.add(starMesh);
   // the beam: a cone whose apex sits in the lantern and whose base lands on the road
   const BEAM = 1;
   const beamGeo = new THREE.ConeGeometry(0.34, BEAM, 32, 1, true); beamGeo.translate(0, -BEAM / 2, 0); beamGeo.rotateX(-Math.PI / 2);
@@ -270,8 +356,8 @@ function start() {
   const tags = [];
   const OFF = { "s-score": "translate(14px, -120%)", "s-gate": "translate(-50%, -100%)", "s-agent": "translate(-100%, -50%)", "s-sys": "translate(0, -50%)", "s-tower": "translate(-50%, -100%)" };
   const tag = (cls, get) => { const d = document.createElement("div"); d.className = "s-tag " + cls; labels.appendChild(d); tags.push({ d, get, off: OFF[cls] }); return d; };
-  const gateTags = GX.map((x) => tag("s-gate", () => new THREE.Vector3(x, 1.5, 0)));
-  const towerTag = tag("s-tower", () => new THREE.Vector3(TX, TOP + 0.5, TZ));
+  const gateTags = GX.map((x, i) => tag("s-gate", () => new THREE.Vector3(x, 2.1 + (innerWidth < 760 && i % 2 ? 0.6 : 0), 0)));
+  const towerTag = tag("s-tower", () => new THREE.Vector3(TX, TOP + 1.15, TZ));
   const agentTags = AGENTS.map((_, i) => tag("s-agent", () => aPos(i).clone().add(new THREE.Vector3(-0.25, 0, 0))));
   tags.forEach((t) => { if (t.d.classList.contains("s-agent")) t.hide = true; });
   const sysTags = SYSTEMS.map((_, i) => tag("s-sys", () => sPos(i).clone().add(new THREE.Vector3(0.3, 0, 0))));
@@ -283,8 +369,8 @@ function start() {
   paintLabels();
   const applyTheme = () => {
     readColours();
-    gates.forEach((g) => { g.mat.color.copy(C.wall); g.mat.emissive.copy(C.lapis); g.edge.material.color.copy(C.copper); });
-    towerMat.color.copy(C.wall); towerMat.emissive.copy(C.lapis); towerEdges.material.color.copy(C.copper); lanternMat.color.copy(C.signal); halo.material.color.copy(C.signal); beamMat.color.copy(C.signal);
+    const tone = isNight() ? 0xffffff : 0xf2e9dc; gates.forEach((g) => g.mat.color.set(tone));
+    towerMat.color.set(isNight() ? 0xffffff : 0xf2e9dc); lanternMat.color.copy(C.signal); halo.material.color.copy(C.signal); beamMat.color.copy(C.signal);
     starMesh.material.color.copy(C.copper);
     wires.forEach((w) => w.material.color.copy(C.track)); dotMat.color.copy(C.track);
     nodeMats.forEach(([k, m]) => { m.color.copy(C[k]); m.emissive.copy(C[k]); });
@@ -370,11 +456,11 @@ function start() {
       if (b.life <= 0) { world.remove(b.pts); b.pts.geometry.dispose(); bursts.splice(i, 1); }
     }
     night += ((isNight() ? 1 : 0) - night) * (still ? 1 : Math.min(1, dt * 1.2));
-    hemi.intensity = 0.8 + 0.7 * (1 - night); key.intensity = 1.1 + 0.9 * (1 - night); key.color.copy(dayKey).lerp(nightKey, night);
+    hemi.intensity = 1.0 + 1.3 * (1 - night); key.intensity = 1.1 + 0.9 * (1 - night); key.color.copy(dayKey).lerp(nightKey, night);
     rim.intensity = 0.4 + 0.6 * night;
     sun.position.y = -3 + 8.5 * (1 - night); sun.material.opacity = 0.75 * (1 - night);
     moon.position.y = -3 + 8.4 * night; moon.material.opacity = night; moonGlow.material.opacity = 0.5 * night;
-    torches.forEach((t, i) => { t.material.opacity = night * (0.75 + 0.25 * Math.sin(now / 90 + i * 2.1)); t.scale.setScalar(0.45 + 0.08 * Math.sin(now / 130 + i)); });
+    torches.forEach((t, i) => { const k = 0.85 + 0.15 * Math.sin(now / 77 + i * 2.1) * Math.sin(now / 137 + i); t.material.opacity = night * k; t.scale.set(0.2 * k, 0.28 * (0.9 + 0.2 * k), 1); torchLights[i].intensity = night * 2.4 * k; });
     wall += (wallT - wall) * (still ? 1 : Math.min(1, dt * 1.8)); fort.position.y = -2.7 * (1 - wall);
     if (storm && !still && now > nextStorm) { nextStorm = now + 700 + Math.random() * 500;
       const k = Math.random() < 0.7 ? { a: Math.floor(Math.random() * 3), tool: "mail.read_message", s: 2, end: "clean" } : CALLS[Math.floor(Math.random() * CALLS.length)];
@@ -382,7 +468,7 @@ function start() {
     // a gate that acts lights its opening, briefly; the stone only warms a little
     gates.forEach((g, i) => { g.flash = Math.max(0, g.flash - dt * 2.4); const f = g.flash * g.flash;
       g.mem.color.copy(C.lapis).lerp(g.flashColor, Math.min(1, g.flash * 1.5)); g.mem.opacity = 0.06 + f * 0.55;
-      g.mat.emissiveIntensity = 0.18 + f * 0.22; g.mat.emissive.copy(C.lapis).lerp(g.flashColor, f * 0.5); });
+      g.mat.emissiveIntensity = f * 0.28; g.mat.emissive.copy(g.flashColor); });
     // the beam sweeps the road near its gate, and locks on an answer as it comes past
     const steering = host.dataset.mode === "tower" && now - steerAt < 2500;
     if (steering) beamTarget.copy(steer);
