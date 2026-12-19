@@ -134,3 +134,51 @@
   .nb-panel h1 { font-size: 60px; }
 }
 @media (prefers-reduced-motion: reduce) { .nb-card, .nb-panel, .nb-pop, .nb-gz, #combo.hot { animation: none; transition: none; } }
+
+/* rules on the wall, shown over the board */
+.nb-ruleson { position: absolute; left: 12px; top: 10px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none; }
+.nb-ruleson span { font: 500 11px var(--mono); color: var(--faint); margin-right: 2px; }
+.nb-ruleson b { font: 600 12px var(--sans); color: var(--ink); padding: 3px 9px; border: 1px solid color-mix(in srgb, var(--copper) 55%, var(--rule)); background: color-mix(in srgb, var(--copper) 12%, var(--sheet)); border-radius: 3px 9px 3px 9px; }
+
+/* the tutorial's coach, low over the board */
+.nb-coach { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3; display: flex; align-items: center; gap: 14px; padding: 12px 14px;
+  background: var(--sheet); border: 1px solid var(--signal); border-radius: 3px 16px 3px 16px; box-shadow: 0 16px 40px -20px rgba(0,0,0,.6); animation: nbin .35s cubic-bezier(.2,.8,.2,1); }
+.nb-coach p { margin: 0; flex: 1; font-size: 14.5px; line-height: 1.5; color: var(--ink); } .nb-coach b { color: var(--signal); }
+.nb-skip { flex: none; border: 0; background: none; color: var(--muted); font: 600 13px var(--sans); text-decoration: underline; cursor: pointer; }
+
+/* start screen options */
+.nb-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 4px 0 10px; }
+.nb-seg { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border: 1px solid var(--rule); border-radius: 3px 12px 3px 12px; }
+.nb-seg span { font: 500 12px var(--mono); color: var(--faint); padding: 0 8px 0 6px; }
+.nb-seg button { border: 0; background: transparent; color: var(--muted); font: 600 13.5px var(--sans); padding: 7px 12px; border-radius: 2px 9px 2px 9px; cursor: pointer; }
+.nb-seg button[aria-checked="true"] { background: var(--copper); color: #1A1206; }
+.nb-check { display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--sans); color: var(--ink); cursor: pointer; }
+.nb-check input { width: 18px; height: 18px; accent-color: var(--copper); }
+
+/* rule picks between waves */
+.nb-over.pickscr .nb-panel { width: min(860px, 100%); }
+.nb-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+.nb-pick { position: relative; display: grid; align-content: start; gap: 6px; text-align: left; padding: 16px 16px 18px; border: 1px solid var(--rule); border-top: 4px solid var(--copper);
+  background: var(--sheet2); color: var(--ink); border-radius: 3px 16px 3px 16px; cursor: pointer; transition: transform .15s, border-color .15s, box-shadow .15s; }
+.nb-pick:hover, .nb-pick:focus-visible { transform: translateY(-3px); border-color: var(--copper); box-shadow: 0 16px 36px -20px color-mix(in srgb, var(--copper) 70%, transparent); outline: none; }
+.nb-pick.g0 { border-top-color: var(--lapis); } .nb-pick.g1 { border-top-color: var(--hold); } .nb-pick.g2 { border-top-color: var(--pass); } .nb-pick.g3 { border-top-color: var(--signal); } .nb-pick.g4 { border-top-color: var(--copper); }
+.nb-pg { font: 500 11.5px var(--mono); color: var(--faint); }
+.nb-pick b { font: 800 22px/1.05 var(--display); letter-spacing: .01em; }
+.nb-pick em { font-style: normal; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.nb-pick kbd { position: absolute; right: 12px; top: 10px; font: 500 11px var(--mono); color: var(--faint); border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; }
+
+/* the rogue agent's card */
+.nb-card.rogue { border-left-color: var(--stop); border-color: var(--stop); background: color-mix(in srgb, var(--stop) 12%, var(--sheet)); animation: nbalarm 1s ease-in-out infinite; }
+.nb-card.rogue .nb-kind { color: var(--stop); } .nb-count { color: var(--stop) !important; font-weight: 500; }
+.nb-b.wide { flex: 1 1 100%; background: var(--stop); color: #fff; border-color: var(--stop); font-size: 15px; }
+.nb-b.wide:hover { filter: brightness(1.08); background: var(--stop); }
+.nb-b.wide kbd { color: rgba(255,255,255,.75); border-color: rgba(255,255,255,.4); }
+@keyframes nbalarm { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--stop) 35%, transparent); } }
+.nb-pop.rule { color: var(--copper); font-size: 16px; }
+.nb-other { margin: 12px 0 0 !important; }
+.nb-icon.off { opacity: .55; }
+
+@media (max-width: 760px) { .nb-picks { grid-template-columns: 1fr; } .nb-pick { padding: 12px 14px; } .nb-pick b { font-size: 20px; } }
+@media (max-width: 900px) { .nb-coach { position: fixed; left: 10px; right: 10px; bottom: 10px; } .nb-ruleson { top: 6px; left: 8px; } .nb-ruleson b { font-size: 11px; padding: 2px 7px; } }
+@media (prefers-reduced-motion: reduce) { .nb-card.rogue { animation: none; } }
+.nb-coach[hidden] { display: none !important; }

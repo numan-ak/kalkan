@@ -39,8 +39,8 @@
     ' padding:0 max(14px,calc((100vw - 1240px)/2));font:500 14px/1 "KN Sans",system-ui,-apple-system,"Segoe UI",sans-serif;',
     ' color:var(--kn-muted);background:var(--kn-bg);border-bottom:1px solid var(--kn-rule);',
     ' -webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);view-transition-name:kalkan-nav;',
-    ' --kn-bg:rgba(243,237,226,.88);--kn-ink:#121735;--kn-muted:#4B4F69;--kn-rule:#DDD2BF;--kn-shield:#1B2A6B;--kn-signal:#11867D;--kn-copper:#B4632A;--kn-hover:rgba(180,99,42,.08)}',
-    '.kn.dark{--kn-bg:rgba(10,15,36,.84);--kn-ink:#F3EDE2;--kn-muted:#BDB6A8;--kn-rule:#26305A;--kn-shield:#5B78E6;--kn-signal:#35C9BE;--kn-copper:#D08A4E;--kn-hover:rgba(208,138,78,.1)}',
+    ' --kn-bg:rgba(243,237,226,.88);--kn-ink:#121735;--kn-muted:#4B4F69;--kn-rule:#DDD2BF;--kn-shield:#1B2A6B;--kn-signal:#11867D;--kn-copper:#B4632A;--kn-hover:rgba(180,99,42,.08);--kn-solid:#F3EDE2}',
+    '.kn.dark{--kn-bg:rgba(10,15,36,.84);--kn-ink:#F3EDE2;--kn-muted:#BDB6A8;--kn-rule:#26305A;--kn-shield:#5B78E6;--kn-signal:#35C9BE;--kn-copper:#D08A4E;--kn-hover:rgba(208,138,78,.1);--kn-solid:#0A0F24}',
     '.kn *{box-sizing:border-box}',
     '.kn a,.kn button{color:inherit;text-decoration:none;font:inherit}',
     '.kn .kn-mark{display:flex;align-items:center;gap:9px;color:var(--kn-ink);font:700 22px/1 "KN Wall","Arial Narrow",system-ui,sans-serif;letter-spacing:.04em;margin-right:12px;flex:none}',
@@ -62,7 +62,7 @@
     '.kn .kn-menu svg{width:12px;height:12px;transition:transform .2s}',
     '.kn.open .kn-menu svg{transform:rotate(180deg)}',
     '@media (max-width:760px){.kn .kn-mark span{display:none}.kn .kn-gh{display:none}.kn li a{padding:10px 9px}}',
-    '@media (max-width:640px){.kn .kn-menu{display:inline-flex}.kn ul{display:none;position:fixed;top:calc(var(--kn-h) - 1px);left:0;right:0;flex-direction:column;gap:0;padding:6px 10px 10px;background:var(--kn-bg);border-bottom:1px solid var(--kn-rule);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}',
+    '@media (max-width:640px){.kn .kn-menu{display:inline-flex}.kn ul{display:none;position:fixed;top:calc(var(--kn-h) - 1px);left:0;right:0;flex-direction:column;gap:0;padding:6px 10px 10px;background:var(--kn-solid);border-bottom:1px solid var(--kn-rule);box-shadow:0 24px 48px -16px rgba(0,0,0,.55)}',
     '.kn.open ul{display:flex}.kn li a{padding:13px 10px;font-size:15px}.kn .kn-ind{left:10px;right:auto;width:22px;bottom:4px}}',
     /* the panel is a full height app with a sticky sidebar: give it the room under the bar */
     'html.kn-panel body{box-sizing:border-box;height:100%}',
@@ -100,6 +100,7 @@
     (controls.indexOf("theme") >= 0 ? '<button class="kn-btn" type="button" data-act="theme">' + moon + "</button>" : "") +
     '<a class="kn-gh" href="https://github.com/numan-ak/kalkan" aria-label="GitHub">' + gh + "</a></div>";
   document.body.insertBefore(bar, document.body.firstChild);
+  document.documentElement.classList.add("kn-on"); // pages that stack their own bars under this one key on it (the panel demo)
 
   var html = document.documentElement, mq = matchMedia("(prefers-color-scheme: dark)");
   function lang() { return (html.lang || "en").slice(0, 2) === "tr" ? "tr" : "en"; }
@@ -119,6 +120,10 @@
   new MutationObserver(paint).observe(html, { attributes: true, attributeFilter: ["lang", "data-theme"] });
   mq.addEventListener("change", paint);
 
+  // the phone menu closes on a tap outside it and on Escape
+  function shut() { if (bar.classList.contains("open")) { bar.classList.remove("open"); var mm = bar.querySelector(".kn-menu"); if (mm) mm.setAttribute("aria-expanded", "false"); } }
+  document.addEventListener("click", function (e) { if (!bar.contains(e.target)) shut(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") shut(); });
   bar.addEventListener("click", function (e) {
     var m = e.target.closest(".kn-menu");
     if (m) { var o = bar.classList.toggle("open"); m.setAttribute("aria-expanded", String(o)); return; }

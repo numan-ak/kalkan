@@ -357,3 +357,4 @@ body { padding-top: 0 !important; }
   #oyun .lede { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .game-facts { margin: 12px 0 14px; } .game-facts b { font-size: 24px; }
 }
+@media (max-width: 719px) and (max-height: 760px) { #oyun { padding-top: 26svh; } .game-facts { margin: 8px 0 10px; } }

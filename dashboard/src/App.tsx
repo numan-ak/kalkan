@@ -50,6 +50,13 @@ export default function App({ api }: { api: Api }) {
   const [checked, setChecked] = useState(false);
   const [route, go] = useRoute();
   const [menu, setMenu] = useState(false);
+  // the drawer closes when the page changes (also by the browser's back button) or on Escape
+  useEffect(() => { setMenu(false); }, [route]);
+  useEffect(() => {
+    if (!menu) return;
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [menu]);
   const [pending, setPending] = useState<Approval[]>([]);
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [suspended, setSuspended] = useState<Suspension[]>([]);

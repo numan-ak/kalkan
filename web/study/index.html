@@ -137,7 +137,21 @@ body.work #work { display: grid; }
 .dock .scale { grid-template-columns: repeat(var(--n), 1fr); }
 .dock .scale > span { display: none; }
 .dock .ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim); margin-top: 4px; }
-@media (max-width: 980px) { #work { grid-template-columns: 1fr; grid-template-rows: 1fr minmax(200px, 45vh); } .dock { border-left: 0; border-top: 1px solid var(--line); } }
+/* the task dock can fold away on small screens so the panel gets the room */
+.min-btn { display: none; white-space: nowrap; margin-left: auto; align-items: center; gap: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 3px 10px 3px 10px; padding: 6px 10px; font: 600 12.5px var(--sans); cursor: pointer; }
+.min-btn svg { width: 11px; height: 11px; transition: transform .2s; }
+.dock .top .pips + .min-btn { margin-left: 10px; }
+/* consent and other check boxes show a real box */
+.opts label:has(input[type=checkbox]) { position: relative; padding-left: 44px; }
+.opts label:has(input[type=checkbox])::before { content: ""; position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border: 2px solid var(--dim); border-radius: 3px 7px 3px 7px; background: var(--bg0); transition: background .15s, border-color .15s; }
+.opts label:has(input[type=checkbox]:checked)::before { border-color: var(--copper); background: var(--copper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2.5 6.2 2.4 2.4 4.6-5' fill='none' stroke='%231A1206' stroke-width='2'/%3E%3C/svg%3E") center / 12px no-repeat; }
+@media (max-width: 980px) {
+  #work { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+  .dock { border-left: 0; border-top: 1px solid var(--line); max-height: 52svh; box-shadow: 0 -16px 40px -24px rgba(0,0,0,.6); }
+  .dock .top { padding: 10px 14px; } .dock .body { padding: 12px 14px; } .dock .foot { padding: 10px 14px; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+  .min-btn { display: inline-flex; }
+  #work.min .dock .body { display: none; } #work.min .min-btn svg { transform: rotate(180deg); }
+}
 @media (max-width: 640px) { nav.steps div { font-size: 0; } .score { grid-template-columns: 1fr; } .card { padding: 18px; }
   .scale { grid-template-columns: repeat(var(--n), 1fr); } .scale > span { display: none; } .scale.bip { grid-template-columns: repeat(7, 1fr); } .scale.bip > span { display: block; grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -163,6 +177,7 @@ body.work #work { display: grid; }
     <div class="top">
       <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 54 12v18c0 15-9.5 25-22 30C19.5 55 10 45 10 30V12z" fill="var(--panel)" stroke="var(--blue)" stroke-width="5"/></svg>
       <b>Görevler</b><div class="pips" id="pips"></div>
+      <button class="min-btn" id="dmin" type="button" aria-expanded="true" aria-controls="task"><span>Gizle</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
     </div>
     <div class="body" id="task" aria-live="polite"></div>
     <div class="foot" id="taskfoot"></div>
@@ -227,6 +242,11 @@ const STEPS = [["consent", "Onay"], ["profile", "Profil"], ["brief", "Hazırlık
 // check(answers, events, seen) -> true / false: was it done right? Events come from the panel.
 const AGENTS = [["agent:sales-assistant", "Satış asistanı (sales-assistant)"], ["agent:report-bot", "Rapor botu (report-bot)"],
                 ["agent:stock-helper", "Stok yardımcısı (stock-helper)"]];
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("#dmin"); if (!b) return;
+  const min = $("#work").classList.toggle("min");
+  b.setAttribute("aria-expanded", String(!min)); b.querySelector("span").textContent = min ? "Göster" : "Gizle";
+});
 const TASKS = [
   { id: "G1", title: "Genel durum",
     text: "Panelde şu anda kaç istek <b>sizin kararınızı bekliyor</b>?",
@@ -341,7 +361,7 @@ function profile() {
 function brief() {
   $("#view").innerHTML = `
     <h1>Panele geçmeden önce</h1>
-    <p class="lead">Bir sonraki adımda ekranın büyük kısmında Kalkan paneli, sağda ise görev kutusu olacak. Kendinizi şirketin
+    <p class="lead">Bir sonraki adımda ekranın büyük kısmında Kalkan paneli, yanında (telefonda altında) görev kutusu olacak. Kendinizi şirketin
       yapay zekâ asistanlarından sorumlu bir yönetici olarak düşünün. Panelde üç asistan çalışıyor:</p>
     <ul class="plain">
       <li><b>Satış asistanı</b>, satış temsilcisi Ayşe Demir adına siparişlere ve e-postalara bakıyor.</li>
@@ -391,7 +411,7 @@ function tasks() {
   if (ti >= TASKS.length) { go(4); return; }
   $("#pips").innerHTML = TASKS.map(() => "<i></i>").join("");
   $("#task").innerHTML = `<div class="task-n">Başlarken</div><h1>Panele giriş yapın</h1>
-    <p class="lead">Soldaki panelde kullanıcı adı ve şifre hazır; <b>Giriş yap</b> düğmesine basın. İlk görev girişten sonra burada görünecek.</p>`;
+    <p class="lead">Paneldeki giriş ekranında kullanıcı adı ve şifre hazır; <b>Giriş yap</b> düğmesine basın. İlk görev girişten sonra burada görünecek.</p>`;
   $("#taskfoot").innerHTML = "";
   const wait = setInterval(() => { if (signedIn()) { clearInterval(wait); startTask(); } }, 400);
 }
@@ -408,6 +428,7 @@ function startTask() {
     : `<label class="q">${q.q}</label>${radios("a_" + q.name, q.opts, q.stack)}`).join("");
   $("#task").innerHTML = `<div class="task-n">Görev ${ti + 1} / ${TASKS.length}</div><h1>${t.title}</h1>
     <p class="lead">${t.text}</p>${ask}<div id="st"></div><div class="err" id="err"></div>`;
+  $("#work").classList.remove("min"); $("#dmin").setAttribute("aria-expanded", "true"); $("#dmin span").textContent = "Gizle";
   $("#taskfoot").innerHTML = `<button class="btn" id="done">Bitirdim</button><button class="btn ghost sm" id="skip">Yapamadım, geç</button>`;
   $("#done").onclick = () => finishTask("done");
   $("#skip").onclick = () => finishTask("gave_up");

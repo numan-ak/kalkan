@@ -9,8 +9,9 @@ const face = (family: string, weight: number, file: string) => ["latin", "latin-
 const FACES = [face("Manrope", 400, "manrope"), face("Manrope", 500, "manrope"), face("Manrope", 600, "manrope"), face("Manrope", 700, "manrope"),
   face("Shoulders", 800, "big-shoulders-display"), face("Plex Mono", 400, "ibm-plex-mono"), face("Plex Mono", 500, "ibm-plex-mono")].join("\n");
 // the site's bar is fixed at the top (52px): the panel's own sticky bar and side menu start below it
-const BAR = ".top{top:52px}.side{top:52px;height:calc(100vh - 52px)}"
-  + "@media (max-width:860px){.side{bottom:0;height:auto}.scrim{top:52px}}\n";
+// only when that bar is drawn: inside the user study the panel sits in a frame and has no site bar above it
+const BAR = "html.kn-on .top{top:52px}html.kn-on .side{top:52px;height:calc(100vh - 52px)}"
+  + "@media (max-width:860px){html.kn-on .side{bottom:0;height:auto}html.kn-on .scrim{top:52px}}\n";
 
 const siteNav = (): Plugin => ({
   name: "kalkan-site-nav",

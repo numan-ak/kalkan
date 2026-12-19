@@ -293,14 +293,14 @@ function start() {
 
   // ---------- cameras: one per section, eased into
   const MODES = {
-    hero:  { yaw: 0.42, pitch: 0.17, dist: 20, look: [0.4, 0.3, -0.6], shift: 0.25, dim: 1 },
-    tower: { yaw: -0.62, pitch: 0.06, dist: 17, look: [GX[3], 1.25, -1.6], shift: 0.3, dim: 1, phone: 2.05, lift: 0.26 },
-    try:   { yaw: 0.32, pitch: 0.2, dist: 16.5, look: [0.6, 0.3, -0.7], shift: 0.08, dim: 1 },
+    hero:  { yaw: 0.42, pitch: 0.17, dist: 20, look: [0.4, 0.3, -0.6], shift: 0.25, dim: 1, pyaw: 0.85, ppitch: 0.2 },
+    tower: { yaw: -0.62, pitch: 0.06, dist: 17, look: [GX[3], 1.25, -1.6], shift: 0.3, dim: 1, phone: 2.05, lift: 0.26, pyaw: -0.9, ppitch: 0.12, plook: [1.2, 0.8, -1.1] },
+    try:   { yaw: 0.32, pitch: 0.2, dist: 16.5, look: [0.6, 0.3, -0.7], shift: 0.08, dim: 1, pyaw: 0.8, ppitch: 0.24 },
     far:   { yaw: -0.4, pitch: 0.32, dist: 19, look: [0, 0, -0.5], shift: 0, dim: 0.16 },
     storm: { yaw: 0.25, pitch: 0.3, dist: 18, look: [0, 0.2, -0.6], shift: 0, dim: 0.16 },
   };
   let mode = MODES.hero, quiet = 0;
-  const cam = { yaw: mode.yaw, pitch: mode.pitch, dist: mode.dist, look: new THREE.Vector3(...mode.look), shift: mode.shift, rise: 0, dim: 1 };
+  const cam = { yaw: mode.yaw, pitch: mode.pitch, dist: mode.dist, look: new THREE.Vector3(...mode.look), shift: mode.shift, rise: 0, dim: 1, fit: 1 };
   let storm = false, nextStorm = 0;
   api.setMode = (m) => { mode = MODES[m] || MODES.far; host.dataset.mode = m; storm = m === "storm";
     if (!storm && wallT === 0) { wallT = 1; dispatchEvent(new CustomEvent("kalkan:wall", { detail: true })); } };
@@ -322,15 +322,18 @@ function start() {
 
   const v = new THREE.Vector3(), look = new THREE.Vector3();
   let last = performance.now(), next = 0, ci = 0;
+  const fitV = new THREE.Vector3();
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden) { last = now; return; }
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const k = still ? 1 : 1 - Math.pow(0.0015, dt);
-    cam.yaw += (mode.yaw + px * 0.12 - cam.yaw) * k; cam.pitch += (mode.pitch + py * 0.05 - cam.pitch) * k;
+    // a phone looks at the wall more from the front, so the gates spread across the narrow screen
+    const yaw = !wide && mode.pyaw != null ? mode.pyaw : mode.yaw, pitch = !wide && mode.ppitch != null ? mode.ppitch : mode.pitch;
+    cam.yaw += (yaw + px * 0.12 - cam.yaw) * k; cam.pitch += (pitch + py * 0.05 - cam.pitch) * k;
     // a narrow free band (a long card under it) pulls the camera back so the fort still fits in it
     const squeeze = !wide && band && mode.dim > 0.9 ? Math.min(1.3, Math.max(1, (0.4 * H) / Math.max(1, band.bottom - band.top))) : 1;
-    cam.dist += (mode.dist * (wide ? 1 : Math.max(mode.phone || 1.55, 1.55 * squeeze)) - cam.dist) * k; cam.look.lerp(look.set(...mode.look), k);
+    cam.dist += (mode.dist * (wide ? 1 : Math.max(mode.phone || 1.55, 1.55 * squeeze) * cam.fit) - cam.dist) * k; cam.look.lerp(look.set(...(!wide && mode.plook ? mode.plook : mode.look)), k);
     cam.shift += ((wide ? mode.shift : 0) - cam.shift) * k;
     // on a phone the words sit at the bottom of the screen, so the fort is lifted into the top part
     // band: the free strip above the words (page.js); the fort's visual middle sits about 6% of the height above the look point
@@ -340,6 +343,14 @@ function start() {
     camera.position.set(cam.look.x + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist, cam.look.y + Math.sin(cam.pitch) * cam.dist, cam.look.z + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist);
     camera.lookAt(cam.look);
     camera.setViewOffset(W, H, -cam.shift * W, cam.rise * H, W, H);
+    // on a phone the whole wall, from the agents to the systems, must fit across the screen: measure where both
+    // ends land and pull the camera back (or in) until they sit just inside the edges
+    if (!wide && mode.dim > 0.9) {
+      camera.updateMatrixWorld();
+      let reach = 0;
+      for (const x of [AX - 0.9, SX + 3.1]) { fitV.set(x, 0.2, 0); world.localToWorld(fitV); fitV.project(camera); reach = Math.max(reach, Math.abs(fitV.x)); }
+      cam.fit = Math.min(2.2, Math.max(0.7, cam.fit * (1 + (reach / 0.94 - 1) * (still ? 0.6 : 0.12))));
+    } else cam.fit += (1 - cam.fit) * k;
 
     if (!still && !storm && now > next && now > quiet) { spawn({ ...CALLS[ci++ % CALLS.length] }); next = now + 900 + Math.random() * 500; }
     for (const p of packets) if (!p.dead) {
