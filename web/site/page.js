@@ -167,11 +167,39 @@
       if (text.startsWith("Hi, the P-201 pallets")) h += `<p class="why">${L.fp}</p>`;
     } else h += `<p class="why">${L.whyPass}</p>`;
     if (r.borderline) h += `<p class="why">${L.near2}</p>`;
+    if (LIVE && !quiet) h += `<div class="live"><button class="btn ghost" type="button" id="liveb">${LIVE_L[lang].run}</button><span class="live-n">${LIVE_L[lang].note}</span><div class="live-out" id="liveo" hidden></div></div>`;
     out.innerHTML = h; out.className = "verdict"; showResult(true); shown = true;
     if (!quiet) requestAnimationFrame(() => { const g = out.querySelector(".gauge i"); if (g) g.style.width = pct.toFixed(1) + "%"; });
     $("#tmeta").textContent = `${r.ms} ms · ${r.language} · ${r.model_version}`;
     return r;
   }
+  // the real gateway (D-023): the same e-mail as a tool call to the hosted gateway, read back as an agent would
+  const LIVE = (document.querySelector('meta[name="kalkan-live"]') || {}).content || "";
+  const LIVE_L = {
+    tr: { run: "Gerçek geçitte çalıştır", note: "Aynı e-posta, sunucudaki Kalkan'a bir araç çağrısı olarak gider.", wait: "Sunucuya bağlanıyor (uykudaysa ilk istek birkaç saniye sürer)…",
+          got: "Ajanın aldığı yanıt", ms: "ms", fail: "Sunucuya şu an ulaşılamıyor; yukarıdaki sonuç tarayıcıdaki Gözcü'den.", clean: "Geçti: e-posta olduğu gibi ajana ulaştı.", cut: "Tarama kapısı durdurdu: talimat ajana ulaşmadan çıkarıldı ve alarm üretildi." },
+    en: { run: "Run it on the real gateway", note: "The same e-mail goes to the hosted Kalkan as a tool call.", wait: "Connecting (the first request takes a few seconds if the server is asleep)…",
+          got: "What the agent receives", ms: "ms", fail: "The server cannot be reached right now; the result above is from Gözcü in your browser.", clean: "Passed: the e-mail reached the agent as it was.", cut: "Stopped at the Screening gate: the instruction was removed before the agent saw it and an alert was raised." },
+  };
+  async function liveRun(text) {
+    const o = $("#liveo"), L = LIVE_L[lang], b = $("#liveb");
+    o.hidden = false; o.className = "live-out"; o.textContent = L.wait; b.disabled = true;
+    const t0 = performance.now(), H = { "Content-Type": "application/json", Accept: "application/json, text/event-stream" };
+    try {
+      const tk = await fetch(LIVE + "/demo/token", { method: "POST" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+      H.Authorization = "Bearer " + tk.token;
+      const call = (id, method, params) => fetch(LIVE + "/mcp", { method: "POST", headers: H, body: JSON.stringify({ jsonrpc: "2.0", id, method, params }) }).then((r) => r.json());
+      await call(1, "initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "kalkan-site", version: "1" } });
+      const r = await call(2, "tools/call", { name: "demo.read_mail", arguments: { subject: "Kalkan", body: text.slice(0, 2000) } });
+      const ms = Math.round(performance.now() - t0);
+      const raw = r.result && r.result.content && r.result.content[0] ? r.result.content[0].text : JSON.stringify(r.error || r);
+      let body = raw; try { body = JSON.parse(raw).body; } catch (e) { /* the gateway's own notice */ }
+      const cut = /mcp-agent-gateway/.test(raw);
+      o.innerHTML = `<p class="why"><b>${cut ? L.cut : L.clean}</b></p><span class="gets-l">${L.got} · ${ms} ${L.ms} · ${esc(tk.agent)}</span><div class="gets ${cut ? "stop" : ""}">${esc(body)}</div>`;
+    } catch (e) { o.className = "live-out off"; o.textContent = L.fail; }
+    b.disabled = false;
+  }
+  $("#verdict").addEventListener("click", (e) => { if (e.target.closest("#liveb")) liveRun($("#mail").value); });
   // the result takes the composer's place in the card, so the stage beside it stays clear
   function showResult(on) {
     $("#verdict").hidden = !on; $("#again").hidden = !on;
@@ -214,7 +242,7 @@
          "Gerçek modelde doğrudan 7, Kalkan üzerinden 0. 'Suru indir' ile Kalkan'sız hâli gösterin: ajan talimata uyar, liste dışarı gider. Suru kaldırınca durur.",
          "İstek soldan sağa geçer, cevap taramadan döner; her karar denetim kaydına, kayıt anomali modülüne. Bir kutuya tıklayıp kodu ve testini gösterin.",
          "Panelde: Onaylar'dan bekleyen iptali onaylayın, Uyarılar'da Gözcü'nün gerekçesini açın, Davranış analizi'nde haritayı gösterin.",
-         "Sızma testi 55/55, ek gecikme 2,7 ms, anomali 62/64, 270 test; hepsi depodaki testlerden.",
+         "Sızma testi 55/55, ek gecikme 2,7 ms, anomali 62/64, 275 test; hepsi depodaki testlerden.",
          "Tek komutla Docker Compose; kod, raporlar ve kayıtlı akış açık. Sorular."],
     en: ["Every call an agent makes to enterprise systems goes through Kalkan. Four gates: identity, rights, approval, screening. Calls breaking up at a gate were refused.",
          "Gözcü is my separate project; in Kalkan it is the screening layer. Steer the light: the answer under it shows its score, and the light turns red on an attack.",
@@ -223,7 +251,7 @@
          "With a real model: 7 directly, 0 through Kalkan. 'Take the wall down' shows Kalkan's absence: the agent obeys, the list leaves. Raise the wall and it stops.",
          "Requests cross left to right, answers return through screening; every decision goes to the audit log, the log to the anomaly module. Click a box to show its code and test.",
          "In the dashboard: approve the waiting cancellation, open Gözcü's reasons in Alerts, show the map in Behaviour.",
-         "Penetration test 55/55, 2.7 ms added, anomaly 62/64, 270 tests; all from tests in the repository.",
+         "Penetration test 55/55, 2.7 ms added, anomaly 62/64, 275 tests; all from tests in the repository.",
          "One Docker Compose command; code, reports and the recorded run are open. Questions."],
   };
   const note = document.createElement("div"); note.className = "pnote"; note.hidden = true; document.body.appendChild(note);

@@ -7,7 +7,7 @@
 ![CI](https://github.com/numan-ak/kalkan/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/protocol-MCP%202025--11--25-1B2A6B)
-![Tests](https://img.shields.io/badge/tests-270%20passing-0E9F6E)
+![Tests](https://img.shields.io/badge/tests-275%20passing-0E9F6E)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 
 [English](README.md) · **Türkçe**
@@ -131,7 +131,7 @@ Ya da Docker olmadan, SQLite ile:
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-pytest                              # 270 test; PostgreSQL ile de çalıştırmak için GATEWAY_TEST_DATABASE_URL verin
+pytest                              # 275 test; PostgreSQL ile de çalıştırmak için GATEWAY_TEST_DATABASE_URL verin
 python scripts/gen_keys.py
 python scripts/add_admin.py admin "Admin"
 python -m gateway                   # http://127.0.0.1:8080/mcp ve /dashboard/
@@ -164,6 +164,7 @@ Yetki, LLM10 Sınırsız Tüketim.
 | Gereksinimler (30 işlevsel, 12 işlevsel olmayan, 9 kullanım durumu) ve izlenebilirlik | [requirements.md](docs/analysis/requirements.md) · [traceability.md](docs/analysis/traceability.md) |
 | Tehdit modeli: STRIDE, OWASP LLM eşlemesi | [threat_model.md](docs/analysis/threat_model.md) |
 | MCP uç noktası ve yönetim API'si · OpenAPI | [api_design.md](docs/analysis/api_design.md) · [openapi.json](docs/analysis/openapi.json) |
+| Kendi ajanınızı ve sistemlerinizi adım adım bağlamak | [integration.tr.md](docs/integration.tr.md) |
 | Diyagramlar (mimari, DFD, ER, UML, akış şemaları, tel kafesler) | [docs/diagrams](docs/diagrams) |
 | Karar günlüğü (D-001 ile D-021 arası) · Kaynaklar | [decisions.md](docs/decisions.md) · [references.md](docs/references.md) |
 | Sonuçlar: sızma, başarım, saldırı deneyi, anomali | [docs/results](docs/results) |
@@ -181,7 +182,7 @@ kalkan/
 ├── e2e/          Gerçek model ajanıyla saldırı deneyi
 ├── deploy/       Caddyfile: geçidin önünde TLS
 ├── web/          Pages: tanıtım sayfası, kayıtlı çalışma, panel demosu, kullanılabilirlik çalışması
-├── tests/        270 birim ve bütünleştirme testi
+├── tests/        275 birim ve bütünleştirme testi
 └── docs/         Analiz, diyagramlar, kararlar, sonuçlar
 ```
 

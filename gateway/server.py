@@ -50,6 +50,7 @@ from .audit import AuditLog, AuditRecord
 from .dashboard_api import dashboard_router
 from .db import database_from_env
 from .headers import SecurityHeaders
+from .live_demo import DemoCORS, DemoMailConnector, demo_origins, demo_router, live_demo_enabled
 from .limits import (BodyLimit, Bulkheads, ConnectorBusy, ConnectorTimeout, body_limit_from_env,
                      bulkheads_from_env)
 from .auth import AuthError, Identity, TokenVerifier, bearer_token, load_public_key_from_env
@@ -57,6 +58,7 @@ from .policy import PolicyEngine
 from .policy_api import policy_router
 from .policy_store import LivePolicy, PolicyStore, store_from_env
 from .ratelimit import RateLimiter
+from .tokens import TokenIssuer, generate_key_pair
 from .router import ToolRouter
 from .screening import Finding, Screener, screener_from_env
 from .sessions import SessionStore, accounts_from_env
@@ -118,9 +120,19 @@ def create_app(
     bulkheads: Bulkheads | None = None,
     max_body_bytes: int | None = None,
 ) -> FastAPI:
+    live = live_demo_enabled()  # hosted demo for the project site (D-023)
     if router is None:  # Salesforce joins when SF_* is configured (connectors/salesforce/README.md)
         salesforce = salesforce_from_env()
-        router = ToolRouter([MockERPConnector(), MockMailConnector(), *([salesforce] if salesforce else [])])
+        router = ToolRouter([MockERPConnector(), MockMailConnector(), *([salesforce] if salesforce else []),
+                             *([DemoMailConnector()] if live else [])])
+    demo_issuer = None
+    if live and verifier is None and not (os.environ.get("GATEWAY_JWT_PUBLIC_KEY")
+                                          or os.environ.get("GATEWAY_JWT_PUBLIC_KEY_FILE")
+                                          or Path("keys/public.pem").is_file()):
+        private_pem, public_pem = generate_key_pair()  # lives as long as the process; nothing to copy
+        verifier, demo_issuer = TokenVerifier(public_pem), TokenIssuer(private_pem)
+    elif live and Path("keys/private.pem").is_file():
+        demo_issuer = TokenIssuer(Path("keys/private.pem").read_text(encoding="ascii"))
     verifier = verifier or TokenVerifier(load_public_key_from_env())
     limiter = limiter or RateLimiter()
     # one database for the audit log, alerts, approvals and policy versions (D-016)
@@ -153,7 +165,7 @@ def create_app(
         if restored:
             logger.warning("anomaly: %d actor(s) still suspended from before the restart", restored)
         audit.add_listener(anomaly.observe)
-    allowed_origins = _allowed_origins()
+    allowed_origins = _allowed_origins() | (demo_origins() if live else set())
 
     # no published API description: it is documented in docs/analysis/api_design.md (pentest AD-06)
     app = FastAPI(title="MCP Agent Gateway", version=__version__, docs_url=None, redoc_url=None,
@@ -186,6 +198,9 @@ def create_app(
         app.mount("/dashboard", StaticFiles(directory=dist, html=True), name="dashboard")
 
     app.add_middleware(SecurityHeaders)  # browser hardening on every response (D-017, D-018)
+    if live and demo_issuer is not None:
+        app.include_router(demo_router(demo_issuer))
+        app.add_middleware(DemoCORS, origins=demo_origins())  # outermost: the site may call /mcp
 
     # ------------------------------------------------------------------ helpers
     def json_response(body: dict, status: int = 200) -> JSONResponse:

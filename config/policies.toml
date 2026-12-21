@@ -60,3 +60,17 @@ roles = ["analyst"]
 
 [users."user:elif.sahin"]
 roles = ["intern"]
+
+# ---------------------------------------------------------------- hosted demo (D-023)
+# Used only when GATEWAY_LIVE_DEMO=on: a site visitor's token carries this role and acts for this user.
+
+[roles.web-visitor]
+description = "Visitor of the project site: reads the message they wrote and a few demo records."
+rate_limit = { per_minute = 20, burst = 5 }
+allow = [
+  { tools = ["demo.read_mail"], operations = ["read"] },
+  { tools = ["erp.get_order", "erp.get_stock"], operations = ["read"] },
+]
+
+[users."user:web-visitor"]
+roles = ["web-visitor"]

@@ -7,7 +7,7 @@
 ![CI](https://github.com/numan-ak/kalkan/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/protocol-MCP%202025--11--25-1B2A6B)
-![Tests](https://img.shields.io/badge/tests-270%20passing-0E9F6E)
+![Tests](https://img.shields.io/badge/tests-275%20passing-0E9F6E)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 
 **English** · [Türkçe](README.tr.md)
@@ -130,7 +130,7 @@ Or without Docker, on SQLite:
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-pytest                              # 270 tests; set GATEWAY_TEST_DATABASE_URL to run them on PostgreSQL too
+pytest                              # 275 tests; set GATEWAY_TEST_DATABASE_URL to run them on PostgreSQL too
 python scripts/gen_keys.py
 python scripts/add_admin.py admin "Admin"   # dashboard account (asks for a password)
 python -m gateway                   # http://127.0.0.1:8080/mcp and /dashboard/
@@ -163,6 +163,7 @@ Disclosure, LLM05 Improper Output Handling, LLM06 Excessive Agency, LLM10 Unboun
 | Requirements (30 functional, 12 non-functional, 9 use cases) and traceability | [requirements.md](docs/analysis/requirements.md) · [traceability.md](docs/analysis/traceability.md) |
 | Threat model: STRIDE, OWASP LLM mapping | [threat_model.md](docs/analysis/threat_model.md) |
 | MCP endpoint and admin API · OpenAPI | [api_design.md](docs/analysis/api_design.md) · [openapi.json](docs/analysis/openapi.json) |
+| Connecting your own agent and systems, step by step | [integration.md](docs/integration.md) |
 | Diagrams (architecture, DFD, ER, UML, flowcharts, wireframes) | [docs/diagrams](docs/diagrams) |
 | Decision log (D-001 to D-021) · References | [decisions.md](docs/decisions.md) · [references.md](docs/references.md) |
 | Results: penetration, performance, attack experiment, anomaly | [docs/results](docs/results) |
@@ -180,7 +181,7 @@ kalkan/
 ├── e2e/          Attack experiment with a real model agent
 ├── deploy/       Caddyfile: TLS in front of the gateway
 ├── web/          Pages: landing page, recorded run, dashboard demo, usability study
-├── tests/        270 unit and integration tests
+├── tests/        275 unit and integration tests
 └── docs/         Analysis, diagrams, decisions, results
 ```
 

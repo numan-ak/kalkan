@@ -449,3 +449,22 @@ Changes to the original plan and the reasons behind them.
   explanation that never withholds the output, the agent seeing none of it, and repeats inside and
   after the window. Against the running detector, the stored segment was exactly the injected
   sentences.
+
+## D-023 · 2026-12-21 · A hosted demo with a light detector, and a guide for connecting real systems
+
+- **Problem:** visitors of the project site could only try Gözcü in their browser; nothing showed the
+  gateway itself answering. A free host cannot run the full detector (MiniLM second stage, about
+  1.5 GB). Companies also asked how they would connect their own agent and systems.
+- **Decision:** `GATEWAY_LIVE_DEMO=on` turns on a demo mode and nothing else does. The gateway makes
+  its own key pair at start-up, gives visitors a ten-minute, read-only token (`web-visitor`, a few per
+  address per minute) and offers one extra tool, `demo.read_mail`, that hands back the visitor's text
+  as an inbox message, so it takes the normal path: authorisation, connector, screening, audit. CORS is
+  opened only for the site's origin and only on `/mcp` and `/demo/token`. The detector beside it is
+  Gözcü's first stage served by `gozcu.js`, the file the web demo already runs, behind the service's
+  own API. `docs/integration.md` walks a company through connectors, policies, tokens and clients.
+- **Alternatives:** the full detector on a paid plan (rejected for now: cost and a 1.5 GB upload);
+  screening off on the host (rejected: the demo would show a gateway without its main check); a
+  shared token in the page (rejected: anyone could copy it and keep it).
+- **Checked:** `tests/test_live_demo.py`: off by default, a visitor sees only the read tools and its
+  own message, writes and exports are refused, preflight only for the site, tokens rate limited.
+  Locally against the light detector, a clean message passed and an injected one came back replaced.

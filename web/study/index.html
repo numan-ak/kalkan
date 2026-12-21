@@ -149,9 +149,29 @@ body.work #work { display: grid; }
   #work { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
   .dock { border-left: 0; border-top: 1px solid var(--line); max-height: 52svh; box-shadow: 0 -16px 40px -24px rgba(0,0,0,.6); }
   .dock .top { padding: 10px 14px; } .dock .body { padding: 12px 14px; } .dock .foot { padding: 10px 14px; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
-  .min-btn { display: inline-flex; }
-  #work.min .dock .body { display: none; } #work.min .min-btn svg { transform: rotate(180deg); }
+  /* step by step on phones: read the task with the whole screen, then work in the panel with the whole screen;
+     a slim bar at the bottom keeps the task in view and brings it back */
+  #work { grid-template-rows: minmax(0, 1fr); }
+  #work:not(.do) iframe { display: none; }
+  #work:not(.do) .dock { max-height: none; border-top: 0; box-shadow: none; }
+  #work.do { grid-template-rows: minmax(0, 1fr) auto; }
+  #work.do .dock { max-height: none; }
+  #work.do .dock .body, #work.do .dock .foot { display: none; }
+  #work.do .dock .top { padding: 9px 12px calc(9px + env(safe-area-inset-bottom)); }
+  #work.do .dock .top > b, #work.do .pips { display: none; }
+  .mtitle { display: none; min-width: 0; flex: 1; }
+  #work.do .mtitle { display: grid; gap: 1px; }
+  .mtitle small { font: 600 11px var(--mono); color: var(--cyan); }
+  .mtitle span { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mtitle em { font-style: normal; font-size: 12px; color: var(--muted); } .mtitle em.ok { color: var(--green); }
+  .min-btn { display: inline-flex; padding: 9px 14px; font-size: 13.5px; color: var(--ink); border-color: var(--line2); }
+  #work.do .min-btn { background: var(--copper); border-color: var(--copper); color: #1A1206; }
+  .min-btn svg { display: none; }
+  .m-go { display: block; grid-column: 1 / -1; background: transparent; color: var(--ink); border: 1px solid var(--cyan); }
+  #work:not(.do) .min-btn, #work.login .min-btn { display: none; }
+  .dock .foot:has(.m-go) { grid-template-columns: 1fr 1fr; }
 }
+@media (min-width: 981px) { .m-go { display: none !important; } }
 @media (max-width: 640px) { nav.steps div { font-size: 0; } .score { grid-template-columns: 1fr; } .card { padding: 18px; }
   .scale { grid-template-columns: repeat(var(--n), 1fr); } .scale > span { display: none; } .scale.bip { grid-template-columns: repeat(7, 1fr); } .scale.bip > span { display: block; grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -176,8 +196,8 @@ body.work #work { display: grid; }
   <aside class="dock" aria-label="görev">
     <div class="top">
       <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 54 12v18c0 15-9.5 25-22 30C19.5 55 10 45 10 30V12z" fill="var(--panel)" stroke="var(--blue)" stroke-width="5"/></svg>
-      <b>Görevler</b><div class="pips" id="pips"></div>
-      <button class="min-btn" id="dmin" type="button" aria-expanded="true" aria-controls="task"><span>Gizle</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      <b>Görevler</b><div class="mtitle" id="mtitle"><small></small><span></span><em></em></div><div class="pips" id="pips"></div>
+      <button class="min-btn" id="dmin" type="button" aria-controls="task"><span>Panele geç</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
     </div>
     <div class="body" id="task" aria-live="polite"></div>
     <div class="foot" id="taskfoot"></div>
@@ -243,10 +263,22 @@ const STEPS = [["consent", "Onay"], ["profile", "Profil"], ["brief", "Hazırlık
 const AGENTS = [["agent:sales-assistant", "Satış asistanı (sales-assistant)"], ["agent:report-bot", "Rapor botu (report-bot)"],
                 ["agent:stock-helper", "Stok yardımcısı (stock-helper)"]];
 document.addEventListener("click", (e) => {
-  const b = e.target.closest("#dmin"); if (!b) return;
-  const min = $("#work").classList.toggle("min");
-  b.setAttribute("aria-expanded", String(!min)); b.querySelector("span").textContent = min ? "Göster" : "Gizle";
+  const b = e.target.closest("#dmin, .m-go"); if (!b) return;
+  mode(!$("#work").classList.contains("do"));
 });
+// phones: "do" shows the panel full screen with the task bar below, otherwise the task fills the screen
+const phone = () => matchMedia("(max-width: 980px)").matches;
+function mode(doing) {
+  $("#work").classList.toggle("do", doing);
+  $("#dmin span").textContent = doing ? "Göreve dön" : "Panele geç";
+  clearTimeout(mode.back); mode.back = 0;
+  if (!doing) { const t = $("#task"); if (t) t.scrollTop = 0; }
+}
+function mini(n, title, note, ok) {
+  const m = $("#mtitle"); if (!m) return;
+  m.querySelector("small").textContent = n; m.querySelector("span").textContent = title;
+  const e = m.querySelector("em"); e.textContent = note || ""; e.className = ok ? "ok" : "";
+}
 const TASKS = [
   { id: "G1", title: "Genel durum",
     text: "Panelde şu anda kaç istek <b>sizin kararınızı bekliyor</b>?",
@@ -413,11 +445,13 @@ function tasks() {
   $("#task").innerHTML = `<div class="task-n">Başlarken</div><h1>Panele giriş yapın</h1>
     <p class="lead">Paneldeki giriş ekranında kullanıcı adı ve şifre hazır; <b>Giriş yap</b> düğmesine basın. İlk görev girişten sonra burada görünecek.</p>`;
   $("#taskfoot").innerHTML = "";
+  mini("Başlarken", "Panele giriş yapın", "Kullanıcı adı ve şifre hazır, Giriş yap'a basın"); mode(true); $("#work").classList.add("login");
   const wait = setInterval(() => { if (signedIn()) { clearInterval(wait); startTask(); } }, 400);
 }
 function startTask() {
   const t = TASKS[ti];
   T0 = now(); EVENTS = []; pageLog = [[0, route()]]; taskDone = false;
+  $("#work").classList.remove("login");
   seen = { pending: new Set() };
   clearInterval(poll);
   poll = setInterval(() => { const d = demo(); if (d) seen.pending.add(d.pending()); }, 700);
@@ -428,8 +462,8 @@ function startTask() {
     : `<label class="q">${q.q}</label>${radios("a_" + q.name, q.opts, q.stack)}`).join("");
   $("#task").innerHTML = `<div class="task-n">Görev ${ti + 1} / ${TASKS.length}</div><h1>${t.title}</h1>
     <p class="lead">${t.text}</p>${ask}<div id="st"></div><div class="err" id="err"></div>`;
-  $("#work").classList.remove("min"); $("#dmin").setAttribute("aria-expanded", "true"); $("#dmin span").textContent = "Gizle";
-  $("#taskfoot").innerHTML = `<button class="btn" id="done">Bitirdim</button><button class="btn ghost sm" id="skip">Yapamadım, geç</button>`;
+  mode(false); mini(`Görev ${ti + 1} / ${TASKS.length}`, t.title, t.ask ? "Yanıtı bulunca Göreve dön'e basın" : "");
+  $("#taskfoot").innerHTML = `<button class="btn m-go" type="button">Panele geç</button><button class="btn" id="done">Bitirdim</button><button class="btn ghost sm" id="skip">Yapamadım, geç</button>`;
   $("#done").onclick = () => finishTask("done");
   $("#skip").onclick = () => finishTask("gave_up");
   updateStatus();
@@ -440,6 +474,9 @@ function updateStatus() {
   const kinds = t.wait.split("|");
   const hit = EVENTS.some((e) => kinds.includes(e.kind));
   $("#st").innerHTML = `<div class="status ${hit ? "done" : ""}">${hit ? t.doneText : t.waitText}</div>`;
+  mini(`Görev ${ti + 1} / ${TASKS.length}`, t.title, hit ? t.doneText : t.waitText, hit);
+  // on a phone, once the panel reports the task done, bring the task back to finish it
+  if (hit && phone() && $("#work").classList.contains("do") && !mode.back && mode.sent !== ti) { mode.sent = ti; mode.back = setTimeout(() => mode(false), 1400); }
 }
 function answers(t) {
   const a = {};
@@ -460,6 +497,7 @@ function finishTask(status) {
     <label class="q">Bu görevi ne kadar kolay ya da zor buldunuz?</label>
     <div class="scale" style="--n:7">${[1, 2, 3, 4, 5, 6, 7].map((v) => `<label><input type="radio" name="seq" value="${v}">${v}</label>`).join("")}</div>
     <div class="ends"><span>Çok zor</span><span>Çok kolay</span></div><div class="err" id="err"></div>`;
+  mode(false);
   $("#taskfoot").innerHTML = `<button class="btn" id="next">${ti + 1 < TASKS.length ? "Sonraki görev" : "Anketlere geç"}</button>`;
   $("#next").onclick = () => {
     const s = +val("seq");
