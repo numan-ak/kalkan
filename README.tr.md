@@ -12,7 +12,7 @@
 
 [English](README.md) · **Türkçe**
 
-**[numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** · [Kuşatma: suru siz koruyun, tarayıcıda bir oyun](https://numan-ak.github.io/kalkan/kusatma/) · [Yönetim paneli demosu](https://numan-ak.github.io/kalkan/panel/) · [Kayıtlı akış](https://numan-ak.github.io/kalkan/playground/) · [Kullanılabilirlik çalışması](https://numan-ak.github.io/kalkan/study/) · [90 saniyelik tanıtım videosu](docs/media/kalkan-tanitim.mp4)
+**[numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** · [Kuşatma: suru siz koruyun, tarayıcıda bir oyun](https://numan-ak.github.io/kalkan/kusatma/) · [Yönetim paneli demosu](https://numan-ak.github.io/kalkan/panel/) · [Kayıtlı akış](https://numan-ak.github.io/kalkan/playground/) · [Kullanılabilirlik çalışması](https://numan-ak.github.io/kalkan/study/) · [Tanıtım videosu](https://youtu.be/GFeAD4wiL1I) · [English video](https://youtu.be/VX-dwP-gpZg)
 
 <p align="center"><a href="https://numan-ak.github.io/kalkan/"><img src="docs/media/site.png" alt="Proje sitesi: geçidin 3B modeli" width="100%"></a></p>
 

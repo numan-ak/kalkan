@@ -36,6 +36,7 @@
     "run.title": "Run it on your machine.", "run.pg": "Recorded run", "run.pg.d": "Every request, reply and audit row of a real gateway run, step by step.",
     "run.study": "User study", "run.study.d": "Twenty minutes, six tasks in the dashboard. No name or e-mail asked.",
     "run.gozcu": "Kalkan's watchtower: the Turkish and English prompt injection detector.",
+    "run.vid": "Intro video", "run.vid.d": "Kalkan in eighty seconds: four gates, the live demo and the results. Captioned.",
     "run.code": "Source code", "run.code.d": "Gateway, dashboard, anomaly module, tests and reports; MIT licence.",
     "t.hint": "Steer the tower's light with your mouse or finger: the answer it falls on shows its Gözcü score.",
     "w.down": "Take the wall down", "w.up": "Raise the wall",
@@ -50,6 +51,7 @@
   function setLang(l) {
     lang = l; html.lang = l;
     document.querySelectorAll("[data-i18n]").forEach((el) => { const k = el.dataset.i18n; el.textContent = l === "en" ? (EN[k] ?? TR[k]) : TR[k]; });
+    const vid = document.getElementById("vid"); if (vid) vid.href = l === "en" ? "https://youtu.be/VX-dwP-gpZg" : "https://youtu.be/GFeAD4wiL1I";
     document.title = l === "tr" ? "Kalkan · yapay zekâ ajanları için güvenlik geçidi" : "Kalkan · security gateway for AI agents";
     try { localStorage.setItem("kalkan.lang", l); } catch (e) {}
     drawRail(); drawPresets(); if (shown && $("#mail").hidden) judge(true); if (typeof paintNote === "function") paintNote();

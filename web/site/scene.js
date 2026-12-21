@@ -468,7 +468,7 @@ function start() {
     // a gate that acts lights its opening, briefly; the stone only warms a little
     gates.forEach((g, i) => { g.flash = Math.max(0, g.flash - dt * 2.4); const f = g.flash * g.flash;
       g.mem.color.copy(C.lapis).lerp(g.flashColor, Math.min(1, g.flash * 1.5)); g.mem.opacity = 0.06 + f * 0.55;
-      g.mat.emissiveIntensity = f * 0.28; g.mat.emissive.copy(g.flashColor); });
+      g.mat.emissiveIntensity = f * 0.14; g.mat.emissive.copy(g.flashColor); });
     // the beam sweeps the road near its gate, and locks on an answer as it comes past
     const steering = host.dataset.mode === "tower" && now - steerAt < 2500;
     if (steering) beamTarget.copy(steer);
