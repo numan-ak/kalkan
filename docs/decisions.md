@@ -454,7 +454,7 @@ Changes to the original plan and the reasons behind them.
 
 - **Problem:** visitors of the project site could only try Gözcü in their browser; nothing showed the
   gateway itself answering. A free host cannot run the full detector (MiniLM second stage, about
-  1.5 GB). Companies also asked how they would connect their own agent and systems.
+  1.5 GB). A company adopting the gateway also had no single place that says how to connect its own agent and systems.
 - **Decision:** `GATEWAY_LIVE_DEMO=on` turns on a demo mode and nothing else does. The gateway makes
   its own key pair at start-up, gives visitors a ten-minute, read-only token (`web-visitor`, a few per
   address per minute) and offers one extra tool, `demo.read_mail`, that hands back the visitor's text
