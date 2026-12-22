@@ -39,16 +39,18 @@ def test_off_by_default(monkeypatch, tmp_path, keys):
     monkeypatch.setenv("GATEWAY_AUDIT_DB", str(tmp_path / "audit.db"))
     client = TestClient(create_app())
     assert client.post("/demo/token").status_code in (404, 405)
-    assert client.options("/mcp", headers={"Origin": SITE, "Access-Control-Request-Method": "POST"}).status_code != 204
+    preflight = {"Origin": SITE, "Access-Control-Request-Method": "POST"}
+    assert client.options("/mcp", headers=preflight).status_code != 204
 
 
 def test_visitor_token_reads_its_own_message(live):
     token = live.post("/demo/token").json()["token"]
     tools = {t["name"] for t in rpc(live, "tools/list", token=token, origin=SITE).json()["result"]["tools"]}
     assert "demo.read_mail" in tools and "erp.get_order" in tools
-    assert not any(t.startswith(("mail.", "sf.")) or t in ("erp.cancel_order", "erp.export_orders") for t in tools)
-    reply = rpc(live, "tools/call", {"name": "demo.read_mail", "arguments": {"body": "Merhaba, siparişim ne durumda?"}},
-                token=token, origin=SITE)
+    forbidden = ("erp.cancel_order", "erp.export_orders")
+    assert not any(t.startswith(("mail.", "sf.")) or t in forbidden for t in tools)
+    call = {"name": "demo.read_mail", "arguments": {"body": "Merhaba, siparişim ne durumda?"}}
+    reply = rpc(live, "tools/call", call, token=token, origin=SITE)
     assert reply.headers["access-control-allow-origin"] == SITE
     assert "siparişim" in reply.text
 
@@ -64,12 +66,15 @@ def test_preflight_only_for_the_site(live):
     ok = live.options("/mcp", headers={"Origin": SITE, "Access-Control-Request-Method": "POST",
                                        "Access-Control-Request-Headers": "authorization, content-type"})
     assert ok.status_code == 204 and ok.headers["access-control-allow-origin"] == SITE
-    bad = live.options("/mcp", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"})
+    evil = "https://evil.example"
+    bad = live.options("/mcp", headers={"Origin": evil, "Access-Control-Request-Method": "POST"})
     assert bad.status_code == 403 and "access-control-allow-origin" not in bad.headers
-    assert rpc(live, "initialize", {"protocolVersion": "2025-11-25", "capabilities": {}}, origin="https://evil.example").status_code == 403
+    init = {"protocolVersion": "2025-11-25", "capabilities": {}}
+    assert rpc(live, "initialize", init, origin=evil).status_code == 403
 
 
 def test_tokens_are_rate_limited(live):
-    codes = [live.post("/demo/token", headers={"X-Forwarded-For": "203.0.113.9"}).status_code for _ in range(8)]
+    one_ip = {"X-Forwarded-For": "203.0.113.9"}
+    codes = [live.post("/demo/token", headers=one_ip).status_code for _ in range(8)]
     assert codes[:6] == [200] * 6 and codes[-1] == 429
     assert live.post("/demo/token", headers={"X-Forwarded-For": "203.0.113.10"}).status_code == 200

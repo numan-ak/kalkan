@@ -123,8 +123,8 @@ class DemoCORS:
                 "Access-Control-Max-Age": "600", "Cross-Origin-Resource-Policy": "cross-origin"}
         if scope["method"] == "OPTIONS":
             status = 204 if allowed else 403
-            await send({"type": "http.response.start", "status": status,
-                        "headers": [(k.lower().encode(), v.encode()) for k, v in cors.items()] if allowed else []})
+            headers = [(k.lower().encode(), v.encode()) for k, v in cors.items()] if allowed else []
+            await send({"type": "http.response.start", "status": status, "headers": headers})
             await send({"type": "http.response.body", "body": b""})
             return
 
@@ -132,7 +132,7 @@ class DemoCORS:
             if allowed and message["type"] == "http.response.start":
                 headers = MutableHeaders(scope=message)
                 for name, value in cors.items():
-                    if not name.startswith("Access-Control-Allow-M") and not name.startswith("Access-Control-Max"):
+                    if not name.startswith(("Access-Control-Allow-M", "Access-Control-Max")):
                         headers[name] = value
             await send(message)
 
