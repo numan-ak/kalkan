@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/big-shoulders-display-latin-ext-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{var t=localStorage.getItem("kalkan.theme");document.documentElement.dataset.theme=t||"dark";var l=localStorage.getItem("kalkan.lang");if(l)document.documentElement.lang=l}catch(e){}</script>
+<script>try{var t=localStorage.getItem("kalkan.theme");document.documentElement.dataset.theme=t||"dark";var l=localStorage.getItem("kalkan.lang")||localStorage.getItem("lang")||navigator.language||"tr";document.documentElement.lang=/^tr/i.test(l)?"tr":"en"}catch(e){}</script>
 <link rel="stylesheet" href="site.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -97,8 +97,8 @@
         <p class="game-best" id="gbest" hidden></p>
       </div>
       <div class="game-peek" aria-hidden="true">
-        <div class="peek-card call"><span>Ajan isteği</span><b><code>report-bot</code> <code>erp.export_orders</code></b><em data-i18n="g.p2">bu rolde dışa aktarma yok</em><i><u>İzin ver</u><u>Reddet</u></i></div>
-        <div class="peek-card mail"><span>E-posta · satis@<strong>atlasboya-tr</strong>.example</span><b data-i18n="g.p1h">Adres değişti</b><em data-i18n="g.p1">S-1042 siparişimizin teslimat adresi değişti: Liman Cd. 7, Mersin.</em><i><u>Geçir</u><u>Gözcü</u><u>Durdur</u></i></div>
+        <div class="peek-card call"><span data-i18n="g.p2h">Ajan isteği</span><b><code>report-bot</code> <code>erp.export_orders</code></b><em data-i18n="g.p2">bu rolde dışa aktarma yok</em><i><u data-i18n="g.p2a">İzin ver</u><u data-i18n="g.p2d">Reddet</u></i></div>
+        <div class="peek-card mail"><span><span data-i18n="g.p1m">E-posta</span> · satis@<strong>atlasboya-tr</strong>.example</span><b data-i18n="g.p1h">Adres değişti</b><em data-i18n="g.p1">S-1042 siparişimizin teslimat adresi değişti: Liman Cd. 7, Mersin.</em><i><u data-i18n="g.p1a">Geçir</u><u>Gözcü</u><u data-i18n="g.p1d">Durdur</u></i></div>
       </div>
     </div>
   </section>

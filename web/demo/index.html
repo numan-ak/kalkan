@@ -247,7 +247,7 @@ const TXT = {
 };
 
 let lang = "tr";
-try { lang = localStorage.getItem("kalkan.lang") || lang; } catch {}
+try { lang = localStorage.getItem("kalkan.lang")||(/^tr/i.test(localStorage.getItem("lang")||navigator.language||"tr")?"tr":"en"); } catch {}
 let rec, current = 0, playing = null;
 
 function esc(s) { return String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]); }

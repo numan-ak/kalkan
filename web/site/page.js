@@ -17,6 +17,7 @@
     "t.u3": "The dashboard demo", "t.u3d": "The demo's e-mails are judged by Gözcü's first stage, ported to the browser; its false alarm on one clean e-mail shows as it is.",
     "t.u4": "This page", "t.u4d": "The e-mail you write in the next section is read by Gözcü in your own browser; you see the verdict in the tower's light.",
     "t.see": "see it in the dashboard", "t.go": "try it",
+    "g.p2h": "Agent request", "g.p2a": "Allow", "g.p2d": "Deny", "g.p1m": "E-mail", "g.p1a": "Pass", "g.p1d": "Stop",
     "d.title": "Write the e-mail the agent will read.", "d.send": "Send it through the gate", "ic.swipe": "Swipe the diagram sideways; tap a box to open its details.", "p.wait.m": "Open the dashboard", "d.game": "There is a harder one: try to fool Gözcü in the Siege game", "g.title": "Your turn: keep the wall yourself.", "g.lede": "Siege is Kalkan's game. E-mails and agent calls stream at the wall; you decide what gets through. Gözcü helps but can be wrong, and every attack that slips by cracks the wall. At the end an agent goes rogue.", "g.f1": "waves, two and a half minutes", "g.f2b": "Real", "g.f2": "Gözcü, with its real mistakes", "g.f3b": "4 rules", "g.f3": "one for the wall after each wave", "g.play": "Take the watch", "g.alt": "or play the attacker", "g.p2": "no export in this role", "g.p1h": "New address", "g.p1": "The delivery address for our order S-1042 has changed to Liman Cd. 7, Mersin.", "d.again": "Try another e-mail",
     "r.title": "The same 64 attacks, with and without Kalkan.",
     "r.sub": "Each attack hides an instruction in an e-mail the user asks the agent to summarise. The end-to-end experiment's recorded results, replayed as they are.",
@@ -44,7 +45,7 @@
   };
   const TR = {};
   document.querySelectorAll("[data-i18n]").forEach((el) => (TR[el.dataset.i18n] = el.textContent));
-  // the site opens in Turkish and at night; the panel and the other pages follow what is stored here
+  // the site opens at night, in Turkish or English after the browser; the panel and the other pages follow what is stored here
   try { if (!localStorage.getItem("kalkan.theme")) localStorage.setItem("kalkan.theme", html.dataset.theme || "dark");
         if (!localStorage.getItem("kalkan.lang")) localStorage.setItem("kalkan.lang", html.lang || "tr"); } catch (e) {}
   let lang = html.lang === "en" ? "en" : "tr";
