@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kalkan · MCP security gateway playground</title>
+<title>Kalkan · MCP security gateway playground | Numan AK</title>
+<meta name="author" content="Numan AK">
+<link rel="canonical" href="https://numanak.com/kalkan/playground/">
 <meta name="description" content="Step through a recorded run of Kalkan, a security gateway for AI agents using enterprise systems over MCP: authentication, RBAC, human approval, prompt injection screening and audit logging.">
 <meta name="theme-color" content="#F4F6FB" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#070B16" media="(prefers-color-scheme: dark)">
@@ -169,7 +171,7 @@ footer { margin-top: 26px; color: var(--dim); font-size: 12.5px; text-align: cen
     <a class="main" href="../panel/" data-i18n="nextPanel">Open the admin panel</a>
     <a href="../" data-i18n="nextHome">Back to the overview</a>
   </section>
-  <footer data-i18n="foot">Kalkan by Numan Ak · MIT licence · this page is static: it replays a recording, it does not call a server</footer>
+  <footer data-i18n="foot">Kalkan by Numan AK · MIT licence · this page is static: it replays a recording, it does not call a server</footer>
 </div>
 
 <script type="module">
@@ -190,7 +192,7 @@ const TXT = {
     alAnom: "Alert for the administrator: unusual behaviour", alAnomWhy: "The anomaly module compares this session with the agent's normal traffic. It reports; the denial above came from RBAC.",
     approve: "Approve", reject: "Reject", auditT: "Audit log", auditS: "Every decision the gateway made during the recorded run, append only. Rows of the selected scenario are highlighted.",
     tAgent: "agent", tUser: "on behalf of", tTool: "tool", tDec: "decision", tOut: "outcome", tDet: "screening",
-    foot: "Kalkan by Numan Ak · MIT licence · this page is static: it replays a recording, it does not call a server",
+    foot: "Kalkan by Numan AK · MIT licence · this page is static: it replays a recording, it does not call a server",
     note: (r) => `This page replays a <b>recorded run of the real gateway</b> (v${r.gateway_version}, recorded ${r.recorded.slice(0, 10)} with <code>scripts/record_demo.py</code>). Tool output was screened by ${r.detector}. Every request, reply and audit row below is what the gateway actually produced; run it yourself with the quick start in the repository.`,
     playAll: "▶ Play all scenarios", stop: "■ Stop", waiting: "awaiting approval", decided: (d, n) => `decided: ${d} · “${n}”`,
     legend: [["--green", "passed"], ["--red", "stopped here"], ["--amber", "held for a human"], ["--cyan", "screened and cleaned"]],
@@ -221,7 +223,7 @@ const TXT = {
     alAnom: "Yöneticiye uyarı: olağan dışı davranış", alAnomWhy: "Anomali modülü bu oturumu ajanın normal trafiğiyle karşılaştırır. Yalnızca bildirir; yukarıdaki reddi RBAC verdi.",
     approve: "Onayla", reject: "Reddet", auditT: "Denetim kaydı", auditS: "Kayıttaki çalıştırma boyunca geçidin verdiği her karar, yalnızca eklemeli. Seçili senaryonun satırları vurgulanır.",
     tAgent: "ajan", tUser: "adına", tTool: "araç", tDec: "karar", tOut: "sonuç", tDet: "tarama",
-    foot: "Kalkan · Numan Ak · MIT lisansı · bu sayfa statiktir: bir kaydı oynatır, sunucuya istek göndermez",
+    foot: "Kalkan · Numan AK · MIT lisansı · bu sayfa statiktir: bir kaydı oynatır, sunucuya istek göndermez",
     note: (r) => `Bu sayfa <b>gerçek geçidin kaydedilmiş bir çalıştırmasını</b> oynatır (v${r.gateway_version}, ${r.recorded.slice(0, 10)} tarihinde <code>scripts/record_demo.py</code> ile kaydedildi). Araç çıktıları ${String(r.detector).replace("(first stage)", "(ilk aşama)")} ile tarandı. Aşağıdaki her istek, yanıt ve denetim satırı geçidin gerçekten ürettiği çıktıdır; kendiniz çalıştırmak için repodaki hızlı başlangıca bakın.`,
     playAll: "▶ Tüm senaryoları oynat", stop: "■ Durdur", waiting: "onay bekleniyor", decided: (d, n) => `karar: ${d === "approve" ? "onay" : "ret"} · “${n}”`,
     legend: [["--green", "geçti"], ["--red", "burada durduruldu"], ["--amber", "insan onayında bekletildi"], ["--cyan", "tarandı ve temizlendi"]],

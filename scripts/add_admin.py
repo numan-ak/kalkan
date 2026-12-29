@@ -1,6 +1,6 @@
 """Create or update a personal administrator account for the dashboard (FR-26).
 
-    python scripts/add_admin.py numan "Numan Ak"
+    python scripts/add_admin.py numan "Numan AK"
 
 Asks for the password twice without showing it, and writes only its scrypt hash to
 keys/admins.toml (git-ignored, NFR-04), or to the file in GATEWAY_ADMINS_FILE. Restart the

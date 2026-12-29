@@ -5,7 +5,7 @@ description = "Zero-trust MCP gateway between AI agents and enterprise systems"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.13"
-authors = [{ name = "Numan Ak" }]
+authors = [{ name = "Numan AK" }]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

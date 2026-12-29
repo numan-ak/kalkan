@@ -41,7 +41,7 @@
     "run.code": "Source code", "run.code.d": "Gateway, dashboard, anomaly module, tests and reports; MIT licence.",
     "t.hint": "Steer the tower's light with your mouse or finger: the answer it falls on shows its Gözcü score.",
     "w.down": "Take the wall down", "w.up": "Raise the wall",
-    "run.c1": "# gateway, database and dashboard", "run.c2": "# the attacks, the load and the agent experiment", "foot.by": "Built by Numan Ak.", "foot.p": "Press P to present.",
+    "run.c1": "# gateway, database and dashboard", "run.c2": "# the attacks, the load and the agent experiment", "foot.by": "Built by Numan AK.", "foot.p": "Press P to present.",
   };
   const TR = {};
   document.querySelectorAll("[data-i18n]").forEach((el) => (TR[el.dataset.i18n] = el.textContent));
@@ -53,7 +53,7 @@
     lang = l; html.lang = l;
     document.querySelectorAll("[data-i18n]").forEach((el) => { const k = el.dataset.i18n; el.textContent = l === "en" ? (EN[k] ?? TR[k]) : TR[k]; });
     const vid = document.getElementById("vid"); if (vid) vid.href = l === "en" ? "https://youtu.be/VX-dwP-gpZg" : "https://youtu.be/GFeAD4wiL1I";
-    document.title = l === "tr" ? "Kalkan · yapay zekâ ajanları için güvenlik geçidi" : "Kalkan · security gateway for AI agents";
+    document.title = l === "tr" ? "Kalkan · yapay zekâ ajanları için güvenlik geçidi | Numan AK" : "Kalkan · security gateway for AI agents | Numan AK";
     try { localStorage.setItem("kalkan.lang", l); } catch (e) {}
     drawRail(); drawPresets(); if (shown && $("#mail").hidden) judge(true); if (typeof paintNote === "function") paintNote();
     if (typeof paintWall === "function") paintWall($("#wallbtn").getAttribute("aria-pressed") === "true");

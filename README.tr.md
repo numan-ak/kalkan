@@ -199,7 +199,7 @@ verir); saldırı deneyinde tek bir küçük model kullanıldı.
 
 ## Geliştirici
 
-**Numan Ak** · [GitHub](https://github.com/numan-ak) · [LinkedIn](https://www.linkedin.com/in/numan-ak)
+**Numan AK** · [numanak.com](https://numanak.com) · [GitHub](https://github.com/numan-ak) · [LinkedIn](https://www.linkedin.com/in/numan-ak) · [hello@numanak.com](mailto:hello@numanak.com)
 
 ## Lisans
 
