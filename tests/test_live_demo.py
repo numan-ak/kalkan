@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from gateway.server import create_app
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE = "https://numan-ak.github.io"
+SITE = "https://numanak.com"
 HDR = {"Accept": "application/json, text/event-stream"}
 
 

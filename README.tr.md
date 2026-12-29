@@ -12,9 +12,9 @@
 
 [English](README.md) · **Türkçe**
 
-**[numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** · [Kuşatma: suru siz koruyun, tarayıcıda bir oyun](https://numan-ak.github.io/kalkan/kusatma/) · [Yönetim paneli demosu](https://numan-ak.github.io/kalkan/panel/) · [Kayıtlı akış](https://numan-ak.github.io/kalkan/playground/) · [Kullanılabilirlik çalışması](https://numan-ak.github.io/kalkan/study/) · [Tanıtım videosu](https://youtu.be/GFeAD4wiL1I) · [English video](https://youtu.be/VX-dwP-gpZg)
+**[numanak.com/kalkan](https://numanak.com/kalkan/)** · [Kuşatma: suru siz koruyun, tarayıcıda bir oyun](https://numanak.com/kalkan/kusatma/) · [Yönetim paneli demosu](https://numanak.com/kalkan/panel/) · [Kayıtlı akış](https://numanak.com/kalkan/playground/) · [Kullanılabilirlik çalışması](https://numanak.com/kalkan/study/) · [Tanıtım videosu](https://youtu.be/GFeAD4wiL1I) · [English video](https://youtu.be/VX-dwP-gpZg)
 
-<p align="center"><a href="https://numan-ak.github.io/kalkan/"><img src="docs/media/site.png" alt="Proje sitesi: geçidin 3B modeli" width="100%"></a></p>
+<p align="center"><a href="https://numanak.com/kalkan/"><img src="docs/media/site.png" alt="Proje sitesi: geçidin 3B modeli" width="100%"></a></p>
 
 </div>
 
@@ -80,7 +80,7 @@ biten temiz bir e-posta saldırı sanıldı.
    dedektörü [Gözcü](https://github.com/numan-ak/gozcu)'den geçer. Dedektör çalışmıyorsa geçit
    güvenli tarafta kalır ve metni vermez. İşaretlenen alan değiştirilir; yöneticinin uyarısı kararı
    veren iki cümleyi ve skoru yükselten kelimeleri gösterir, ajan ikisini de görmez.
-   [Proje sitesinde deneyin](https://numan-ak.github.io/kalkan/#try): dedektörün ilk aşaması
+   [Proje sitesinde deneyin](https://numanak.com/kalkan/#try): dedektörün ilk aşaması
    tarayıcınızda çalışır.
 
 Her karar değiştirilemez bir denetim kaydına yazılır (kişisel veriler maskelenir, güncelleme ve
@@ -102,7 +102,7 @@ dedektörün gerekçeleriyle enjeksiyon uyarıları, davranış uyarıları, ask
 ve erişim politikaları. Politikalar tarayıcıda düzenlenir: düzenleyici, kaydetmeden önce
 değişikliğin etkileyeceği her kararı gösterir, her sürüm saklanır, geri dönmek tek tıktır. Kişisel
 giriş, sıkı CSP, Türkçe ve İngilizce, açık ve koyu tema.
-**[Demoyu deneyin](https://numan-ak.github.io/kalkan/panel/)**: geçidin kendi politika kurallarını
+**[Demoyu deneyin](https://numanak.com/kalkan/panel/)**: geçidin kendi politika kurallarını
 benzetilmiş trafikte tarayıcınızda çalıştırır, e-postaları Gözcü'nün ilk aşaması değerlendirir;
 herhangi bir kullanıcı adıyla girilir. Uyarılar arasında dedektörün temiz bir e-postada verdiği
 gerçek bir yanlış alarm da var.

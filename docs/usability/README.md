@@ -5,7 +5,7 @@ without help? Those decisions are: approving or rejecting a held action, finding
 something was blocked, lifting a suspension, and changing an agent's rights safely.
 
 **Form.** An online study page (`web/study/`, published next to the dashboard demo at
-`numan-ak.github.io/kalkan/study/`). It is the same design as Gözcü's study, so
+`numanak.com/kalkan/study/`). It is the same design as Gözcü's study, so
 the two can be compared. The participant opens a link and works alone; there is no moderator.
 The page shows the dashboard demo in a frame, with the current task beside it. The demo runs the
 gateway's own policy rules on simulated traffic in the browser.

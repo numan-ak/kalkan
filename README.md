@@ -12,9 +12,9 @@
 
 **English** · [Türkçe](README.tr.md)
 
-**[numan-ak.github.io/kalkan](https://numan-ak.github.io/kalkan/)** · [Siege: keep the wall yourself, a browser game](https://numan-ak.github.io/kalkan/kusatma/) · [Admin dashboard demo](https://numan-ak.github.io/kalkan/panel/) · [Recorded run](https://numan-ak.github.io/kalkan/playground/) · [Usability study](https://numan-ak.github.io/kalkan/study/) · [Video (English)](https://youtu.be/VX-dwP-gpZg) · [Video (Turkish)](https://youtu.be/GFeAD4wiL1I)
+**[numanak.com/kalkan](https://numanak.com/kalkan/)** · [Siege: keep the wall yourself, a browser game](https://numanak.com/kalkan/kusatma/) · [Admin dashboard demo](https://numanak.com/kalkan/panel/) · [Recorded run](https://numanak.com/kalkan/playground/) · [Usability study](https://numanak.com/kalkan/study/) · [Video (English)](https://youtu.be/VX-dwP-gpZg) · [Video (Turkish)](https://youtu.be/GFeAD4wiL1I)
 
-<p align="center"><a href="https://numan-ak.github.io/kalkan/"><img src="docs/media/site.png" alt="Project site: the gateway as a 3D model" width="100%"></a></p>
+<p align="center"><a href="https://numanak.com/kalkan/"><img src="docs/media/site.png" alt="Project site: the gateway as a 3D model" width="100%"></a></p>
 
 </div>
 
@@ -80,7 +80,7 @@ clean e-mail ending in a request was taken for an attack.
    Turkish and English prompt injection detector, before the agent reads it. If the detector is
    down, the gateway fails closed. A flagged field is replaced; the administrator's alert shows the
    two sentences that decided it and the words behind the score, and the agent sees neither.
-   [Try it on the project site](https://numan-ak.github.io/kalkan/#try): the detector's first stage
+   [Try it on the project site](https://numanak.com/kalkan/#try): the detector's first stage
    runs in your browser.
 
 Every decision is written to an append-only audit log (personal data masked, the database itself
@@ -102,7 +102,7 @@ injection alerts with the detector's reasons, behaviour alerts, suspensions, the
 access policies. Policies are edited in the browser: the editor shows every decision a change
 would change before it is saved, every version is kept, and going back is one click. Personal
 log-in, strict CSP, Turkish and English, light and dark.
-**[Try the demo](https://numan-ak.github.io/kalkan/panel/)**: it runs the gateway's own policy
+**[Try the demo](https://numanak.com/kalkan/panel/)**: it runs the gateway's own policy
 rules on simulated traffic in your browser, with Gözcü's first stage judging the e-mails; any
 username works. Its alerts include a real false alarm the detector makes on one clean e-mail.
 

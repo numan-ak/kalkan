@@ -6,7 +6,7 @@ services from this repository, no secrets:
 | Service | Dockerfile | Variables |
 |---|---|---|
 | `detector` | `deploy/railway/detector/Dockerfile` | none (listens on `PORT`, 8000) |
-| `gateway` | `deploy/railway/gateway/Dockerfile` | `GATEWAY_DETECTOR_URL=http://detector.railway.internal:8000`, `GATEWAY_LIVE_DEMO_ORIGINS=https://numan-ak.github.io` |
+| `gateway` | `deploy/railway/gateway/Dockerfile` | `GATEWAY_DETECTOR_URL=http://detector.railway.internal:8000`, `GATEWAY_LIVE_DEMO_ORIGINS=https://numanak.com,https://numan-ak.github.io` |
 
 In each service set `RAILWAY_DOCKERFILE_PATH` to its Dockerfile, give the gateway a public domain and
 put that address in the site's `<meta name="kalkan-live">` (web/site/index.html).

@@ -31,7 +31,7 @@ from .tokens import TokenIssuer
 AGENT, USER, ROLE = "agent:web-visitor", "user:web-visitor", "web-visitor"
 TOKEN_TTL_S = 600
 TOKENS_PER_MINUTE = 6
-DEFAULT_ORIGINS = "https://numan-ak.github.io"
+DEFAULT_ORIGINS = "https://numanak.com,https://numan-ak.github.io"
 CORS_PATHS = ("/mcp", "/demo/token")
 
 

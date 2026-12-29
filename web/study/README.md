@@ -2,7 +2,7 @@
 
 A static page next to the dashboard demo: the demo runs in a frame, the six tasks sit beside it,
 and each finished session goes to a Google Sheet through `apps_script.gs`. Live at
-[numan-ak.github.io/kalkan/study](https://numan-ak.github.io/kalkan/study/).
+[numanak.com/kalkan/study](https://numanak.com/kalkan/study/).
 
 The demo reports the actions a task can end with (a decision, a lifted suspension, a saved or
 restored policy) and answers questions about its state, so a task is checked by what the

@@ -556,7 +556,7 @@
     g.fillStyle = dark.muted; g.font = "500 24px Manrope, sans-serif";
     r.stats.slice(0, 4).forEach(([k, v], i) => g.fillText(`${k}: ${v}`, 70, 440 + i * 36));
     if (r.rules.length) { g.fillStyle = dark.signal; g.font = "500 20px 'Plex Mono', monospace"; g.fillText(r.rules.join(" · ").slice(0, 70), 70, 595); }
-    g.fillStyle = dark.muted; g.font = "500 20px 'Plex Mono', monospace"; g.textAlign = "right"; g.fillText("numan-ak.github.io/kalkan/kusatma", 1140, 610);
+    g.fillStyle = dark.muted; g.font = "500 20px 'Plex Mono', monospace"; g.textAlign = "right"; g.fillText("numanak.com/kalkan/kusatma", 1140, 610);
     c.toBlob((blob) => {
       if (!blob) return; const name = lang === "en" ? "siege-result.png" : "kusatma-sonuc.png", file = new File([blob], name, { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: "Kuşatma · Kalkan" }).catch(() => {});
